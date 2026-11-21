@@ -36,8 +36,8 @@ param extensions {
 @sealed()
 @validate(
 	value =>
-		value.sku.name == 'Premium' || (value.properties.?geoDataReplication == null && value.properties.?premiumMessagingPartitions == null && value.properties.?privateEndpointConnections == null),
-	'sku.name must be "Premium" when geoDataReplication, premiumMessagingPartitions, or privateEndpointConnections is specified.'
+		value.sku.name == 'Premium' || (value.properties.?geoDataReplication == null && value.properties.?premiumMessagingPartitions == null),
+	'sku.name must be "Premium" when geoDataReplication or premiumMessagingPartitions is specified.'
 )
 param settings {
 	@description('The identity.')

@@ -60,7 +60,7 @@ resource Insights_components_ 'Microsoft.Insights/components@2020-02-02' = {
 		DisableIpMasking: settings.properties.disableIpMasking
 		DisableLocalAuth: true
 		publicNetworkAccessForIngestion: settings.properties.publicNetworkAccessForIngestion
-		publicNetworkAccessForQuery: settings.properties.?publicNetworkAccessForQuery
+		publicNetworkAccessForQuery: settings.properties.publicNetworkAccessForQuery
 		WorkspaceResourceId: settings.properties.workspaceResourceId
 	}
 	tags: settings.tags

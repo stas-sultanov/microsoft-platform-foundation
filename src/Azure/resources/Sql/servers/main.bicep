@@ -17,6 +17,16 @@ import * as AuthorizationRoleAssignments from '../../../library/Authorization/ro
 
 import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
 
+/* TYPES */
+
+@description('Represents a firewall rule resource.')
+type FirewallRuleResource = {
+	@description('The name.')
+	name: string
+	@description('The start IP address of the firewall rule.')
+	properties: resourceInput<'Microsoft.Sql/servers/firewallRules@2025-01-01'>.properties
+}
+
 /* PARAMETERS */
 
 @description('The extension settings.')
@@ -31,34 +41,38 @@ param extensions {
 @description('The child resources.')
 @sealed()
 param resources {
-	@sealed()
-	auditingSettings: {
+	auditingSettings: [
 		@sealed()
-		Default: {
+		{
+			@description('The name.')
+			name: 'default'
 			@description('The configurable properties.')
 			@sealed()
 			properties: {
+				@description('The audit actions and groups.')
+				auditActionsAndGroups: resourceInput<'Microsoft.Sql/servers/auditingSettings@2025-01-01'>.properties.auditActionsAndGroups?
 				@description('Specifies whether audit events are sent to Azure Monitor.')
-				isAzureMonitorTargetEnabled: bool
-				@description('Specifies whether DevOps auditing is enabled.')
-				isDevopsAuditEnabled: bool
+				isAzureMonitorTargetEnabled: true
+				@maxValue(2147483647)
+				@minValue(1000)
+				queueDelayMs: int
 				@description('Specifies the state of the audit.')
 				state: resourceInput<'Microsoft.Sql/servers/auditingSettings@2025-01-01'>.properties.state
 			}
 		}
-	}
-	@sealed()
-	connectionPolicies: {
+	]?
+	connectionPolicies: [
 		@sealed()
-		Default: {
+		{
+			@description('The name.')
+			name: 'default'
 			@description('The configurable properties.')
 			properties: resourceInput<'Microsoft.Sql/servers/connectionPolicies@2025-01-01'>.properties
 		}
-	}
-	@sealed()
-	databases: {
+	]
+	databases: [
 		@sealed()
-		Master: {
+		{
 			@description('The extension settings.')
 			@sealed()
 			extensions: {
@@ -67,17 +81,11 @@ param resources {
 					diagnosticSettings: InsightsDiagnosticSettings.Resource[]
 				}
 			}
-		}
-	}
-	firewallRules: {
-		@sealed()
-		*: {
 			@description('The name.')
-			name: string
-			@description('The start IP address of the firewall rule.')
-			properties: resourceInput<'Microsoft.Sql/servers/firewallRules@2025-01-01'>.properties
+			name: 'master'
 		}
-	}
+	]
+	firewallRules: FirewallRuleResource[]?
 }
 
 @description('The resource settings.')
@@ -147,33 +155,29 @@ resource Sql_servers_ 'Microsoft.Sql/servers@2025-01-01' = {
 }
 
 resource Sql_servers_auditingSettings__Default 'Microsoft.Sql/servers/auditingSettings@2025-01-01' = {
-	name: 'default'
+	name: resources.auditingSettings![0].name
 	parent: Sql_servers_
-	properties: {
-		isAzureMonitorTargetEnabled: resources.auditingSettings.Default.properties.isAzureMonitorTargetEnabled
-		isDevopsAuditEnabled: resources.auditingSettings.Default.properties.isDevopsAuditEnabled
-		state: resources.auditingSettings.Default.properties.state
-	}
+	properties: resources.auditingSettings![0].properties
 }
 
 resource Sql_servers_connectionPolicies__Default 'Microsoft.Sql/servers/connectionPolicies@2025-01-01' = {
-	name: 'default'
+	name: resources.connectionPolicies[0].name
 	parent: Sql_servers_
-	properties: resources.connectionPolicies.Default.properties
+	properties: resources.connectionPolicies[0].properties
 }
 
 resource Sql_servers_databases__Master 'Microsoft.Sql/servers/databases@2025-01-01' = {
 	location: settings.location
-	name: 'master'
+	name: resources.databases[0].name
 	parent: Sql_servers_
 	properties: {}
 }
 
 resource Sql_servers_firewallRules_ 'Microsoft.Sql/servers/firewallRules@2025-01-01' = [
-	for item in sys.items(resources.firewallRules ?? {}): {
-		name: item.value.name
+	for item in resources.?firewallRules ?? []: {
+		name: item.name
 		parent: Sql_servers_
-		properties: item.value.properties
+		properties: item.properties
 	}
 ]
 
@@ -192,7 +196,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 
 #disable-next-line use-recent-api-versions // to use new features, preview version is required
 resource Insights_diagnosticSettings__Master 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
-	for item in resources.databases.Master.extensions.Insights.diagnosticSettings: {
+	for item in resources.databases[0].extensions.Insights.diagnosticSettings: {
 		name: item.name
 		properties: item.properties
 		scope: Sql_servers_databases__Master

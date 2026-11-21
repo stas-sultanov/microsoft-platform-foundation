@@ -46,9 +46,9 @@ type ImageTemplateSharedImageDistributor = {
 	artifactTags: {
 		@description('A tag to be applied to the artifact.')
 		*: string
-	}?
+	}
 	@description('Specifies whether the created image version is excluded from the latest version.')
-	excludeFromLatest: bool?
+	excludeFromLatest: bool
 	@description('The ID of the Microsoft.Compute/galleries/images resource.')
 	galleryImageId: string
 	@description('Describes replication mode for distribution in Azure Compute Gallery.')
@@ -96,6 +96,15 @@ type ImageTemplateSharedImageDistributorTargetRegionStorageAccountType =
 	| 'Standard_ZRS'
 	| null
 
+@description('The trigger child resource.')
+@sealed()
+type TriggerResource = {
+	@description('The name.')
+	name: string
+	@description('The properties.')
+	properties: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates/triggers@2025-10-01'>.properties
+}
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -110,16 +119,7 @@ param extensions {
 @description('The child resources.')
 @sealed()
 param resources {
-	@sealed()
-	triggers: {
-		@description('The trigger on SourceImage change.')
-		@sealed()
-		SourceImage: {
-			@description('The configurable properties.')
-			@sealed()
-			properties: {}
-		}?
-	}
+	triggers: TriggerResource[]
 }?
 
 @description('The resource settings.')
@@ -246,14 +246,13 @@ resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/im
 	tags: settings.tags
 }
 
-resource VirtualMachineImages_imageTemplates_triggers__SourceImage 'Microsoft.VirtualMachineImages/imageTemplates/triggers@2025-10-01' = if (resources.?triggers.?SourceImage != null) {
-	name: 'SourceImage'
-	parent: VirtualMachineImages_imageTemplates_
-	properties: {
-		kind: 'SourceImage'
+resource VirtualMachineImages_imageTemplates_triggers_ 'Microsoft.VirtualMachineImages/imageTemplates/triggers@2025-10-01' = [
+	for item in resources.?triggers ?? []: {
+		name: item.name
+		parent: VirtualMachineImages_imageTemplates_
+		properties: item.properties
 	}
-}
-
+]
 /* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [

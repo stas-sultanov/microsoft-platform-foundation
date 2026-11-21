@@ -61,7 +61,7 @@ param settings {
 			@description('Specifies which traffic can bypass network rules.')
 			bypass: resourceInput<'Microsoft.KeyVault/vaults@2026-05-15'>.properties.networkAcls.bypass
 			@description('The default action when no rule from ipRules and from virtualNetworkRules match.')
-			defaultAction: resourceInput<'Microsoft.KeyVault/vaults@2026-05-15'>.properties.networkAcls.defaultAction?
+			defaultAction: resourceInput<'Microsoft.KeyVault/vaults@2026-05-15'>.properties.networkAcls.defaultAction
 			@description('The list of IP address rules.')
 			ipRules: resourceInput<'Microsoft.KeyVault/vaults@2026-05-15'>.properties.networkAcls.ipRules?
 			@description('The list of virtual network rules.')

@@ -38,14 +38,28 @@ param parentName resourceInput<'Microsoft.Sql/servers@2025-01-01'>.name
 @description('The child resources.')
 @sealed()
 param resources {
-	@sealed()
-	auditingSettings: {
+	auditingSettings: [
 		@sealed()
-		Default: {
-			properties: resourceInput<'Microsoft.Sql/servers/databases/auditingSettings@2025-01-01'>.properties
+		{
+			@description('The name.')
+			name: 'default'
+			@sealed()
+			@description('The configurable properties.')
+			properties: {
+				@description('The audit actions and groups.')
+				auditActionsAndGroups: resourceInput<'Microsoft.Sql/servers/databases/auditingSettings@2025-01-01'>.properties.auditActionsAndGroups?
+				@description('Specifies whether audit events are sent to Azure Monitor.')
+				isAzureMonitorTargetEnabled: true
+				@description('The maximum delay in milliseconds before audit actions are processed.')
+				@maxValue(2147483647)
+				@minValue(1000)
+				queueDelayMs: int
+				@description('The state of the audit.')
+				state: resourceInput<'Microsoft.Sql/servers/databases/auditingSettings@2025-01-01'>.properties.state
+			}
 		}
-	}
-}?
+	]?
+}
 
 @description('The resource settings.')
 @sealed()
@@ -84,10 +98,10 @@ resource Sql_servers_databases_ 'Microsoft.Sql/servers/databases@2025-01-01' = {
 	tags: settings.tags
 }
 
-resource Sql_servers_databases_auditingSettings__Default 'Microsoft.Sql/servers/databases/auditingSettings@2025-01-01' = if (resources.?auditingSettings.Default != null) {
-	name: 'default'
+resource Sql_servers_databases_auditingSettings__Default 'Microsoft.Sql/servers/databases/auditingSettings@2025-01-01' = if (resources.?auditingSettings != null) {
+	name: resources.auditingSettings![0].name
 	parent: Sql_servers_databases_
-	properties: resources!.auditingSettings!.Default!.properties
+	properties: resources.auditingSettings![0].properties
 }
 
 /* EXTENSIONS */

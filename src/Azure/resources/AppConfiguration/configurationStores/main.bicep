@@ -49,11 +49,11 @@ param settings {
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
-		@description('Specifies whether purge protection is enabled on the configuration store. Requires: sku.name == \'Premium\' or sku.name == \'Standard\'.')
+		@description('Specifies whether purge protection is enabled on the configuration store. Requires: sku.name == "Premium" or sku.name == "Standard".')
 		enablePurgeProtection: bool?
 		@description('The network access mode.')
 		publicNetworkAccess: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.properties.publicNetworkAccess
-		@description('The amount of time in days that the configuration store will be retained when it is soft deleted. Requires: sku.name == \'Premium\' or sku.name == \'Standard\'.')
+		@description('The amount of time in days that the configuration store will be retained when it is soft deleted. Requires: sku.name == "Premium" or sku.name == "Standard".')
 		@maxValue(7)
 		@minValue(1)
 		softDeleteRetentionInDays: int?
@@ -74,11 +74,6 @@ param settings {
 	tags: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.tags
 }
 
-/* VARIABLES */
-
-@description('Specifies whether soft delete and purge protection are supported for the current SKU.')
-var isSoftDeleteAndPurgeProtectionSupported = settings.sku.name == 'Premium' || settings.sku.name == 'Standard'
-
 /* RESOURCES */
 
 #disable-next-line use-recent-api-versions // to use new features, preview version is required
@@ -93,13 +88,9 @@ resource AppConfiguration_configurationStores_ 'Microsoft.AppConfiguration/confi
 			authenticationMode: 'Pass-through'
 		}
 		disableLocalAuth: true
-		enablePurgeProtection: isSoftDeleteAndPurgeProtectionSupported
-			? settings.properties.?enablePurgeProtection
-			: null
+		enablePurgeProtection: settings.properties.?enablePurgeProtection
 		publicNetworkAccess: settings.properties.publicNetworkAccess
-		softDeleteRetentionInDays: isSoftDeleteAndPurgeProtectionSupported
-			? settings.properties.?softDeleteRetentionInDays
-			: null
+		softDeleteRetentionInDays: settings.properties.?softDeleteRetentionInDays
 		telemetry: settings.properties.telemetry
 	}
 	sku: settings.sku

@@ -32,13 +32,13 @@ param parentStorageAccountName resourceInput<'Microsoft.Storage/storageAccounts@
 @description('The child resources.')
 @sealed()
 param resources {
-	@sealed()
-	immutabilityPolicies: {
+	immutabilityPolicies: [
 		@sealed()
-		Default: {
+		{
+			name: 'default'
 			properties: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies@2026-06-01'>.properties
 		}
-	}
+	]
 }?
 
 @description('The resource settings.')
@@ -84,9 +84,9 @@ resource Storage_storageAccounts_blobServices_containers_ 'Microsoft.Storage/sto
 	parent: Storage_storageAccounts_::blobServices_
 	properties: settings.properties
 
-	resource immutabilityPolicies_ 'immutabilityPolicies' = if (resources.?immutabilityPolicies.Default != null) {
-		name: 'default'
-		properties: resources!.immutabilityPolicies!.Default!.properties
+	resource immutabilityPolicies_ 'immutabilityPolicies' = if (resources.?immutabilityPolicies != null) {
+		name: resources!.immutabilityPolicies[0].name
+		properties: resources!.immutabilityPolicies[0].properties
 	}
 }
 

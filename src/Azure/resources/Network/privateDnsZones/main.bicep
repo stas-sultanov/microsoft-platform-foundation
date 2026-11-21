@@ -15,9 +15,29 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
-import * as NetworkDnsZones from '../../../library/Network/dnsZones.bicep'
-
 /* TYPES */
+
+@description('An A record.')
+@sealed()
+type ARecord = {
+	@description('The IPv4 address.')
+	ipv4Address: string
+}
+
+@description('An A record set resource.')
+@sealed()
+type AResource = {
+	@description('The resource name.')
+	name: string
+	@description('The record set properties.')
+	@sealed()
+	properties: {
+		@description('The list of A records in the record set.')
+		aRecords: ARecord[]
+		@description('The TTL (time-to-live) of the records in the record set.')
+		ttl: int
+	}
+}
 
 @description('Represents a virtual network link resource.')
 @sealed()
@@ -45,7 +65,7 @@ param extensions {
 @sealed()
 param resources {
 	@description('The A records.')
-	A: NetworkDnsZones.ARecord[]
+	A: AResource[]
 	@description('The virtual network links.')
 	virtualNetworkLinks: VirtualNetworkLinkResource[]
 }
@@ -73,15 +93,7 @@ resource Network_privateDnsZones_A_ 'Microsoft.Network/privateDnsZones/A@2024-06
 	for item in resources.A: {
 		parent: Network_privateDnsZones_
 		name: item.name
-		properties: {
-			aRecords: sys.map(
-				item.values,
-				value => {
-					ipv4Address: value
-				}
-			)
-			ttl: item.ttl
-		}
+		properties: item.properties
 	}
 ]
 

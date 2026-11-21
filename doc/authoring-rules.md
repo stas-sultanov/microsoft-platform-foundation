@@ -90,11 +90,12 @@ All Bicep modules MUST follow the Foundation Contract and these rules.
 - Single-primary-resource modules MUST expose `settings`.
 - Modules whose primary resource is a child resource type MUST expose `extensions` if and only if they provision extension resources.
 - Single-primary-resource modules MUST expose `resources` if and only if they provision child resources.
-- Modules whose primary resource is a child resource type MUST expose the names of all required ancestors as top-level parameters. A single ancestor name MUST use `parentName`. Multiple ancestor names MUST use `parent<ResourceType>Name`, such as `parentNamespaceName` and `parentTopicName`.
+- Modules whose primary resource is a child resource type MUST expose the names of all required ancestors as top-level parameters. When the only required ancestor is the direct parent, its name MUST use `parentName`. Otherwise, each ancestor name MUST use `parent<ResourceType>Name`, such as `parentNamespaceName` and `parentTopicName`.
 - The `extensions` object MUST group scoped non-child resources by provider or concern, such as `Authorization`, `Insights`, or `Maintenance`.
 - The `resources` parameter MUST be an inline object with one array property for each child resource type. Each property MUST use the child resource type segment as its name and the corresponding `<ChildResourceType>Resource` type as its item type.
 - The `resources` parameter MUST use `@secure()` when any child resource value is sensitive.
 - When the primary resource supports them, `settings` MUST expose `identity`, `location`, `name`, `properties`, `sku`, `tags`, and `zones` under those Azure field names.
+- Modules MAY omit `settings.name` only when the resource name MUST be a GUID. The module MUST then derive the name with `guid()` from the parent or scope ID and the required inputs that identify the resource within it.
 - When the primary resource has an Azure `properties` object, `settings.properties` MUST represent it using its resource-derived type or an explicitly declared subset.
 - Single-primary-resource modules under `src/Azure/resources` and `src/Azure/specs` MAY expose domain-specific parameters only when they do not replace standard resource fields, child or extension collections, or required parent names.
 - Parameter default values MUST satisfy the Foundation Contract and the parameter's declared constraints.
