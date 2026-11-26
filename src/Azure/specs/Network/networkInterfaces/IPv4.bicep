@@ -79,16 +79,16 @@ type IPConfigurationPropertiesStatic = {
 	privateIPAddress: string
 	@description('The private IP address allocation method.')
 	privateIPAllocationMethod: 'Static'
-	@description('The public IP address. It must be an IPv4 address with the Standard SKU.')
+	@description('The public IP address.')
 	publicIPAddress: Common.ReferenceById?
-	@description('The subnet. It must be the same for all IP configurations of the network interface.')
+	@description('The subnet.')
 	subnet: Common.ReferenceById
 }
 
 @description('An IPv4 IP configuration of the network interface.')
 @sealed()
 type IPConfigurationResourceInput = {
-	@description('The name. It must be unique within the network interface.')
+	@description('The name.')
 	@minLength(1)
 	@maxLength(80)
 	name: string
