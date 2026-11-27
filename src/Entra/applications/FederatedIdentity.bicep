@@ -15,6 +15,10 @@ targetScope = 'tenant'
 
 extension microsoftGraph
 
+/* IMPORTS */
+
+import * as Common from '../../Azure/library/common.bicep'
+
 /* TYPES */
 
 // Federated Identity Credential
@@ -51,14 +55,11 @@ type Settings = {
 	@maxLength(20)
 	@validate(
 		value =>
-			value == null || (sys.length(sys.union(
-				sys.map(
-					value!,
-					item =>
-						item.name
-				),
-				[]
-			)) == sys.length(value!) && sys.length(sys.union(
+			value == null || (Common.ContainsUniqueStrings(sys.map(
+				value!,
+				item =>
+					item.name
+			)) && sys.length(sys.union(
 				sys.map(
 					value!,
 					item => [

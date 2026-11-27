@@ -139,14 +139,11 @@ param settings {
 		@maxLength(256)
 		@validate(
 			value =>
-				sys.length(sys.union(
-					sys.map(
-						value,
-						item =>
-							sys.toLower(item.name)
-					),
-					[]
-				)) == sys.length(value) && sys.length(sys.union(
+				Common.ContainsUniqueStrings(sys.map(
+					value,
+					item =>
+						sys.toLower(item.name)
+				)) && sys.length(sys.union(
 					sys.map(
 						value,
 						item =>

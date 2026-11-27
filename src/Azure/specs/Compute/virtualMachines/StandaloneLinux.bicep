@@ -158,14 +158,11 @@ param resources {
 	@description('The additional VM extensions by alias. Entra login, Azure Monitor Agent, and Guest Attestation are installed internally and must not be supplied. Additional extensions deploy sequentially in ascending alias order.')
 	@validate(
 		value =>
-			sys.length(sys.union(
-				sys.map(
-					sys.items(value),
-					item =>
-						sys.toLower(item.value.name)
-				),
-				[]
-			)) == sys.length(sys.items(value)) && sys.empty(sys.filter(
+			Common.ContainsUniqueStrings(sys.map(
+				sys.items(value),
+				item =>
+					sys.toLower(item.value.name)
+			)) && sys.empty(sys.filter(
 				sys.items(value),
 				item =>
 					sys.toLower(item.value.name) != sys.toLower(item.value.properties.type)

@@ -5,7 +5,7 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provides common reusable types across Bicep modules.'
+metadata description = 'Provides common reusable types and functions across Bicep modules.'
 
 /* TYPES */
 
@@ -51,3 +51,12 @@ type Tags = {
 	@description('A tag to be applied to the resource.')
 	*: string
 }
+
+/* FUNCTIONS */
+
+@description('Determines whether all values in a string collection are unique, using case-sensitive comparison.')
+@export()
+func ContainsUniqueStrings(
+	values string[]
+) bool =>
+	sys.length(values) < 2 || sys.length(sys.distinct(values)) == sys.length(values)

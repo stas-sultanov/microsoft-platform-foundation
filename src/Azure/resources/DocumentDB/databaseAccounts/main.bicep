@@ -15,6 +15,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
 import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
 
 /* TYPES */
@@ -88,14 +90,11 @@ param settings {
 		@minLength(1)
 		@validate(
 			value =>
-				sys.length(sys.union(
-					[],
-					sys.map(
-						value,
-						item =>
-							item.locationName
-					)
-				)) == sys.length(value),
+				Common.ContainsUniqueStrings(sys.map(
+					value,
+					item =>
+						item.locationName
+				)),
 			'Location names must be unique within locations.'
 		)
 		locations: Location[]

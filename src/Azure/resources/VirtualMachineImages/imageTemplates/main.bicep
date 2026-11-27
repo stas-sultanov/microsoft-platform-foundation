@@ -15,6 +15,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
 /* TYPES */
 @description('Versioning settings for a shared image distributor.')
 @discriminator('scheme')
@@ -129,7 +131,7 @@ param resources {
 		sys.empty(sys.filter(
 			value.properties.distribute,
 			distributor =>
-				sys.length(sys.union(
+				!Common.ContainsUniqueStrings(sys.concat(
 					[
 						value.location
 					],
@@ -140,9 +142,9 @@ param resources {
 								region.key != 'Default'
 						),
 						region =>
-							region.value.?name
+							region.value.?name ?? ''
 					)
-				)) != sys.length(sys.items(distributor.targetRegions))
+				))
 		)),
 	'Target region names must be unique within each distributor, including the primary region from settings.location.'
 )
@@ -167,14 +169,11 @@ param settings {
 		@description('The distribution targets where the image output needs to go to. RunOutput names must be unique across distributors.')
 		@validate(
 			value =>
-				sys.length(sys.union(
-					sys.map(
-						value,
-						distributor =>
-							distributor.runOutputName
-					),
-					[]
-				)) == sys.length(value),
+				Common.ContainsUniqueStrings(sys.map(
+					value,
+					distributor =>
+						distributor.runOutputName
+				)),
 			'runOutputName values must be unique across distributors.'
 		)
 		distribute: ImageTemplateSharedImageDistributor[]
