@@ -37,7 +37,7 @@ Formats files in place with `az bicep format` and the settings in [bicepconfig.j
 
 ## Sync-ApiVersions.ps1
 
-Enforces one API version per API-version family, as defined in [Resources and API Versions](../doc/authoring-rules.md#resources-and-api-versions). Always scans all files under `-SourceRoot`.
+Enforces one API version per API-version family, as defined in [API Versions](../doc/requirements.md#api-versions). Always scans all files under `-SourceRoot`. This script checks consistency among versions already present in the source tree; it does not check the latest versions published by Microsoft or validate preview justifications.
 
 ```powershell
 ./tools/Sync-ApiVersions.ps1                   # Verify: report mismatches; exit 1 if any.
@@ -59,7 +59,7 @@ Compiles files with `az bicep build --stdout` to detect compiler errors and lint
 ./tools/Build.ps1 -Files 'Azure/library/common.bicep', 'Entra/applications/Password.bicep'
 ```
 
-Build changed files, files changed by `Sync-ApiVersions.ps1`, and their affected consumers, as defined in [Verification](../doc/authoring-rules.md#verification). Omit `-Files` only for a full build.
+Build changed files, files changed by `Sync-ApiVersions.ps1`, and their affected consumers, as defined in [Verification](../doc/requirements.md#verification). Omit `-Files` only for a full build.
 
 ## Publish.ps1
 

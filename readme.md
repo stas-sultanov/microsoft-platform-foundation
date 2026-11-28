@@ -5,21 +5,20 @@
 [![Copilot Review](https://github.com/stas-sultanov/microsoft-platform-foundation/actions/workflows/agents/copilot-pull-request-reviewer/badge.svg)][github_workflow_copilot_review]
 [![Release](https://github.com/stas-sultanov/microsoft-platform-foundation/actions/workflows/release.yml/badge.svg)][github_workflow_release]
 
-A decision-led Bicep library that transforms architectural, engineering, and security decisions into reusable infrastructure building blocks for Microsoft Azure and Microsoft Entra. Through strongly typed contracts, deliberate configuration boundaries, and built-in validation, it makes these decisions enforceable by design.
+Microsoft Platform Foundation is a collection of reusable infrastructure modules for Microsoft Azure and Microsoft Entra, designed to help businesses assemble infrastructure faster, make it easier to maintain, and reduce security and operational risks.
 
-The library enables businesses to accelerate time-to-market, reduce development and operational costs, eliminate entire classes of security risks, prevent costly misconfigurations, minimize technical debt, and ensure consistency across teams and environments.
+It addresses infrastructure needs shared by the overwhelming majority of businesses that use Azure. The collection includes general-purpose modules, specializations for specific use cases, and compositions that deploy related resources together. Modules enforce configuration constraints, apply security controls, and validate inputs to reduce repeated engineering work and configuration errors.
 
-## Bicep Connection
+## Bicep Compatibility
 
-The foundation depends on Bicep CLI features and Azure resource type definitions and is updated to newer Bicep versions as soon as practical.
+The Foundation uses Bicep CLI features and Azure resource type definitions from the version below.
 
 Bicep CLI version: [0.49.2](https://github.com/Azure/bicep/releases/tag/v0.49.2).
 
 ## Documentation
 
-- [Foundation Contract](doc/foundation-contract.md): design principles, security, and compatibility.
-- [Module Structure](doc/module-structure.md): module categories and paths.
-- [Authoring Rules](doc/authoring-rules.md): implementation conventions.
+- [Foundation Decisions](doc/decisions.md): business goals, design decisions, and scope.
+- [Foundation Requirements](doc/requirements.md): requirements for all Foundation components, implementing the Foundation Decisions.
 - [Tools](tools/readme.md): scripts for building, formatting, publishing, and synchronizing API versions.
 
 ## What Would It Cost to Build This?
