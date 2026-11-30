@@ -48,7 +48,7 @@ type AutoApprovePrivateLinkServiceConnection = {
 					item =>
 						sys.empty(sys.trim(item))
 				)),
-			'groupIds must contain only nonempty group IDs.'
+			'groupIds must contain only nonempty group IDs that are not whitespace-only.'
 		)
 		groupIds: string[]
 		@description('The ID of the target resource.')
@@ -113,7 +113,7 @@ param settings {
 						':'
 					) != (value.ipVersionType == 'IPv6')
 			))),
-		'applicationSecurityGroups must be empty when ipVersionType is "IPv6" or "DualStack". Static IP address families must match ipVersionType.'
+		'When ipVersionType is "IPv6" or "DualStack", applicationSecurityGroups must be empty. Static IP address families must match ipVersionType.'
 	)
 	properties: {
 		@description('The application security groups to associate with the private endpoint IP configuration.')
@@ -210,7 +210,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // Diagnostic settings use the selected preview API for this resource family.
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

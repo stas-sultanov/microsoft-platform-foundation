@@ -65,7 +65,7 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Sql/servers/databases@2025-01-01'>.identity?
+	identity: resourceInput<'Microsoft.Sql/servers/databases@2025-01-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -87,9 +87,7 @@ resource Sql_servers_ 'Microsoft.Sql/servers@2025-01-01' existing = {
 /* RESOURCES */
 
 resource Sql_servers_databases_ 'Microsoft.Sql/servers/databases@2025-01-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	parent: Sql_servers_
@@ -117,7 +115,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

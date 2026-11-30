@@ -20,7 +20,7 @@ type SqlRoleAssignmentResourceInput = {
 	@sealed()
 	properties: {
 		@description('The principal id.')
-		principalId: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2025-11-01-preview'>.properties.principalId
+		principalId: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15'>.properties.principalId
 		@description('The name of the Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions resource.')
 		roleDefinitionName: string
 		@description('The Cosmos DB data-plane scope: "/" for the account, "/dbs/{databaseName}" for a database, or "/dbs/{databaseName}/colls/{containerName}" for a container.')
@@ -65,13 +65,12 @@ param resources {
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
 	name: parentName
 }
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
-resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2025-11-01-preview' existing = [
+resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2026-03-15' existing = [
 	for item in resources.sqlRoleAssignments: {
 		name: item.properties.roleDefinitionName
 		parent: DocumentDB_databaseAccounts_
@@ -81,8 +80,7 @@ resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/d
 /* RESOURCES */
 
 @batchSize(1)
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
-resource DocumentDB_databaseAccounts_sqlRoleAssignments_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2025-11-01-preview' = [
+resource DocumentDB_databaseAccounts_sqlRoleAssignments_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15' = [
 	for (item, index) in resources.sqlRoleAssignments: {
 		name: sys.guid(
 			DocumentDB_databaseAccounts_.id,

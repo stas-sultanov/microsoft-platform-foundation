@@ -102,7 +102,7 @@ param extensions {
 			],
 			value.sku.name
 		),
-	'zones must be null when sku.name is "Premium_ZRS" or "StandardSSD_ZRS".'
+	'When sku.name is "Premium_ZRS" or "StandardSSD_ZRS", zones must be null.'
 )
 param settings {
 	@description('The geo-location.')

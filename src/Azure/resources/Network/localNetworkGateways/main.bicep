@@ -34,7 +34,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The configurable properties.')
 	properties: NetworkLocalNetworkGateways.PropertiesInput
 	@description('The tags.')

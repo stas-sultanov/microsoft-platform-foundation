@@ -18,7 +18,10 @@ Bicep CLI version: [0.49.2](https://github.com/Azure/bicep/releases/tag/v0.49.2)
 ## Documentation
 
 - [Foundation Decisions](doc/decisions.md): business goals, design decisions, and scope.
-- [Foundation Requirements](doc/requirements.md): requirements for all Foundation components, implementing the Foundation Decisions.
+- [Foundation Conventions](doc/conventions.md): requirement documents, terminology, and applicability.
+- [General Requirements](doc/requirements/general.md): requirements for all Foundation components.
+- [Azure Requirements](doc/requirements/azure.md): additional requirements for Azure components.
+- [Entra Requirements](doc/requirements/entra.md): additional requirements for Entra components.
 - [Tools](tools/readme.md): scripts for building, formatting, publishing, and synchronizing API versions.
 
 ## What Would It Cost to Build This?

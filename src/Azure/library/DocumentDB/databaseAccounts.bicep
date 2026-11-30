@@ -17,12 +17,22 @@ type ThroughputOptions = {
 	@sealed()
 	autoscaleSettings: {
 		@description('The maximum throughput the resource can autoscale to.')
-		@maxValue(10000000)
-		@minValue(4000)
+		@minValue(1000)
+		@validate(
+			value =>
+				value % 1000 == 0,
+			'maxThroughput must be a multiple of 1000.'
+		)
 		maxThroughput: int
 	}?
 	@description('Request Units per second.')
-	@maxValue(10000000)
 	@minValue(400)
+	@validate(
+		value =>
+			value == null
+				? true
+				: value! % 100 == 0,
+		'throughput must be a multiple of 100.'
+	)
 	throughput: int?
 }

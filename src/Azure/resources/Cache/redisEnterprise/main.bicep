@@ -15,7 +15,37 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
 import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+
+/* TYPES */
+
+@description('A weekly maintenance window.')
+@sealed()
+type MaintenanceWindow = {
+	@description('The duration in ISO 8601 format.')
+	duration: string
+	@description('The recurring schedule.')
+	@sealed()
+	schedule: {
+		@description('The day of the week.')
+		dayOfWeek:
+			| 'Friday'
+			| 'Monday'
+			| 'Saturday'
+			| 'Sunday'
+			| 'Thursday'
+			| 'Tuesday'
+			| 'Wednesday'
+	}
+	@description('The start hour in UTC.')
+	@maxValue(23)
+	@minValue(0)
+	startHourUtc: int
+	@description('The maintenance window type.')
+	type: 'Weekly'
+}
 
 /* PARAMETERS */
 
@@ -36,25 +66,35 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.identity?
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.name
+	@maxLength(60)
+	@minLength(1)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
-		@description('Dataset replication configuration for the Redis Enterprise cluster.')
-		highAvailability: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.properties.highAvailability
+		@description('Specifies dataset replication.')
+		highAvailability:
+			| 'Disabled'
+			| 'Enabled'
 		@description('Cluster-level maintenance configuration.')
-		maintenanceConfiguration: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.properties.maintenanceConfiguration
+		@sealed()
+		maintenanceConfiguration: {
+			@description('The custom maintenance windows.')
+			maintenanceWindows: MaintenanceWindow[]?
+		}
 		@description('The network access mode.')
-		publicNetworkAccess: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.properties.publicNetworkAccess
+		publicNetworkAccess:
+			| 'Disabled'
+			| 'Enabled'
 	}
-	@description('The Azure Managed Redis SKU.')
+	@description('The SKU.')
 	@sealed()
 	sku: {
-		@description('The SKU name.')
+		@description('The name.')
 		name:
 			| 'Balanced_B0'
 			| 'Balanced_B1'
@@ -110,9 +150,7 @@ param settings {
 /* RESOURCES */
 
 resource Cache_redisEnterprise_ 'Microsoft.Cache/redisEnterprise@2026-09-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -137,7 +175,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

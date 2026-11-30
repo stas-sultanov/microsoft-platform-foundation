@@ -15,6 +15,51 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
+/* TYPES */
+
+@description('The community gallery sharing profile.')
+@sealed()
+type CommunitySharingProfile = {
+	@description('The community gallery information.')
+	@sealed()
+	communityGalleryInfo: {
+		@description('The URL of the end-user license agreement.')
+		@minLength(1)
+		eula: string
+		@description('The public gallery name prefix.')
+		@minLength(1)
+		publicNamePrefix: string
+		@description('The publisher support email address.')
+		@minLength(1)
+		publisherContact: string
+		@description('The publisher website URL.')
+		@minLength(1)
+		publisherUri: string
+	}
+	@description('The gallery sharing permissions.')
+	permissions: 'Community'
+}
+
+@description('The direct gallery sharing profile.')
+@sealed()
+type GroupsSharingProfile = {
+	@description('The gallery sharing permissions.')
+	permissions: 'Groups'
+}
+
+@description('The private gallery sharing profile.')
+@sealed()
+type PrivateSharingProfile = {
+	@description('The gallery sharing permissions.')
+	permissions: 'Private'
+}
+
+@description('The gallery sharing profile.')
+@discriminator('permissions')
+type SharingProfile = CommunitySharingProfile | GroupsSharingProfile | PrivateSharingProfile
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -30,13 +75,37 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.identity?
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.name
+	@maxLength(80)
+	@minLength(1)
+	name: string
 	@description('The properties.')
-	properties: resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.properties
+	@sealed()
+	properties: {
+		@description('The description.')
+		description: string?
+		@description('The identifier.')
+		identifier: resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.properties.identifier?
+		@description('The sharing profile.')
+		sharingProfile: SharingProfile?
+		@description('The soft deletion policy.')
+		@sealed()
+		softDeletePolicy: {
+			@description('The grace period in days.')
+			@maxValue(90)
+			@minValue(7)
+			gracePeriodInDays: int?
+			@description('Specifies whether soft deletion is enabled.')
+			isSoftDeleteEnabled: bool
+			@description('The retention period in days.')
+			@maxValue(365)
+			@minValue(7)
+			retentionPeriodInDays: int?
+		}
+	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.tags
 }
@@ -44,9 +113,7 @@ param settings {
 /* RESOURCES */
 
 resource Compute_galleries_ 'Microsoft.Compute/galleries@2026-03-03' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: settings.properties

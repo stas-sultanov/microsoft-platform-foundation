@@ -20,6 +20,7 @@ import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosti
 /* TYPES */
 
 @description('Represents a firewall rule resource.')
+@sealed()
 type FirewallRuleResource = {
 	@description('The name.')
 	name: string
@@ -40,6 +41,10 @@ param extensions {
 
 @description('The child resources.')
 @sealed()
+@validate(
+	value => settings.properties.publicNetworkAccess != 'Disabled' || sys.empty(value.?firewallRules ?? []),
+	'When settings.properties.publicNetworkAccess is "Disabled", firewallRules must be empty.'
+)
 param resources {
 	auditingSettings: [
 		@sealed()
@@ -92,7 +97,7 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.identity?
+	identity: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -130,9 +135,7 @@ param settings {
 /* RESOURCES */
 
 resource Sql_servers_ 'Microsoft.Sql/servers@2025-01-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -154,7 +157,7 @@ resource Sql_servers_ 'Microsoft.Sql/servers@2025-01-01' = {
 	tags: settings.tags
 }
 
-resource Sql_servers_auditingSettings__Default 'Microsoft.Sql/servers/auditingSettings@2025-01-01' = {
+resource Sql_servers_auditingSettings__Default 'Microsoft.Sql/servers/auditingSettings@2025-01-01' = if (resources.?auditingSettings != null && length(resources.auditingSettings!) > 0) {
 	name: resources.auditingSettings![0].name
 	parent: Sql_servers_
 	properties: resources.auditingSettings![0].properties
@@ -194,7 +197,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings__Master 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in resources.databases[0].extensions.Insights.diagnosticSettings: {
 		name: item.name

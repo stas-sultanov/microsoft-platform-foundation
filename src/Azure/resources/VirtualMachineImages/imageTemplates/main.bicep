@@ -150,7 +150,7 @@ param resources {
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.identity?
+	identity: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -199,9 +199,7 @@ param settings {
 /* RESOURCES */
 
 resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {

@@ -13,7 +13,35 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
+import * as Common from '../../../../library/common.bicep'
+
 import * as DocumentDBDatabaseAccounts from '../../../../library/DocumentDB/databaseAccounts.bicep'
+
+/* TYPES */
+
+@description('The settings for creating a new SQL database.')
+@sealed()
+type DefaultDatabaseResource = {
+	@description('The creation mode.')
+	createMode: 'Default'
+}
+
+@description('The settings for restoring a SQL database.')
+@sealed()
+type RestoreDatabaseResource = {
+	@description('The creation mode.')
+	createMode: 'Restore'
+	@description('The parameters for restoring the database.')
+	@sealed()
+	restoreParameters: {
+		@description('The ID of the Microsoft.DocumentDB/locations/restorableDatabaseAccounts resource.')
+		restoreSource: string
+		@description('The restore point in UTC, in ISO 8601 format.')
+		restoreTimestampInUtc: string
+		@description('Specifies whether time to live is disabled after the restore.')
+		restoreWithTtlDisabled: bool?
+	}
+}
 
 /* PARAMETERS */
 
@@ -24,48 +52,55 @@ param parentName resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview'>.identity?
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview'>.name
+	@maxLength(255)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
 		@description('The throughput settings.')
 		@validate(
 			value =>
-				value.?throughput == null || value.?autoscaleSettings == null,
-			'At most one of throughput or autoscaleSettings may be specified.'
+				value == null || ((value.?throughput != null) != (value.?autoscaleSettings != null)),
+			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
 		options: DocumentDBDatabaseAccounts.ThroughputOptions?
+		@description('The database creation settings.')
+		@discriminator('createMode')
+		resource:
+			| DefaultDatabaseResource
+			| RestoreDatabaseResource
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview'>.tags
+	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15'>.tags
 }
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // Microsoft.DocumentDB/databaseAccounts requires preview for capacityMode; 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType read-only.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
 	name: parentName
 }
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
-resource DocumentDB_databaseAccounts_sqlDatabases_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+resource DocumentDB_databaseAccounts_sqlDatabases_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
+	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	parent: DocumentDB_databaseAccounts_
 	properties: {
 		options: settings.properties.?options
-		resource: {
-			id: settings.name
-		}
+		resource: sys.union(
+			settings.properties.resource,
+			{
+				id: settings.name
+			}
+		)
 	}
 	tags: settings.tags
 }

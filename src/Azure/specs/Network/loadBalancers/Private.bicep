@@ -171,7 +171,7 @@ type LoadBalancingRuleResourceInput = {
 	@validate(
 		value =>
 			(value.protocol == 'All') == (value.frontendPort == 0 && value.backendPort == 0),
-		'frontendPort and backendPort must be 0 when protocol is "All", and must not both be 0 otherwise.'
+		'When protocol is "All", frontendPort and backendPort must be 0. When protocol is not "All", frontendPort and backendPort must not both be 0.'
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')
@@ -220,7 +220,7 @@ type Probe = {
 	@validate(
 		value =>
 			(value.protocol == 'Tcp') == (value.?requestPath == null),
-		'requestPath must be specified when protocol is "Http" or "Https", and must not be specified when protocol is "Tcp".'
+		'When protocol is "Http" or "Https", requestPath must be specified. When protocol is "Tcp", requestPath must not be specified.'
 	)
 	properties: {
 		@description('The probe interval in seconds.')
@@ -429,7 +429,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

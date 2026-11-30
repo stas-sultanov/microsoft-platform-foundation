@@ -49,7 +49,7 @@ type PublicIPPrefixPropertiesIPv6 = {
 				tag =>
 					tag.?ipTagType == 'RoutingPreference' && tag.?tag == 'Internet'
 			)),
-		'publicIPAddressVersion must be "IPv4" when Internet routing preference is specified.'
+		'When Internet routing preference is specified, publicIPAddressVersion must be "IPv4".'
 	)
 	ipTags: resourceInput<'Microsoft.Network/publicIPPrefixes@2026-03-01'>.properties.ipTags?
 	@description('The CIDR prefix length.')
@@ -132,7 +132,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

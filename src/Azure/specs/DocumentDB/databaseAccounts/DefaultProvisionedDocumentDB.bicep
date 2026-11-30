@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.DocumentDB/databaseAccounts resource for a provisioned throughput DocumentDB account.
+
+Decisions:
+- New account (not restore).
+- Provisioned throughput.
+- GlobalDocumentDB account kind.
+'''
 
 /* SCOPE */
 
@@ -24,10 +31,55 @@ import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosti
 @description('A geo-replication location.')
 @sealed()
 type Location = {
-	@description('Specifies whether this region is an Availability Zone region.')
+	@description('Specifies whether zone redundancy is enabled for this region.')
 	isZoneRedundant: bool
 	@description('The region name.')
 	locationName: string
+}
+
+/* TYPES - Consistency */
+
+@description('The bounded staleness consistency policy.')
+@sealed()
+type BoundedStalenessConsistency = {
+	@description('The level.')
+	defaultConsistencyLevel: 'BoundedStaleness'
+	@description('The maximum staleness interval in seconds.')
+	@minValue(5)
+	@maxValue(86400)
+	maxIntervalInSeconds: int
+	@description('The maximum number of stale writes.')
+	@minValue(10)
+	@maxValue(2147483647)
+	maxStalenessPrefix: int
+}
+
+@description('The consistent prefix consistency policy.')
+@sealed()
+type ConsistentPrefixConsistency = {
+	@description('The level.')
+	defaultConsistencyLevel: 'ConsistentPrefix'
+}
+
+@description('The eventual consistency policy.')
+@sealed()
+type EventualConsistency = {
+	@description('The level.')
+	defaultConsistencyLevel: 'Eventual'
+}
+
+@description('The session consistency policy.')
+@sealed()
+type SessionConsistency = {
+	@description('The level.')
+	defaultConsistencyLevel: 'Session'
+}
+
+@description('The strong consistency policy.')
+@sealed()
+type StrongConsistency = {
+	@description('The level.')
+	defaultConsistencyLevel: 'Strong'
 }
 
 /* PARAMETERS */
@@ -61,7 +113,7 @@ param extensions {
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.identity?
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -70,20 +122,24 @@ param settings {
 	@sealed()
 	@validate(
 		value =>
-			value.capacityMode == 'Provisioned' || value.?capacity == null,
-		'capacityMode must be "Provisioned" when capacity is specified.'
+			(value.consistencyPolicy.defaultConsistencyLevel == 'BoundedStaleness' && sys.length(value.locations) > 1
+				? value.consistencyPolicy.maxIntervalInSeconds >= 300 && value.consistencyPolicy.maxStalenessPrefix >= 100000
+				: true),
+		'When defaultConsistencyLevel is "BoundedStaleness" and locations contains multiple locations, maxIntervalInSeconds must be at least 300 and maxStalenessPrefix must be at least 100000.'
 	)
 	properties: {
 		@description('The policy for taking backups on an account.')
 		backupPolicy: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.backupPolicy
-		@description('Properties related to capacity enforcement on an account. Requires capacityMode to be Provisioned.')
+		@description('Properties related to capacity enforcement on an account.')
 		capacity: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.capacity?
-		@description('The capacity mode.')
-		capacityMode:
-			| 'Provisioned'
-			| 'Serverless'
 		@description('The consistency policy.')
-		consistencyPolicy: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.consistencyPolicy
+		@discriminator('defaultConsistencyLevel')
+		consistencyPolicy:
+			| BoundedStalenessConsistency
+			| ConsistentPrefixConsistency
+			| EventualConsistency
+			| SessionConsistency
+			| StrongConsistency
 		@description('List of IpRules.')
 		ipRules: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.ipRules?
 		@description('The geo replication locations.')
@@ -98,8 +154,13 @@ param settings {
 			'Location names must be unique within locations.'
 		)
 		locations: Location[]
+		@description('Indicates what services are allowed to bypass firewall checks.')
+		networkAclBypass: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.networkAclBypass
 		@description('The network access mode.')
-		publicNetworkAccess: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.publicNetworkAccess
+		publicNetworkAccess:
+			| 'Disabled'
+			| 'Enabled'
+			| 'SecuredByPerimeter'
 	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.tags
@@ -109,16 +170,15 @@ param settings {
 
 #disable-next-line use-recent-api-versions // capacityMode is available only in the preview API; 2026-04-01-preview Bicep types wrongly mark locations and databaseAccountOfferType read-only.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
+	identity: settings.identity
 	kind: 'GlobalDocumentDB'
 	location: settings.location
 	name: settings.name
 	properties: {
 		backupPolicy: settings.properties.backupPolicy
 		capacity: settings.properties.?capacity
-		capacityMode: settings.properties.capacityMode
+		capacityMode: 'Provisioned'
 		consistencyPolicy: settings.properties.consistencyPolicy
 		createMode: 'Default'
 		databaseAccountOfferType: 'Standard'
@@ -136,6 +196,7 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 			}
 		)
 		minimalTlsVersion: 'Tls12'
+		networkAclBypass: settings.properties.networkAclBypass
 		publicNetworkAccess: settings.properties.publicNetworkAccess
 	}
 	tags: settings.tags
@@ -154,7 +215,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

@@ -1,6 +1,6 @@
 # Foundation Decisions
 
-These decisions explain how the Foundation should support business infrastructure, reduce repeated work, and manage change. The [Foundation Requirements](requirements.md) define the technical requirements.
+These decisions explain how the Foundation should support business infrastructure, reduce repeated work, and manage change. The [Foundation Conventions](conventions.md) introduce the technical requirements.
 
 1. **Design the Foundation to work for the overwhelming majority of businesses that use Azure.** Provide a set of modules for assembling infrastructure that supports business operations. The Foundation's capabilities and constraints must reflect infrastructure needs shared across businesses.
 
@@ -10,7 +10,7 @@ These decisions explain how the Foundation should support business infrastructur
 
 4. **Reduce security risks in data access and transfer.** Use centrally managed authentication instead of shared access keys where supported, and require the latest supported security standards for data transfer. This reduces the risk of unauthorized access and data exposure.
 
-5. **Require explicit security configuration.** Make every security setting left for the consumer to configure mandatory, with no default value.
+5. **Require explicit choices where defaults permit access.** Make a consumer-configurable access setting mandatory, without a default value, when leaving it unspecified would otherwise permit access.
 
 6. **Deliberately exclude obsolete settings and options.** Remove configurations that Microsoft has marked as obsolete or no longer supports, even if they still work or remain available for configuration.
 

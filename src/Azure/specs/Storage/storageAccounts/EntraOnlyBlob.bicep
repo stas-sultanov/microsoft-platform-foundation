@@ -83,7 +83,7 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.identity?
+	identity: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -112,9 +112,7 @@ param settings {
 /* RESOURCES */
 
 resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-06-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	kind: 'StorageV2'
 	location: settings.location
 	name: settings.name
@@ -150,7 +148,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings__Storage_storageAccounts_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name
@@ -159,7 +157,7 @@ resource Insights_diagnosticSettings__Storage_storageAccounts_ 'Microsoft.Insigh
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
 resource Insights_diagnosticSettings__Storage_storageAccounts__blobServices_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in resources.blobServices.Default.extensions.Insights.diagnosticSettings: {
 		name: item.name

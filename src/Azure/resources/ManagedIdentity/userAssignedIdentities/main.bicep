@@ -14,16 +14,38 @@ targetScope = 'resourceGroup'
 /* IMPORTS */
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as Common from '../../../library/common.bicep'
 
 /* TYPES */
+
+@description('An audience accepted in an external token.')
+@minLength(1)
+@maxLength(600)
+type Audience = string
 
 @description('Federated identity credential resource configuration.')
 @sealed()
 type FederatedIdentityCredentialResource = {
 	@description('The resource name.')
-	name: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30'>.name
+	@minLength(3)
+	@maxLength(120)
+	name: string
 	@description('The properties.')
-	properties: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30'>.properties
+	@sealed()
+	properties: {
+		@description('The audience accepted in an external token.')
+		@minLength(1)
+		@maxLength(1)
+		audiences: Audience[]
+		@description('The URL of the trusted issuer.')
+		@minLength(1)
+		@maxLength(600)
+		issuer: string
+		@description('The identifier of the external identity.')
+		@minLength(1)
+		@maxLength(600)
+		subject: string
+	}
 }
 
 /* PARAMETERS */
@@ -41,6 +63,23 @@ param extensions {
 @sealed()
 param resources {
 	@description('The federated identity credentials.')
+	@maxLength(20)
+	@validate(
+		value =>
+			Common.ContainsUniqueStrings(sys.map(
+				value,
+				credential =>
+					sys.toLower(credential.name)
+			)) && Common.ContainsUniqueStrings(sys.map(
+				value,
+				credential =>
+					sys.string([
+						credential.properties.issuer
+						credential.properties.subject
+					])
+			)),
+		'Names must be unique within federatedIdentityCredentials, ignoring case. The combination of issuer and subject must be unique within federatedIdentityCredentials.'
+	)
 	federatedIdentityCredentials: FederatedIdentityCredentialResource[]
 }?
 
@@ -50,9 +89,15 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30'>.name
+	name: string
 	@description('The configurable properties.')
-	properties: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30'>.properties?
+	@sealed()
+	properties: {
+		@description('The regional restrictions on assignment.')
+		isolationScope:
+			| 'None'
+			| 'Regional'
+	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30'>.tags
 }
@@ -62,10 +107,11 @@ param settings {
 resource ManagedIdentity_userAssignedIdentities_ 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
 	location: settings.location
 	name: settings.name
-	properties: (settings.?properties ?? {})
+	properties: settings.properties
 	tags: settings.tags
 }
 
+@batchSize(1)
 resource ManagedIdentity_userAssignedIdentities_federatedIdentityCredentials_ 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30' = [
 	for item in resources.?federatedIdentityCredentials ?? []: {
 		name: item.name

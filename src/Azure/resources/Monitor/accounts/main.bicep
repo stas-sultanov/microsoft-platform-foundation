@@ -36,7 +36,7 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.identity?
+	identity: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -56,9 +56,7 @@ param settings {
 /* RESOURCES */
 
 resource Monitor_accounts_ 'Microsoft.Monitor/accounts@2025-10-03' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
