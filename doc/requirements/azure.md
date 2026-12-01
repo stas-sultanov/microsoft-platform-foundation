@@ -93,7 +93,7 @@ RA110 - Each preview resource declaration MUST have a justification immediately 
 RA11A - A `use-recent-api-versions` suppression for preview MUST appear immediately above the affected resource declaration, with its justification in this format:
 
 ```bicep
-#disable-next-line use-recent-api-versions // endpointProtocol, metadataSearch, and regionalEndpoints are available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for endpointProtocol, metadataSearch, and regionalEndpoints.
 ```
 
 RA120 - API version consistency MUST pass [Sync-ApiVersions.ps1](../../tools/Sync-ApiVersions.ps1) with `-RunMode Verify -GroupBy Resource` over the entire `src` tree.

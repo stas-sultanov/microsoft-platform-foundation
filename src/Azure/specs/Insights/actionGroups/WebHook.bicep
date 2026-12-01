@@ -111,7 +111,7 @@ param settings {
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // Action group managed identity is available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for action group managed identity.
 resource Insights_actionGroups_ 'Microsoft.Insights/actionGroups@2024-10-01-preview' = {
 	identity: settings.identity
 	location: settings.location

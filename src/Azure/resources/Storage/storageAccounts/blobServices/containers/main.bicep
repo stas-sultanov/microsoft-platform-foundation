@@ -27,7 +27,7 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Storage/storageAccounts resource.')
-param parentStorageAccountName resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.name
+param parentStorageAccountName resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.name
 
 @description('The child resources.')
 @sealed()
@@ -69,7 +69,7 @@ param settings {
 
 /* EXISTING RESOURCES */
 
-resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-06-01' existing = {
+resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-09-01' existing = {
 	name: parentStorageAccountName
 
 	resource blobServices_ 'blobServices' existing = {

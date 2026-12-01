@@ -168,7 +168,7 @@ param settings {
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // capacityMode is available only in the preview API; 2026-04-01-preview Bicep types wrongly mark locations and databaseAccountOfferType read-only.
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' = {
 	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
 	identity: settings.identity
@@ -215,7 +215,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

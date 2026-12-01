@@ -25,7 +25,7 @@ param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for properties.telemetry.
 resource AppConfiguration_configurationStores_ 'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview' existing = {
 	name: name
 }

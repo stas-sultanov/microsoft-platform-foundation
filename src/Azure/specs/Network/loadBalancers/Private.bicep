@@ -88,7 +88,7 @@ type FrontendIPConfigurationPropertiesDynamic = {
 	@description('The private IP allocation method.')
 	privateIPAllocationMethod: 'Dynamic'
 	@description('The reference to the Microsoft.Network/virtualNetworks/subnets resource.')
-	subnet: Common.ReferenceById?
+	subnet: Common.ReferenceById
 }
 
 @description('The configurable properties of a private frontend IP configuration with a statically allocated IP address.')
@@ -107,7 +107,7 @@ type FrontendIPConfigurationPropertiesStatic = {
 	@description('The private IP allocation method.')
 	privateIPAllocationMethod: 'Static'
 	@description('The reference to the Microsoft.Network/virtualNetworks/subnets resource.')
-	subnet: Common.ReferenceById?
+	subnet: Common.ReferenceById
 }
 
 @description('The inbound NAT rule.')
@@ -120,9 +120,9 @@ type InboundNatRuleResourceInput = {
 	@validate(
 		value =>
 			value.?frontendPort == null
-				? value.?frontendPortRangeStart != null && value.?frontendPortRangeEnd != null && value.?backendAddressPool != null
+				? value.?frontendPortRangeStart != null && value.?frontendPortRangeEnd != null && value.?backendAddressPool != null && value.frontendPortRangeStart! <= value.frontendPortRangeEnd!
 				: value.?frontendPortRangeStart == null && value.?frontendPortRangeEnd == null && value.?backendAddressPool == null,
-		'Exactly one of frontendPort or frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must be specified.'
+		'Exactly one of frontendPort or frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must be specified. When frontendPortRangeStart and frontendPortRangeEnd are specified, frontendPortRangeStart must be less than or equal to frontendPortRangeEnd.'
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')
@@ -170,8 +170,8 @@ type LoadBalancingRuleResourceInput = {
 	@sealed()
 	@validate(
 		value =>
-			(value.protocol == 'All') == (value.frontendPort == 0 && value.backendPort == 0),
-		'When protocol is "All", frontendPort and backendPort must be 0. When protocol is not "All", frontendPort and backendPort must not both be 0.'
+			value.protocol == 'All' ? value.frontendPort == 0 && value.backendPort == 0 : value.frontendPort != 0 && value.backendPort != 0,
+		'When protocol is "All", frontendPort and backendPort must be 0. When protocol is not "All", frontendPort and backendPort must not be 0.'
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')
@@ -285,7 +285,7 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/loadBalancers@2026-03-01'>.name
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -429,7 +429,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

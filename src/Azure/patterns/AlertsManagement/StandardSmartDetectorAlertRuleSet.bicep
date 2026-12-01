@@ -175,7 +175,7 @@ resource AlertsManagement_smartDetectorAlertRules__TraceSeverityDetector 'Micros
 	tags: alertRules.traceSeverity.tags
 }
 
-#disable-next-line use-recent-api-versions // properties is available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for properties.
 resource Insights_components_ProactiveDetectionConfigs__MigrationToAlertRulesCompleted 'Microsoft.Insights/components/ProactiveDetectionConfigs@2018-05-01-preview' = {
 	dependsOn: [
 		AlertsManagement_smartDetectorAlertRules__Anomalies

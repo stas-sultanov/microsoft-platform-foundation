@@ -5,7 +5,12 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions multiple Microsoft.AppConfiguration/configurationStores/keyValues resources for an App Configuration store.'
+metadata description = '''
+Provisions Microsoft.AppConfiguration/configurationStores/keyValues resources for an App Configuration store.
+
+Decisions:
+- Key-value values are available through the App Configuration management API; use Key Vault references for secrets.
+'''
 
 /* SCOPE */
 
@@ -22,13 +27,14 @@ param parentName resourceInput<'Microsoft.AppConfiguration/configurationStores@2
 
 @description('The child resources.')
 @sealed()
+@secure()
 param resources {
 	keyValues: AppConfigurationConfigurationStores.KeyValueResource[]
 }
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for properties.telemetry.
 resource AppConfiguration_configurationStores_ 'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview' existing = {
 	name: parentName
 }

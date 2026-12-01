@@ -155,7 +155,7 @@ resource Network_networkWatchers_connectionMonitors_ 'Microsoft.Network/networkW
 
 /* EXTENSIONS */
 
-#disable-next-line use-recent-api-versions // The repository selects this preview API for all diagnostic settings.
+#disable-next-line use-recent-api-versions // The preview version is required for consistency with other diagnostic settings using logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

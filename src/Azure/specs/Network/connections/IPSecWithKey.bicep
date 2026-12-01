@@ -166,7 +166,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // Preview API required for diagnostic settings features unavailable in the stable API.
+#disable-next-line use-recent-api-versions // The preview version is required for diagnostic settings features unavailable in the stable API.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

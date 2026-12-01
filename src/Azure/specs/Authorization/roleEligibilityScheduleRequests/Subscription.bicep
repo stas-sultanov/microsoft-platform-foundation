@@ -23,7 +23,7 @@ var scopeId = az.subscription().id
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // logAnalyticsDestinationType is available only in the preview API.
+#disable-next-line use-recent-api-versions // The preview version is required for consistency with other role eligibility schedule request references.
 resource Authorization_roleEligibilityScheduleRequests_ 'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview' = [
 	for item in requestsProperties: {
 		name: sys.guid(
