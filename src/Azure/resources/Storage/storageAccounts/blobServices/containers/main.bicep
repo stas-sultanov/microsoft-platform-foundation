@@ -47,7 +47,7 @@ param settings {
 	@description('The name.')
 	@maxLength(63)
 	@minLength(3)
-	name: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.name
+	name: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.name
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
@@ -56,14 +56,14 @@ param settings {
 		'At most one of enableNfsV3AllSquash or enableNfsV3RootSquash may be true.'
 	)
 	properties: {
-		defaultEncryptionScope: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.defaultEncryptionScope?
-		denyEncryptionScopeOverride: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.denyEncryptionScopeOverride?
+		defaultEncryptionScope: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.defaultEncryptionScope?
+		denyEncryptionScopeOverride: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.denyEncryptionScopeOverride?
 		@description('Specifies whether NFSv3 all squash is enabled on the container. Cannot be true when enableNfsV3RootSquash is true.')
-		enableNfsV3AllSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.enableNfsV3AllSquash?
+		enableNfsV3AllSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.enableNfsV3AllSquash?
 		@description('Specifies whether NFSv3 root squash is enabled on the container. Cannot be true when enableNfsV3AllSquash is true.')
-		enableNfsV3RootSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.enableNfsV3RootSquash?
-		immutableStorageWithVersioning: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.immutableStorageWithVersioning?
-		metadata: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.metadata?
+		enableNfsV3RootSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.enableNfsV3RootSquash?
+		immutableStorageWithVersioning: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.immutableStorageWithVersioning?
+		metadata: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.metadata?
 	}
 }
 
@@ -79,7 +79,7 @@ resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-09-01'
 
 /* RESOURCES */
 
-resource Storage_storageAccounts_blobServices_containers_ 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
+resource Storage_storageAccounts_blobServices_containers_ 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01' = {
 	name: settings.name
 	parent: Storage_storageAccounts_::blobServices_
 	properties: settings.properties
