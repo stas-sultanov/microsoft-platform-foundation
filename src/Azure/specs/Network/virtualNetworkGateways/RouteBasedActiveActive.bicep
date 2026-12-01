@@ -47,7 +47,7 @@ param resources {
 	@validate(
 		value =>
 			settings.properties.sku.name != 'VpnGw1AZ' || sys.empty(value),
-		'natRules must be empty when settings.properties.sku.name is "VpnGw1AZ".'
+		'When settings.properties.sku.name is "VpnGw1AZ", natRules must be empty.'
 	)
 	natRules: NetworkVirtualNetworkGateways.NatRuleResource[]?
 }?
@@ -56,7 +56,7 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-03-01'>.identity?
+	identity: resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-03-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -120,9 +120,7 @@ param settings {
 /* RESOURCES */
 
 resource Network_virtualNetworkGateways_ 'Microsoft.Network/virtualNetworkGateways@2026-03-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -187,7 +185,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // To use newer diagnostic features, the preview API version is required.
+#disable-next-line use-recent-api-versions // The preview version is required for newer diagnostic features.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

@@ -23,7 +23,7 @@ var scopeId = az.subscription().id
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for consistency with other role eligibility schedule request references.
 resource Authorization_roleEligibilityScheduleRequests_ 'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview' = [
 	for item in requestsProperties: {
 		name: sys.guid(

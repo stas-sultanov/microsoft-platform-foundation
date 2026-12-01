@@ -5,23 +5,23 @@
 [![Copilot Review](https://github.com/stas-sultanov/microsoft-platform-foundation/actions/workflows/agents/copilot-pull-request-reviewer/badge.svg)][github_workflow_copilot_review]
 [![Release](https://github.com/stas-sultanov/microsoft-platform-foundation/actions/workflows/release.yml/badge.svg)][github_workflow_release]
 
-A decision-based Bicep module library for Azure and Entra. Its modules implement deliberately chosen architectural, engineering, and security decisions through explicit contracts and constraints.
+Microsoft Platform Foundation is a collection of reusable infrastructure modules for Microsoft Azure and Microsoft Entra, designed to help businesses assemble infrastructure faster, make it easier to maintain, and reduce security and operational risks.
 
-Authored and maintained by [Stas Sultanov][linked_in_profile].
+It addresses infrastructure needs shared by the overwhelming majority of businesses that use Azure. The collection includes general-purpose modules, specializations for specific use cases, and compositions that deploy related resources together. Modules enforce configuration constraints, apply security controls, and validate inputs to reduce repeated engineering work and configuration errors.
 
-[Support the author](#support-the-author), if this library benefits your business.
+## Bicep Compatibility
 
-## Bicep Version
-
-The foundation depends on Bicep CLI features and Azure resource type definitions and is updated to newer Bicep versions as soon as practical.
+The Foundation uses Bicep CLI features and Azure resource type definitions from the version below.
 
 Bicep CLI version: [0.49.2](https://github.com/Azure/bicep/releases/tag/v0.49.2).
 
 ## Documentation
 
-- [Foundation Contract](doc/foundation-contract.md): design principles, security, and compatibility.
-- [Module Structure](doc/module-structure.md): module categories and paths.
-- [Authoring Rules](doc/authoring-rules.md): implementation conventions.
+- [Foundation Decisions](doc/decisions.md): business goals, design decisions, and scope.
+- [Foundation Conventions](doc/conventions.md): requirement documents, terminology, and applicability.
+- [General Requirements](doc/requirements/general.md): requirements for all Foundation components.
+- [Azure Requirements](doc/requirements/azure.md): additional requirements for Azure components.
+- [Entra Requirements](doc/requirements/entra.md): additional requirements for Entra components.
 - [Tools](tools/readme.md): scripts for building, formatting, publishing, and synchronizing API versions.
 
 ## What Would It Cost to Build This?
@@ -34,18 +34,13 @@ Curious what it would take to build an equivalent foundation from scratch?
 
 **[Prompt paid ChatGPT to independently estimate the development effort and cost][chatgpt_prompt_cost_estimate]**
 
-## Support the Author
+## About the Author
 
-Donations express appreciation for the author’s dedication and the substantial effort invested in creating this library.
+Authored and maintained by [Stas Sultanov][linked_in_profile].
 
-The author resides in a country affected by ongoing military conflict since February 2022.<br/>
-Due to the war, securing stable income is extremely difficult, and donations provide essential support.
-
-If you’d like to make a donation, please use the button below:
+Support the author if this library benefits your business.
 
 [![Donate via PayPal](https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif)][paypal_donation]
-
-Any support is much appreciated!
 
 [chatgpt_prompt_cost_estimate]: https://chatgpt.com/?q=Review+the+code+and+documentation+at+https:%2F%2Fgithub.com%2Fstas-sultanov%2Fmicrosoft-platform-foundation.%0A%0AIndependently+estimate+the+effort+and+cost+to+design+and+build+an+equivalent+foundation+from+scratch.+Treat+all+of+this+work+as+research+and+development+(R%26D):+this+is+a+unique+foundation+with+original+architecture+and+ideas,+not+a+routine+implementation+or+straightforward+assembly+of+existing+modules.+Account+for+the+research,+experimentation,+security,+engineering,+and+validation+involved.+Use+bottom-up+estimation+based+on+actual+module+complexity.%0A%0AReturn+only:%0A%0A1.+Effort:+Person-hours+by+workstream+and+seniority,+plus+total.%0A2.+Cost:+Low%2Fbase%2Fhigh+estimates+for+Europe+(EUR)+and+US+(USD),+using+current+cited+rates.%0A3.+Details:+A+clickable+follow-up:+%22Provide+me+with+more+details%22.%0A
 [github_workflow_check]: https://github.com/stas-sultanov/microsoft-platform-foundation/actions/workflows/check.yml

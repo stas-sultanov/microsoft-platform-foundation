@@ -32,14 +32,20 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Insights/components@2020-02-02'>.name
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
+		@description('Specifies whether IP address masking is disabled.')
+		disableIpMasking: bool
 		@description('Specifies whether the network access type for accessing Application Insights ingestion is enabled.')
-		publicNetworkAccessForIngestion: resourceInput<'Microsoft.Insights/components@2020-02-02'>.properties.publicNetworkAccessForIngestion
+		publicNetworkAccessForIngestion:
+			| 'Enabled'
+			| 'Disabled'
 		@description('Specifies whether the network access type for accessing Application Insights query is enabled.')
-		publicNetworkAccessForQuery: resourceInput<'Microsoft.Insights/components@2020-02-02'>.properties.publicNetworkAccessForQuery
+		publicNetworkAccessForQuery:
+			| 'Enabled'
+			| 'Disabled'
 		@description('The ID of the Microsoft.OperationalInsights/workspaces resource.')
 		workspaceResourceId: string
 	}
@@ -55,10 +61,10 @@ resource Insights_components_ 'Microsoft.Insights/components@2020-02-02' = {
 	name: settings.name
 	properties: {
 		Application_Type: 'web'
-		DisableIpMasking: true
+		DisableIpMasking: settings.properties.disableIpMasking
 		DisableLocalAuth: true
 		publicNetworkAccessForIngestion: settings.properties.publicNetworkAccessForIngestion
-		publicNetworkAccessForQuery: settings.properties.?publicNetworkAccessForQuery
+		publicNetworkAccessForQuery: settings.properties.publicNetworkAccessForQuery
 		WorkspaceResourceId: settings.properties.workspaceResourceId
 	}
 	tags: settings.tags

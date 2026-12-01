@@ -5,7 +5,7 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provides reusable types for Microsoft.DocumentDB/databaseAccounts resources.'
+metadata description = 'Provides reusable types and functions for Microsoft.DocumentDB/databaseAccounts resources.'
 
 /* TYPES */
 
@@ -17,12 +17,40 @@ type ThroughputOptions = {
 	@sealed()
 	autoscaleSettings: {
 		@description('The maximum throughput the resource can autoscale to.')
-		@maxValue(10000000)
-		@minValue(4000)
+		@minValue(1000)
+		@validate(
+			value =>
+				value % 1000 == 0,
+			'maxThroughput must be a multiple of 1000.'
+		)
 		maxThroughput: int
 	}?
 	@description('Request Units per second.')
-	@maxValue(10000000)
 	@minValue(400)
+	@validate(
+		value =>
+			value == null
+				? true
+				: value! % 100 == 0,
+		'throughput must be a multiple of 100.'
+	)
 	throughput: int?
 }
+
+/* FUNCTIONS */
+
+@description('Determines whether a relative Cosmos DB data-plane scope is valid.')
+@export()
+func IsValidDataPlaneScope(
+	scope string
+) bool =>
+	scope == '/' || IsValidDataPlaneScopeSegments(sys.split(
+		scope,
+		'/'
+	))
+
+@description('Determines whether the segments form a database or container scope.')
+func IsValidDataPlaneScopeSegments(
+	segments string[]
+) bool =>
+	segments[?0] == '' && segments[?1] == 'dbs' && !sys.empty(segments[?2] ?? '') && (sys.length(segments) == 3 || sys.length(segments) == 5 && segments[?3] == 'colls' && !sys.empty(segments[?4] ?? ''))

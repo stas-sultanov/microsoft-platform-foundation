@@ -5,7 +5,7 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Storage/storageAccounts resource for blobs with Entra based access.'
+metadata description = 'Provisions a Microsoft.Storage/storageAccounts resource for blobs with Entra-based access.'
 
 /* SCOPE */
 
@@ -23,27 +23,27 @@ import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosti
 @sealed()
 type StorageAccountPropertiesInput = {
 	@description('The access tier for the storage account.')
-	accessTier: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.accessTier?
+	accessTier: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.accessTier?
 	@description('Specifies whether cross-tenant object replication is allowed.')
-	allowCrossTenantReplication: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.allowCrossTenantReplication?
+	allowCrossTenantReplication: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.allowCrossTenantReplication?
 	@description('Restrict copy to and from Storage Accounts within an Entra tenant or with Private Links to the same VNet.')
-	allowedCopyScope: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.allowedCopyScope?
+	allowedCopyScope: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.allowedCopyScope?
 	@description('The type of endpoint.')
-	dnsEndpointType: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.dnsEndpointType?
+	dnsEndpointType: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.dnsEndpointType?
 	@description('The Internet protocol.')
-	dualStackEndpointPreference: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.dualStackEndpointPreference?
+	dualStackEndpointPreference: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.dualStackEndpointPreference?
 	@description('Status indicating whether Geo Priority Replication is enabled for the account.')
-	geoPriorityReplicationStatus: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.geoPriorityReplicationStatus?
+	geoPriorityReplicationStatus: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.geoPriorityReplicationStatus?
 	@description('Enable or disable immutable storage with versioning for the storage account.')
-	immutableStorageWithVersioning: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.immutableStorageWithVersioning?
+	immutableStorageWithVersioning: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.immutableStorageWithVersioning?
 	@description('Specifies whether hierarchical namespace (HNS) is enabled.')
-	isHnsEnabled: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.isHnsEnabled?
+	isHnsEnabled: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.isHnsEnabled?
 	@description('The network access control list for the storage account.')
-	networkAcls: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.networkAcls?
+	networkAcls: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.networkAcls?
 	@description('The network access mode.')
-	publicNetworkAccess: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.publicNetworkAccess
+	publicNetworkAccess: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.publicNetworkAccess
 	@description('Maintains information about the network routing choice opted by the user for data transfer.')
-	routingPreference: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.properties.routingPreference?
+	routingPreference: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.routingPreference?
 }
 
 /* PARAMETERS */
@@ -83,13 +83,13 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.identity?
+	identity: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
 	@maxLength(24)
 	@minLength(3)
-	name: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.name
+	name: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.name
 	@description('The configurable properties.')
 	properties: StorageAccountPropertiesInput
 	@description('The SKU.')
@@ -104,17 +104,15 @@ param settings {
 			| 'Standard_RAGZRS'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.tags
+	tags: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.tags
 	@description('The pinned logical availability zones.')
-	zones: resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.zones?
+	zones: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.zones?
 }
 
 /* RESOURCES */
 
-resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-06-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-09-01' = {
+	identity: settings.identity
 	kind: 'StorageV2'
 	location: settings.location
 	name: settings.name
@@ -150,7 +148,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings__Storage_storageAccounts_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name
@@ -159,7 +157,7 @@ resource Insights_diagnosticSettings__Storage_storageAccounts_ 'Microsoft.Insigh
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings__Storage_storageAccounts__blobServices_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in resources.blobServices.Default.extensions.Insights.diagnosticSettings: {
 		name: item.name

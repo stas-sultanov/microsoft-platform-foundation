@@ -5,13 +5,20 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases resource.'
+metadata description = '''
+Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases resource for a new SQL database.
+
+Decisions:
+- Default Provision.
+'''
 
 /* SCOPE */
 
 targetScope = 'resourceGroup'
 
 /* IMPORTS */
+
+import * as Common from '../../../../library/common.bicep'
 
 import * as DocumentDBDatabaseAccounts from '../../../../library/DocumentDB/databaseAccounts.bicep'
 
@@ -24,46 +31,46 @@ param parentName resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview'>.identity?
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview'>.name
+	@maxLength(255)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
 		@description('The throughput settings.')
 		@validate(
 			value =>
-				value.?throughput == null || value.?autoscaleSettings == null,
-			'At most one of throughput or autoscaleSettings may be specified.'
+				value == null || ((value.?throughput != null) != (value.?autoscaleSettings != null)),
+			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
 		options: DocumentDBDatabaseAccounts.ThroughputOptions?
 	}
-	@description('Tags to put on the resource.')
-	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview'>.tags
+	@description('The tags.')
+	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15'>.tags
 }
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
 	name: parentName
 }
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
-resource DocumentDB_databaseAccounts_sqlDatabases_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2025-11-01-preview' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+resource DocumentDB_databaseAccounts_sqlDatabases_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
+	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	parent: DocumentDB_databaseAccounts_
 	properties: {
 		options: settings.properties.?options
 		resource: {
+			createMode: 'Default'
 			id: settings.name
 		}
 	}

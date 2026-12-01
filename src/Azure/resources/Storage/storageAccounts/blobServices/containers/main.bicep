@@ -27,18 +27,18 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Storage/storageAccounts resource.')
-param parentStorageAccountName resourceInput<'Microsoft.Storage/storageAccounts@2026-06-01'>.name
+param parentStorageAccountName resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.name
 
 @description('The child resources.')
 @sealed()
 param resources {
-	@sealed()
-	immutabilityPolicies: {
+	immutabilityPolicies: [
 		@sealed()
-		Default: {
+		{
+			name: 'default'
 			properties: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies@2026-06-01'>.properties
 		}
-	}
+	]
 }?
 
 @description('The resource settings.')
@@ -47,7 +47,7 @@ param settings {
 	@description('The name.')
 	@maxLength(63)
 	@minLength(3)
-	name: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.name
+	name: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.name
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
@@ -56,20 +56,20 @@ param settings {
 		'At most one of enableNfsV3AllSquash or enableNfsV3RootSquash may be true.'
 	)
 	properties: {
-		defaultEncryptionScope: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.defaultEncryptionScope?
-		denyEncryptionScopeOverride: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.denyEncryptionScopeOverride?
+		defaultEncryptionScope: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.defaultEncryptionScope?
+		denyEncryptionScopeOverride: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.denyEncryptionScopeOverride?
 		@description('Specifies whether NFSv3 all squash is enabled on the container. Cannot be true when enableNfsV3RootSquash is true.')
-		enableNfsV3AllSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.enableNfsV3AllSquash?
+		enableNfsV3AllSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.enableNfsV3AllSquash?
 		@description('Specifies whether NFSv3 root squash is enabled on the container. Cannot be true when enableNfsV3AllSquash is true.')
-		enableNfsV3RootSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.enableNfsV3RootSquash?
-		immutableStorageWithVersioning: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.immutableStorageWithVersioning?
-		metadata: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01'>.properties.metadata?
+		enableNfsV3RootSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.enableNfsV3RootSquash?
+		immutableStorageWithVersioning: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.immutableStorageWithVersioning?
+		metadata: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.metadata?
 	}
 }
 
 /* EXISTING RESOURCES */
 
-resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-06-01' existing = {
+resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-09-01' existing = {
 	name: parentStorageAccountName
 
 	resource blobServices_ 'blobServices' existing = {
@@ -79,14 +79,14 @@ resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-06-01'
 
 /* RESOURCES */
 
-resource Storage_storageAccounts_blobServices_containers_ 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-06-01' = {
+resource Storage_storageAccounts_blobServices_containers_ 'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01' = {
 	name: settings.name
 	parent: Storage_storageAccounts_::blobServices_
 	properties: settings.properties
 
-	resource immutabilityPolicies_ 'immutabilityPolicies' = if (resources.?immutabilityPolicies.Default != null) {
-		name: 'default'
-		properties: resources!.immutabilityPolicies!.Default!.properties
+	resource immutabilityPolicies_ 'immutabilityPolicies' = if (resources.?immutabilityPolicies != null) {
+		name: resources!.immutabilityPolicies[0].name
+		properties: resources!.immutabilityPolicies[0].properties
 	}
 }
 

@@ -36,6 +36,7 @@ type BgpSettings = {
 	)
 	asn: int
 	@description('The BGP peering address and identifier of the BGP speaker.')
+	@minLength(1)
 	bgpPeeringAddress: string
 	@description('The weight added to routes learned from the BGP speaker.')
 	peerWeight: int?
@@ -49,6 +50,7 @@ type BgpWithFqdn = {
 	@description('The local network gateway BGP speaker settings.')
 	bgpSettings: BgpSettings
 	@description('The FQDN of the local network gateway.')
+	@minLength(1)
 	fqdn: string
 	@description('The address space of the local network site.')
 	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace?
@@ -62,6 +64,7 @@ type BgpWithIp = {
 	@description('The local network gateway BGP speaker settings.')
 	bgpSettings: BgpSettings
 	@description('The IP address of the local network gateway.')
+	@minLength(1)
 	gatewayIpAddress: string
 	@description('The address space of the local network site.')
 	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace?
@@ -83,8 +86,13 @@ type StaticWithFqdn = {
 	@description('The selected BGP and endpoint configuration.')
 	configuration: 'StaticWithFqdn'
 	@description('The FQDN of the local network gateway.')
+	@minLength(1)
 	fqdn: string
 	@description('The address space of the local network site.')
+	@validate(
+		value => !sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
+		'At least one of addressPrefixes or ipamPoolPrefixAllocations must be nonempty.'
+	)
 	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace
 }
 
@@ -94,7 +102,12 @@ type StaticWithIp = {
 	@description('The selected BGP and endpoint configuration.')
 	configuration: 'StaticWithIp'
 	@description('The IP address of the local network gateway.')
+	@minLength(1)
 	gatewayIpAddress: string
 	@description('The address space of the local network site.')
+	@validate(
+		value => !sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
+		'At least one of addressPrefixes or ipamPoolPrefixAllocations must be nonempty.'
+	)
 	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace
 }

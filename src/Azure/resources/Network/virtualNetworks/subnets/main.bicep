@@ -51,7 +51,7 @@ param settings {
 	@sealed()
 	@validate(
 		value =>
-			sys.empty(value.?addressPrefixes) != sys.empty(value.?ipamPoolPrefixAllocations),
+			sys.empty(value.?addressPrefixes) != sys.empty(value.?ipamPoolPrefixAllocations) && (value.?addressPrefixes == null || value.?ipamPoolPrefixAllocations == null),
 		'Exactly one of addressPrefixes or ipamPoolPrefixAllocations must be specified and nonempty.'
 	)
 	properties: {
@@ -68,7 +68,11 @@ param settings {
 		@description('The network security group associated with the subnet.')
 		networkSecurityGroup: Common.ReferenceById?
 		@description('The network policies applied to private endpoints in the subnet.')
-		privateEndpointNetworkPolicies: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.privateEndpointNetworkPolicies?
+		privateEndpointNetworkPolicies: (
+			| 'Disabled'
+			| 'Enabled'
+			| 'NetworkSecurityGroupEnabled'
+			| 'RouteTableEnabled')
 		@description('The network policies applied to private link services in the subnet.')
 		privateLinkServiceNetworkPolicies: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.privateLinkServiceNetworkPolicies?
 		@description('The route table associated with the subnet.')

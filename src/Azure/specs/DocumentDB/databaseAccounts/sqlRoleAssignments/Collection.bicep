@@ -5,11 +5,21 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments resources for Cosmos DB data-plane role assignments.'
+metadata description = '''
+Provisions Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments resources for Cosmos DB data-plane access.
+
+Decisions:
+- Derives assignment names from the account, scope, principal, and role definition.
+- Deploys role assignments sequentially.
+'''
 
 /* SCOPE */
 
 targetScope = 'resourceGroup'
+
+/* IMPORTS */
+
+import * as DocumentDBDatabaseAccounts from '../../../../library/DocumentDB/databaseAccounts.bicep'
 
 /* TYPES */
 
@@ -20,33 +30,14 @@ type SqlRoleAssignmentResourceInput = {
 	@sealed()
 	properties: {
 		@description('The principal id.')
-		principalId: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2025-11-01-preview'>.properties.principalId
+		principalId: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15'>.properties.principalId
 		@description('The name of the Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions resource.')
 		roleDefinitionName: string
-		@description('The Cosmos DB data-plane scope: "/" for the account, "/dbs/{databaseName}" for a database, or "/dbs/{databaseName}/colls/{containerName}" for a container.')
+		@description('The data-plane scope: "/" for the account, "/dbs/{databaseName}" for a database, or "/dbs/{databaseName}/colls/{containerName}" for a container.')
 		@validate(
 			value =>
-				value == '/' || sys.length(sys.filter(
-					sys.split(
-						value,
-						'/'
-					),
-					segment =>
-						sys.empty(segment)
-				)) == 1 && (sys.length(sys.split(
-					value,
-					'/'
-				)) == 3 && sys.like(
-					value,
-					'/dbs/*'
-				) || sys.length(sys.split(
-					value,
-					'/'
-				)) == 5 && sys.like(
-					value,
-					'/dbs/*/colls/*'
-				)),
-			'The value must be "/", "/dbs/{databaseName}", or "/dbs/{databaseName}/colls/{containerName}".'
+				DocumentDBDatabaseAccounts.IsValidDataPlaneScope(value),
+			'scope must be "/", "/dbs/{databaseName}", or "/dbs/{databaseName}/colls/{containerName}".'
 		)
 		scope: string
 	}
@@ -65,13 +56,12 @@ param resources {
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
 	name: parentName
 }
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
-resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2025-11-01-preview' existing = [
+resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2026-03-15' existing = [
 	for item in resources.sqlRoleAssignments: {
 		name: item.properties.roleDefinitionName
 		parent: DocumentDB_databaseAccounts_
@@ -81,8 +71,7 @@ resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/d
 /* RESOURCES */
 
 @batchSize(1)
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
-resource DocumentDB_databaseAccounts_sqlRoleAssignments_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2025-11-01-preview' = [
+resource DocumentDB_databaseAccounts_sqlRoleAssignments_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15' = [
 	for (item, index) in resources.sqlRoleAssignments: {
 		name: sys.guid(
 			DocumentDB_databaseAccounts_.id,

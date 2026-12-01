@@ -79,16 +79,16 @@ type IPConfigurationPropertiesStatic = {
 	privateIPAddress: string
 	@description('The private IP address allocation method.')
 	privateIPAllocationMethod: 'Static'
-	@description('The public IP address. It must be an IPv4 address with the Standard SKU.')
+	@description('The public IP address.')
 	publicIPAddress: Common.ReferenceById?
-	@description('The subnet. It must be the same for all IP configurations of the network interface.')
+	@description('The subnet.')
 	subnet: Common.ReferenceById
 }
 
 @description('An IPv4 IP configuration of the network interface.')
 @sealed()
 type IPConfigurationResourceInput = {
-	@description('The name. It must be unique within the network interface.')
+	@description('The name.')
 	@minLength(1)
 	@maxLength(80)
 	name: string
@@ -139,14 +139,11 @@ param settings {
 		@maxLength(256)
 		@validate(
 			value =>
-				sys.length(sys.union(
-					sys.map(
-						value,
-						item =>
-							sys.toLower(item.name)
-					),
-					[]
-				)) == sys.length(value) && sys.length(sys.union(
+				Common.ContainsUniqueStrings(sys.map(
+					value,
+					item =>
+						sys.toLower(item.name)
+				)) && sys.length(sys.union(
 					sys.map(
 						value,
 						item =>
@@ -201,7 +198,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

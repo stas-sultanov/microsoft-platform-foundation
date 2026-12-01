@@ -13,7 +13,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as NetworkNetworkSecurityGroups from '../../../library/Network/networkSecurityGroups.bicep'
+import * as NetworkNetworkSecurityGroups from '../../../../library/Network/networkSecurityGroups.bicep'
 
 /* PARAMETERS */
 

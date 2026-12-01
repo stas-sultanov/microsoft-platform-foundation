@@ -5,7 +5,7 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Insights/actionGroups resource with extensions.'
+metadata description = 'Provisions a Microsoft.Insights/metricAlerts resource with extensions.'
 
 /* SCOPE */
 
@@ -14,6 +14,8 @@ targetScope = 'resourceGroup'
 /* IMPORTS */
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+
+import * as Common from '../../../library/common.bicep'
 
 /* PARAMETERS */
 
@@ -30,32 +32,38 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.identity?
+	@discriminator('type')
+	identity:
+		| Common.NoneIdentity
+		| Common.SystemAssignedIdentity
+		| Common.UserAssignedIdentity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.name
+	name: string
 	@description('The configurable properties.')
-	@sealed()
-	properties: {
-		@description('Specifies whether this action group is enabled.')
-		enabled: bool
-		@description('The short name of the action group.')
-		groupShortName: resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.properties.groupShortName
-		@description('The webhook receivers.')
-		webhookReceivers: resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.properties.webhookReceivers
-	}
+	@validate(
+		value =>
+			sys.empty(sys.filter(
+				value.criteria.?allOf ?? [],
+				criterion =>
+					!sys.empty(sys.filter(
+						criterion.?dimensions ?? [],
+						dimension =>
+							dimension.operator != 'Include' && dimension.operator != 'Exclude'
+					))
+			)),
+		'Each dimension operator must be "Include" or "Exclude".'
+	)
+	properties: resourceInput<'Microsoft.Insights/metricAlerts@2026-01-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.tags
+	tags: resourceInput<'Microsoft.Insights/metricAlerts@2026-01-01'>.tags
 }
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // Managed identity support is available only in the preview API.
-resource Insights_actionGroups_ 'Microsoft.Insights/actionGroups@2024-10-01-preview' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+resource Insights_metricAlerts_ 'Microsoft.Insights/metricAlerts@2026-01-01' = {
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: settings.properties
@@ -66,11 +74,11 @@ resource Insights_actionGroups_ 'Microsoft.Insights/actionGroups@2024-10-01-prev
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(
-		Insights_actionGroups_.id,
+		Insights_metricAlerts_.id,
 		extensions.?Authorization.roleAssignments ?? []
 	): {
 		name: item.name
 		properties: item.properties
-		scope: Insights_actionGroups_
+		scope: Insights_metricAlerts_
 	}
 ]

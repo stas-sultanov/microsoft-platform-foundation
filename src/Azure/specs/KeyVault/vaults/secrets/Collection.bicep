@@ -13,7 +13,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as KeyVaultVaults from '../../../library/KeyVault/vaults.bicep'
+import * as KeyVaultVaults from '../../../../library/KeyVault/vaults.bicep'
 
 /* PARAMETERS */
 

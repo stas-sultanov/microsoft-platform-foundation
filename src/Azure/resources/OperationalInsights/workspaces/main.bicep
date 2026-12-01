@@ -15,7 +15,44 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
 import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+
+/* TYPES */
+
+@description('The Commitment Tier pricing configuration.')
+@sealed()
+type CapacityReservationSku = {
+	@description('The capacity reservation level in GB per day.')
+	capacityReservationLevel:
+		| 100
+		| 200
+		| 300
+		| 400
+		| 500
+		| 1000
+		| 2000
+		| 5000
+		| 10000
+		| 25000
+		| 50000
+	@description('The name.')
+	name: 'CapacityReservation'
+}
+
+@description('The Pay-as-you-go pricing configuration.')
+@sealed()
+type PerGbSku = {
+	@description('The name.')
+	name: 'PerGB2018'
+}
+
+@description('The network access type for the workspace.')
+type PublicNetworkAccess =
+	| 'Disabled'
+	| 'Enabled'
+	| 'SecuredByPerimeter'
 
 /* PARAMETERS */
 
@@ -36,17 +73,23 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.OperationalInsights/workspaces@2026-03-01'>.identity?
+	@discriminator('type')
+	identity:
+		| Common.NoneIdentity
+		| Common.SystemAssignedIdentity
+		| Common.UserAssignedIdentity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.OperationalInsights/workspaces@2026-03-01'>.name
+	@minLength(4)
+	@maxLength(63)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
 		value =>
 			value.features.?immediatePurgeDataOn30Days != true || value.retentionInDays == 30,
-		'retentionInDays must be 30 when features.immediatePurgeDataOn30Days is true.'
+		'When features.immediatePurgeDataOn30Days is true, retentionInDays must be 30.'
 	)
 	properties: {
 		@description('The ID of the Microsoft.Insights/dataCollectionRules resource.')
@@ -58,16 +101,24 @@ param settings {
 			immediatePurgeDataOn30Days: bool?
 		}
 		@description('The network access type for ingestion.')
-		publicNetworkAccessForIngestion: resourceInput<'Microsoft.OperationalInsights/workspaces@2026-03-01'>.properties.publicNetworkAccessForIngestion
+		publicNetworkAccessForIngestion: PublicNetworkAccess
 		@description('The network access type for query.')
-		publicNetworkAccessForQuery: resourceInput<'Microsoft.OperationalInsights/workspaces@2026-03-01'>.properties.publicNetworkAccessForQuery
-		@description('The workspace data retention in days.')
+		publicNetworkAccessForQuery: PublicNetworkAccess
+		@description('The data retention in days.')
 		@minValue(30)
+		@maxValue(730)
 		retentionInDays: int
-		@description('The SKU of the workspace.')
-		sku: resourceInput<'Microsoft.OperationalInsights/workspaces@2026-03-01'>.properties.sku
+		@description('The SKU.')
+		@discriminator('name')
+		sku:
+			| CapacityReservationSku
+			| PerGbSku
 		@description('The daily volume cap for ingestion.')
-		workspaceCapping: resourceInput<'Microsoft.OperationalInsights/workspaces@2026-03-01'>.properties.workspaceCapping?
+		@sealed()
+		workspaceCapping: {
+			@description('The daily ingestion quota in GB.')
+			dailyQuotaGb: int
+		}?
 	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.OperationalInsights/workspaces@2026-03-01'>.tags
@@ -76,9 +127,7 @@ param settings {
 /* RESOURCES */
 
 resource OperationalInsights_workspaces_ 'Microsoft.OperationalInsights/workspaces@2026-03-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -105,7 +154,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

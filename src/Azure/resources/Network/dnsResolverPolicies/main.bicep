@@ -22,9 +22,11 @@ import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosti
 @description('DNS security rule resource configuration.')
 @sealed()
 type DnsSecurityRuleResource = {
-	@description('The resource name.')
+	@description('The name.')
+	@minLength(1)
+	@maxLength(80)
 	name: string
-	@description('Properties of the DNS security rule.')
+	@description('The properties.')
 	properties: resourceInput<'Microsoft.Network/dnsResolverPolicies/dnsSecurityRules@2025-05-01'>.properties
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies/dnsSecurityRules@2025-05-01'>.tags
@@ -33,9 +35,11 @@ type DnsSecurityRuleResource = {
 @description('Virtual network link resource configuration.')
 @sealed()
 type VirtualNetworkLinkResource = {
-	@description('The resource name.')
+	@description('The name.')
+	@minLength(1)
+	@maxLength(80)
 	name: string
-	@description('Properties of the DNS resolver policy virtual network link.')
+	@description('The properties.')
 	properties: resourceInput<'Microsoft.Network/dnsResolverPolicies/virtualNetworkLinks@2025-05-01'>.properties
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies/virtualNetworkLinks@2025-05-01'>.tags
@@ -117,7 +121,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

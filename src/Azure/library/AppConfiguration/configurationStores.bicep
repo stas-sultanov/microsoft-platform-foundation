@@ -16,5 +16,5 @@ type KeyValueResource = {
 	@description('The name.')
 	name: string
 	@description('The properties.')
-	properties: resourceInput<'Microsoft.AppConfiguration/configurationStores/keyValues@2025-08-01-preview'>.properties
+	properties: resourceInput<'Microsoft.AppConfiguration/configurationStores/keyValues@2024-06-01'>.properties
 }

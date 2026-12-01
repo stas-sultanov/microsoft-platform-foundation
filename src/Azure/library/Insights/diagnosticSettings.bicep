@@ -9,40 +9,79 @@ metadata description = 'Provides reusable types for Microsoft.Insights/diagnosti
 
 /* TYPES */
 
-@description('DiagnosticSettingsProperties input configuration.')
-@export()
+@description('The log settings of a Microsoft.Insights/diagnosticSettings resource.')
 @sealed()
-type PropertiesInput = {
-	@description('The list of logs settings.')
-	logs: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logs?
-	@description('The list of metric settings.')
-	metrics: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.metrics?
+type LogSettings = {
+	@description('The diagnostic log category.')
+	category: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logs[*].category?
+	@description('The diagnostic log category group.')
+	categoryGroup: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logs[*].categoryGroup?
+	@description('Specifies whether the log category is enabled.')
+	enabled: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logs[*].enabled
 }
 
-@description('The configuration of a Microsoft.Insights/diagnosticSettings resource.')
+@description('The metric settings of a Microsoft.Insights/diagnosticSettings resource.')
+@sealed()
+type MetricSettings = {
+	@description('The diagnostic metric category.')
+	category: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.metrics[*].category?
+	@description('Specifies whether the metric category is enabled.')
+	enabled: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.metrics[*].enabled
+	@description('The metric time grain in ISO 8601 format.')
+	timeGrain: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.metrics[*].timeGrain?
+}
+
+@description('The configuration of a Microsoft.Insights/diagnosticSettings resource, excluding Marketplace partner destinations and diagnostic retention policies.')
 @export()
 @sealed()
 type Resource = {
 	@description('The name.')
 	name: string
 	@description('The properties.')
-	properties: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties
+	@sealed()
+	properties: {
+		@description('The Log Analytics destination type.')
+		logAnalyticsDestinationType: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logAnalyticsDestinationType?
+		@description('The list of logs settings.')
+		logs: LogSettings[]?
+		@description('The list of metric settings.')
+		metrics: MetricSettings[]?
+		@description('The ID of the Microsoft.Storage/storageAccounts resource.')
+		storageAccountId: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.storageAccountId?
+		@description('The ID of the Microsoft.OperationalInsights/workspaces resource.')
+		workspaceId: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.workspaceId?
+	}
+}
+
+@description('The input configuration of a Microsoft.Insights/diagnosticSettings resource.')
+@export()
+@sealed()
+type ResourceInput = {
+	@description('The name.')
+	name: string
+	@description('The configurable properties.')
+	@sealed()
+	properties: {
+		@description('The list of logs settings.')
+		logs: LogSettings[]?
+		@description('The list of metric settings.')
+		metrics: MetricSettings[]?
+	}
 }
 
 /* FUNCTIONS */
 
-@description('Creates Resource from configurable properties.')
+@description('Creates Resource with Log Analytics Workspace destination.')
 @export()
-func CreateResourceWithLogAnalyticsWorkspace(
-	name string,
-	properties PropertiesInput,
+func CreateWithLogAnalyticsWorkspace(
+	resourceInput ResourceInput,
 	workspaceId string
 ) Resource => {
-	name: name
+	name: resourceInput.name
 	properties: {
 		logAnalyticsDestinationType: 'Dedicated'
-		logs: properties.?logs ?? []
-		metrics: properties.?metrics ?? []
+		logs: resourceInput.properties.?logs
+		metrics: resourceInput.properties.?metrics
 		workspaceId: workspaceId
 	}
 }

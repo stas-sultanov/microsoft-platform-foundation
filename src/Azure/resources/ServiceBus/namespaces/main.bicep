@@ -36,12 +36,17 @@ param extensions {
 @sealed()
 @validate(
 	value =>
-		value.sku.name == 'Premium' || (value.properties.?geoDataReplication == null && value.properties.?premiumMessagingPartitions == null && value.properties.?privateEndpointConnections == null),
-	'sku.name must be "Premium" when geoDataReplication, premiumMessagingPartitions, or privateEndpointConnections is specified.'
+		value.sku.name == 'Premium'
+			? value.sku.?capacity != null && value.properties.?premiumMessagingPartitions != null && (value.sku.?capacity ?? 0) % (value.properties.?premiumMessagingPartitions ?? 1) == 0 && (value.sku.?capacity ?? 0) <= (value.properties.?premiumMessagingPartitions ?? 1) * 16
+			: value.sku.?capacity == null && value.properties.?geoDataReplication == null && value.properties.?premiumMessagingPartitions == null,
+	'''
+When sku.name is "Premium", sku.capacity and properties.premiumMessagingPartitions must be specified, sku.capacity must be divisible by properties.premiumMessagingPartitions, and sku.capacity must not exceed 16 times properties.premiumMessagingPartitions.
+When sku.name is not "Premium", sku.capacity, properties.geoDataReplication, and properties.premiumMessagingPartitions must not be specified.
+'''
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.identity?
+	identity: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -56,14 +61,30 @@ param settings {
 		@description('IP address type for namespace endpoints.')
 		ipAddressType: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.ipAddressType
 		@description('Number of premium messaging partitions for the namespace. Requires: sku.name == \'Premium\'.')
-		premiumMessagingPartitions: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.premiumMessagingPartitions?
-		@description('Private endpoint connections for the namespace. Requires: sku.name == \'Premium\'.')
-		privateEndpointConnections: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.privateEndpointConnections?
+		premiumMessagingPartitions:
+			| 1
+			| 2
+			| 4
+			| null
 		@description('The network access mode.')
 		publicNetworkAccess: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.publicNetworkAccess
 	}
 	@description('The SKU.')
-	sku: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.sku
+	@sealed()
+	sku: {
+		@description('Messaging units for the namespace.')
+		capacity:
+			| 1
+			| 2
+			| 4
+			| 8
+			| 16
+			| 32
+			| 64
+			| null
+		@description('The name.')
+		name: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.sku.name
+	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.tags
 }
@@ -71,9 +92,7 @@ param settings {
 /* RESOURCES */
 
 resource ServiceBus_namespaces_ 'Microsoft.ServiceBus/namespaces@2026-01-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -98,7 +117,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

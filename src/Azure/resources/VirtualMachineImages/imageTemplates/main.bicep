@@ -15,6 +15,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
 /* TYPES */
 @description('Versioning settings for a shared image distributor.')
 @discriminator('scheme')
@@ -46,9 +48,9 @@ type ImageTemplateSharedImageDistributor = {
 	artifactTags: {
 		@description('A tag to be applied to the artifact.')
 		*: string
-	}?
+	}
 	@description('Specifies whether the created image version is excluded from the latest version.')
-	excludeFromLatest: bool?
+	excludeFromLatest: bool
 	@description('The ID of the Microsoft.Compute/galleries/images resource.')
 	galleryImageId: string
 	@description('Describes replication mode for distribution in Azure Compute Gallery.')
@@ -96,6 +98,15 @@ type ImageTemplateSharedImageDistributorTargetRegionStorageAccountType =
 	| 'Standard_ZRS'
 	| null
 
+@description('The trigger child resource.')
+@sealed()
+type TriggerResource = {
+	@description('The name.')
+	name: string
+	@description('The properties.')
+	properties: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates/triggers@2025-10-01'>.properties
+}
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -110,16 +121,7 @@ param extensions {
 @description('The child resources.')
 @sealed()
 param resources {
-	@sealed()
-	triggers: {
-		@description('The trigger on SourceImage change.')
-		@sealed()
-		SourceImage: {
-			@description('The configurable properties.')
-			@sealed()
-			properties: {}
-		}?
-	}
+	triggers: TriggerResource[]
 }?
 
 @description('The resource settings.')
@@ -129,7 +131,7 @@ param resources {
 		sys.empty(sys.filter(
 			value.properties.distribute,
 			distributor =>
-				sys.length(sys.union(
+				!Common.ContainsUniqueStrings(sys.concat(
 					[
 						value.location
 					],
@@ -140,15 +142,15 @@ param resources {
 								region.key != 'Default'
 						),
 						region =>
-							region.value.?name
+							region.value.?name ?? ''
 					)
-				)) != sys.length(sys.items(distributor.targetRegions))
+				))
 		)),
 	'Target region names must be unique within each distributor, including the primary region from settings.location.'
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.identity?
+	identity: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -167,14 +169,11 @@ param settings {
 		@description('The distribution targets where the image output needs to go to. RunOutput names must be unique across distributors.')
 		@validate(
 			value =>
-				sys.length(sys.union(
-					sys.map(
-						value,
-						distributor =>
-							distributor.runOutputName
-					),
-					[]
-				)) == sys.length(value),
+				Common.ContainsUniqueStrings(sys.map(
+					value,
+					distributor =>
+						distributor.runOutputName
+				)),
 			'runOutputName values must be unique across distributors.'
 		)
 		distribute: ImageTemplateSharedImageDistributor[]
@@ -200,9 +199,7 @@ param settings {
 /* RESOURCES */
 
 resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -246,14 +243,13 @@ resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/im
 	tags: settings.tags
 }
 
-resource VirtualMachineImages_imageTemplates_triggers__SourceImage 'Microsoft.VirtualMachineImages/imageTemplates/triggers@2025-10-01' = if (resources.?triggers.?SourceImage != null) {
-	name: 'SourceImage'
-	parent: VirtualMachineImages_imageTemplates_
-	properties: {
-		kind: 'SourceImage'
+resource VirtualMachineImages_imageTemplates_triggers_ 'Microsoft.VirtualMachineImages/imageTemplates/triggers@2025-10-01' = [
+	for item in resources.?triggers ?? []: {
+		name: item.name
+		parent: VirtualMachineImages_imageTemplates_
+		properties: item.properties
 	}
-}
-
+]
 /* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [

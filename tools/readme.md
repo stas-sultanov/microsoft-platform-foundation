@@ -5,7 +5,7 @@ PowerShell scripts for formatting, validating, and publishing the Bicep modules 
 ## Requirements
 
 - PowerShell 7.0 or later.
-- For formatting, building, or publishing: Azure CLI with the Bicep CLI version listed in [Bicep Version](../readme.md#bicep-version). These scripts call `az bicep`, not a standalone `bicep` executable.
+- For formatting, building, or publishing: Azure CLI with the Bicep CLI version listed in [Bicep Compatibility](../readme.md#bicep-compatibility). These scripts call `az bicep`, not a standalone `bicep` executable.
 - Examples assume the repository root as the working directory.
 
 ## Scripts
@@ -32,24 +32,25 @@ Do not use [Common.psm1](Common.psm1) directly; it contains helpers shared by th
 Formats files in place with `az bicep format` and the settings in [bicepconfig.json](../src/bicepconfig.json).
 
 ```powershell
-./tools/Format.ps1 -Files 'Azure/resources/KeyVault/vaults/main.bicep'
+./tools/Format.ps1 -Files 'Azure/specs/KeyVault/vaults/Standard.bicep'
 ```
 
 ## Sync-ApiVersions.ps1
 
-Enforces one API version per API-version family, as defined in [Resources and API Versions](../doc/authoring-rules.md#resources-and-api-versions). Always scans all files under `-SourceRoot`.
+Enforces API-version consistency for each full resource type by default, or for each provider namespace with `-GroupBy Namespace`. Always scans all files under `-SourceRoot`. This script checks consistency among versions already present in the source tree; it does not check the latest versions published by Microsoft or validate preview justifications.
 
 ```powershell
-./tools/Sync-ApiVersions.ps1                   # Verify: report mismatches; exit 1 if any.
-./tools/Sync-ApiVersions.ps1 -RunMode Replace  # Replace mismatched versions in place.
+./tools/Sync-ApiVersions.ps1                                     # Verify: report mismatches; exit 1 if any.
+./tools/Sync-ApiVersions.ps1 -RunMode Replace                    # Replace mismatched versions in place.
+./tools/Sync-ApiVersions.ps1 -GroupBy Namespace # Require one version per provider namespace.
 ```
 
 Rules:
 
 - A reference is any text matching `<Namespace>/<type>[/<childType>...]@YYYY-MM-DD[-preview]`, including text in comments. The match does not require the version to end there: `@2025-01-01-beta` is matched as `@2025-01-01`. Versions without a date, such as `Microsoft.Graph/applications@beta`, are ignored.
-- A family is the namespace and top-level type, such as `Microsoft.KeyVault/vaults` for `Microsoft.KeyVault/vaults/secrets@2026-05-15`.
-- The expected version of a family is its newest preview version if it has any; otherwise, its newest stable version. Only versions already present under `-SourceRoot` are considered.
-- To change a family's version, set one reference to the target version and run `-RunMode Replace`. This works only if the target becomes the expected version. Otherwise, such as when moving from preview to stable, update every reference in the family manually.
+- With `-GroupBy Resource` (the default), each full type, such as `Microsoft.KeyVault/vaults` or `Microsoft.KeyVault/vaults/secrets`, is a separate group. With `-GroupBy Namespace`, all types in `Microsoft.KeyVault` share a group.
+- The expected version of a group is its newest preview version if it has any; otherwise, its newest stable version. Only versions already present under `-SourceRoot` are considered.
+- To change a group's version, set one reference to the target version and run `-RunMode Replace` with the desired grouping. This works only if the target becomes the expected version. Otherwise, such as when moving from preview to stable, update every reference in the group manually.
 
 ## Build.ps1
 
@@ -59,7 +60,7 @@ Compiles files with `az bicep build --stdout` to detect compiler errors and lint
 ./tools/Build.ps1 -Files 'Azure/library/common.bicep', 'Entra/applications/Password.bicep'
 ```
 
-Build changed files, files changed by `Sync-ApiVersions.ps1`, and their affected consumers, as defined in [Verification](../doc/authoring-rules.md#verification). Omit `-Files` only for a full build.
+Build changed files, files changed by `Sync-ApiVersions.ps1`, and their affected consumers, as defined in [Verification](../doc/requirements/general.md#verification). Omit `-Files` only for a full build.
 
 ## Publish.ps1
 
@@ -67,7 +68,7 @@ Publishes every `.bicep` file under `-SourceRoot` as a separate module with `az 
 
 - `-Registry` (required): lowercase `host[:port][/path]`, such as `ghcr.io/owner/repo`.
 - `-Version` (required): `MAJOR.MINOR.PATCH` with an optional prerelease suffix, such as `1.2.3-beta.1`. Build metadata is not allowed.
-- Target: `br:<Registry>/<artifact>:<Version>`, where `<artifact>` is the lowercase path relative to `-SourceRoot`, without `.bicep` and without a trailing `main` segment. For example, `Azure/resources/KeyVault/vaults/main.bicep` becomes `azure/resources/keyvault/vaults`.
+- Target: `br:<Registry>/<artifact>:<Version>`, where `<artifact>` is the lowercase path relative to `-SourceRoot`, without `.bicep` and without a trailing `main` segment. For example, `Azure/resources/Sql/servers/main.bicep` becomes `azure/resources/sql/servers`.
 - If two files produce the same artifact, the script fails before publishing.
 - Publishing requires push access to the registry. Use `-WhatIf` to check the generated targets and detect artifact-name collisions without publishing; it does not verify registry acceptance.
 

@@ -21,10 +21,7 @@ type IPConfigurationBgpPeeringAddress = {
 	@minLength(1)
 	@validate(
 		value =>
-			sys.length(sys.union(
-				value,
-				[]
-			)) == sys.length(value) && sys.empty(sys.filter(
+			Common.ContainsUniqueStrings(value) && sys.empty(sys.filter(
 				value,
 				address =>
 					!((sys.startsWith(

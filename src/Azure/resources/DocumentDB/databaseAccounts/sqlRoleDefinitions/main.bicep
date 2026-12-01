@@ -11,6 +11,19 @@ metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts/sqlRo
 
 targetScope = 'resourceGroup'
 
+/* IMPORTS */
+
+import * as DocumentDBDatabaseAccounts from '../../../../library/DocumentDB/databaseAccounts.bicep'
+
+/* TYPES */
+
+@description('The data-plane operations allowed by the role definition.')
+@sealed()
+type Permission = {
+	@description('The allowed data-plane operations.')
+	dataActions: string[]
+}
+
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.DocumentDB/databaseAccounts resource.')
@@ -29,48 +42,28 @@ param settings {
 				sys.empty(sys.filter(
 					value,
 					scope =>
-						!(scope == '/' || sys.length(sys.filter(
-							sys.split(
-								scope,
-								'/'
-							),
-							segment =>
-								sys.empty(segment)
-						)) == 1 && (sys.length(sys.split(
-							scope,
-							'/'
-						)) == 3 && sys.like(
-							scope,
-							'/dbs/*'
-						) || sys.length(sys.split(
-							scope,
-							'/'
-						)) == 5 && sys.like(
-							scope,
-							'/dbs/*/colls/*'
-						)))
+						!DocumentDBDatabaseAccounts.IsValidDataPlaneScope(scope)
 				)),
 			'Each scope must be "/", "/dbs/{databaseName}", or "/dbs/{databaseName}/colls/{containerName}".'
 		)
-		assignableScopes: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2025-11-01-preview'>.properties.assignableScopes
-		@description('The set of operations allowed through this Role Definition.')
-		permissions: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2025-11-01-preview'>.properties.permissions
-		@description('A user-friendly name for the Role Definition. Must be unique for the database account.')
+		assignableScopes: string[]
+		@description('The set of allowed data-plane operations.')
+		permissions: Permission[]
+		@description('A user-friendly name.')
 		roleName: string
 	}
 }
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
 	name: parentName
 }
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
-resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2025-11-01-preview' = {
+resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2026-03-15' = {
 	name: sys.guid(
 		DocumentDB_databaseAccounts_.id,
 		settings.properties.roleName

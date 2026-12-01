@@ -15,6 +15,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
 import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
 
 /* PARAMETERS */
@@ -37,11 +39,11 @@ param extensions {
 @validate(
 	value =>
 		(value.sku.name == 'Premium' || value.sku.name == 'Standard') || (value.properties.?enablePurgeProtection == null && value.properties.?softDeleteRetentionInDays == null),
-	'sku.name must be "Premium" or "Standard" when enablePurgeProtection or softDeleteRetentionInDays is specified.'
+	'When sku.name is neither "Premium" nor "Standard", properties.enablePurgeProtection and properties.softDeleteRetentionInDays must not be specified.'
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.identity?
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -49,21 +51,28 @@ param settings {
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
-		@description('Specifies whether purge protection is enabled on the configuration store. Requires: sku.name == \'Premium\' or sku.name == \'Standard\'.')
+		@description('Specifies whether purge protection is enabled.\r\nAvailable only when sku.name is "Standard" or "Premium".')
 		enablePurgeProtection: bool?
 		@description('The network access mode.')
-		publicNetworkAccess: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.properties.publicNetworkAccess
-		@description('The amount of time in days that the configuration store will be retained when it is soft deleted. Requires: sku.name == \'Premium\' or sku.name == \'Standard\'.')
+		publicNetworkAccess:
+			| 'Disabled'
+			| 'Enabled'
+			| 'SecuredByPerimeter'
+		@description('The amount of days that the resource will be retained when it is soft deleted.\r\nAvailable only when sku.name is "Standard" or "Premium".')
 		@maxValue(7)
 		@minValue(1)
 		softDeleteRetentionInDays: int?
-		@description('Property specifying the configuration of telemetry for this configuration store.')
-		telemetry: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.properties.telemetry
+		@description('The telemetry configuration.')
+		@sealed()
+		telemetry: {
+			@description('The ID of the Microsoft.Insights/components resource.')
+			resourceId: string
+		}?
 	}
 	@description('The SKU.')
 	@sealed()
 	sku: {
-		@description('The SKU name of the configuration store.')
+		@description('The name.')
 		name:
 			| 'Developer'
 			| 'Free'
@@ -74,18 +83,11 @@ param settings {
 	tags: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.tags
 }
 
-/* VARIABLES */
-
-@description('Specifies whether soft delete and purge protection are supported for the current SKU.')
-var isSoftDeleteAndPurgeProtectionSupported = settings.sku.name == 'Premium' || settings.sku.name == 'Standard'
-
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for properties.telemetry.
 resource AppConfiguration_configurationStores_ 'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -93,14 +95,10 @@ resource AppConfiguration_configurationStores_ 'Microsoft.AppConfiguration/confi
 			authenticationMode: 'Pass-through'
 		}
 		disableLocalAuth: true
-		enablePurgeProtection: isSoftDeleteAndPurgeProtectionSupported
-			? settings.properties.?enablePurgeProtection
-			: null
+		enablePurgeProtection: settings.properties.?enablePurgeProtection
 		publicNetworkAccess: settings.properties.publicNetworkAccess
-		softDeleteRetentionInDays: isSoftDeleteAndPurgeProtectionSupported
-			? settings.properties.?softDeleteRetentionInDays
-			: null
-		telemetry: settings.properties.telemetry
+		softDeleteRetentionInDays: settings.properties.?softDeleteRetentionInDays
+		telemetry: settings.properties.?telemetry
 	}
 	sku: settings.sku
 	tags: settings.tags
@@ -119,7 +117,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

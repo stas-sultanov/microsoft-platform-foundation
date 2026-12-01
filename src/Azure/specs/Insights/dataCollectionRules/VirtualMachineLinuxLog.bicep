@@ -30,7 +30,7 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Insights/dataCollectionRules@2024-03-11'>.identity?
+	identity: resourceInput<'Microsoft.Insights/dataCollectionRules@2024-03-11'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -64,9 +64,7 @@ param settings {
 	'InvalidPayload'
 ])
 resource Insights_dataCollectionRules_ 'Microsoft.Insights/dataCollectionRules@2024-03-11' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	kind: 'Linux'
 	location: settings.location
 	name: settings.name
@@ -110,7 +108,7 @@ resource Insights_dataCollectionRules_ 'Microsoft.Insights/dataCollectionRules@2
 
 /* EXTENSIONS */
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

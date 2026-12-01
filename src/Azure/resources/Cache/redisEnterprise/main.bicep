@@ -15,7 +15,37 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as Common from '../../../library/common.bicep'
+
 import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+
+/* TYPES */
+
+@description('A weekly maintenance window.')
+@sealed()
+type MaintenanceWindow = {
+	@description('The duration in ISO 8601 format.')
+	duration: string
+	@description('The recurring schedule.')
+	@sealed()
+	schedule: {
+		@description('The day of the week.')
+		dayOfWeek:
+			| 'Friday'
+			| 'Monday'
+			| 'Saturday'
+			| 'Sunday'
+			| 'Thursday'
+			| 'Tuesday'
+			| 'Wednesday'
+	}
+	@description('The start hour in UTC.')
+	@maxValue(23)
+	@minValue(0)
+	startHourUtc: int
+	@description('The maintenance window type.')
+	type: 'Weekly'
+}
 
 /* PARAMETERS */
 
@@ -36,23 +66,81 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.identity?
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.name
+	@maxLength(60)
+	@minLength(1)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
-		@description('Dataset replication configuration for the Redis Enterprise cluster.')
-		highAvailability: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.properties.highAvailability
+		@description('Specifies dataset replication.')
+		highAvailability:
+			| 'Disabled'
+			| 'Enabled'
 		@description('Cluster-level maintenance configuration.')
-		maintenanceConfiguration: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.properties.maintenanceConfiguration
+		@sealed()
+		maintenanceConfiguration: {
+			@description('The custom maintenance windows.')
+			maintenanceWindows: MaintenanceWindow[]?
+		}
 		@description('The network access mode.')
-		publicNetworkAccess: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.properties.publicNetworkAccess
+		publicNetworkAccess:
+			| 'Disabled'
+			| 'Enabled'
 	}
 	@description('The SKU.')
-	sku: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.sku
+	@sealed()
+	sku: {
+		@description('The name.')
+		name:
+			| 'Balanced_B0'
+			| 'Balanced_B1'
+			| 'Balanced_B3'
+			| 'Balanced_B5'
+			| 'Balanced_B10'
+			| 'Balanced_B20'
+			| 'Balanced_B50'
+			| 'Balanced_B100'
+			| 'Balanced_B150'
+			| 'Balanced_B250'
+			| 'Balanced_B350'
+			| 'Balanced_B500'
+			| 'Balanced_B700'
+			| 'Balanced_B1000'
+			| 'ComputeOptimized_X3'
+			| 'ComputeOptimized_X5'
+			| 'ComputeOptimized_X10'
+			| 'ComputeOptimized_X20'
+			| 'ComputeOptimized_X50'
+			| 'ComputeOptimized_X100'
+			| 'ComputeOptimized_X150'
+			| 'ComputeOptimized_X250'
+			| 'ComputeOptimized_X350'
+			| 'ComputeOptimized_X500'
+			| 'ComputeOptimized_X700'
+			| 'FlashOptimized_A250'
+			| 'FlashOptimized_A500'
+			| 'FlashOptimized_A700'
+			| 'FlashOptimized_A1000'
+			| 'FlashOptimized_A1500'
+			| 'FlashOptimized_A2000'
+			| 'FlashOptimized_A4500'
+			| 'MemoryOptimized_M10'
+			| 'MemoryOptimized_M20'
+			| 'MemoryOptimized_M50'
+			| 'MemoryOptimized_M100'
+			| 'MemoryOptimized_M150'
+			| 'MemoryOptimized_M250'
+			| 'MemoryOptimized_M350'
+			| 'MemoryOptimized_M500'
+			| 'MemoryOptimized_M700'
+			| 'MemoryOptimized_M1000'
+			| 'MemoryOptimized_M1500'
+			| 'MemoryOptimized_M2000'
+	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.tags
 	@description('The zones.')
@@ -62,9 +150,7 @@ param settings {
 /* RESOURCES */
 
 resource Cache_redisEnterprise_ 'Microsoft.Cache/redisEnterprise@2026-09-01' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -89,7 +175,7 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 	}
 ]
 
-#disable-next-line use-recent-api-versions // to use new features, preview version is required
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name

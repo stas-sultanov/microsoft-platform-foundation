@@ -15,6 +15,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
 
+import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -24,13 +26,17 @@ param extensions {
 	Authorization: {
 		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
 	}?
+	@sealed()
+	Insights: {
+		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+	}
 }
 
 @description('The resource settings.')
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.identity?
+	identity: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -50,9 +56,7 @@ param settings {
 /* RESOURCES */
 
 resource Monitor_accounts_ 'Microsoft.Monitor/accounts@2025-10-03' = {
-	identity: settings.?identity ?? {
-		type: 'None'
-	}
+	identity: settings.identity
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -71,6 +75,15 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 		Monitor_accounts_.id,
 		extensions.?Authorization.roleAssignments ?? []
 	): {
+		name: item.name
+		properties: item.properties
+		scope: Monitor_accounts_
+	}
+]
+
+#disable-next-line use-recent-api-versions // The preview version is required for consistency with other diagnostic settings using logAnalyticsDestinationType.
+resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name
 		properties: item.properties
 		scope: Monitor_accounts_

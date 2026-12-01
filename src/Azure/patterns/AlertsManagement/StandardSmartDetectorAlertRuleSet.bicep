@@ -174,3 +174,23 @@ resource AlertsManagement_smartDetectorAlertRules__TraceSeverityDetector 'Micros
 	}
 	tags: alertRules.traceSeverity.tags
 }
+
+#disable-next-line use-recent-api-versions // The preview version is required for properties.
+resource Insights_components_ProactiveDetectionConfigs__MigrationToAlertRulesCompleted 'Microsoft.Insights/components/ProactiveDetectionConfigs@2018-05-01-preview' = {
+	dependsOn: [
+		AlertsManagement_smartDetectorAlertRules__Anomalies
+		AlertsManagement_smartDetectorAlertRules__DependencyPerformanceDegradation
+		AlertsManagement_smartDetectorAlertRules__ExceptionVolumeChangedDetector
+		AlertsManagement_smartDetectorAlertRules__MemoryLeakDetector
+		AlertsManagement_smartDetectorAlertRules__RequestPerformanceDegradation
+		AlertsManagement_smartDetectorAlertRules__TraceSeverityDetector
+	]
+	name: 'migrationToAlertRulesCompleted'
+	parent: Insights_components_
+	properties: {
+		customEmails: []
+		enabled: true
+		ruleDefinitions: null
+		sendEmailsToSubscriptionOwners: false
+	}
+}

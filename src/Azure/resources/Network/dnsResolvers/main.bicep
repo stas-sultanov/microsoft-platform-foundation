@@ -5,7 +5,7 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a DNS Resolver and Inbound Endpoints.'
+metadata description = 'Provisions a DNS Resolver and Inbound Endpoints and Outbound Endpoints.'
 
 /* SCOPE */
 
