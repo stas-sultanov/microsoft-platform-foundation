@@ -5,7 +5,12 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases resource.'
+metadata description = '''
+Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases resource for a new SQL database.
+
+Decisions:
+- Default Provision.
+'''
 
 /* SCOPE */
 
@@ -16,32 +21,6 @@ targetScope = 'resourceGroup'
 import * as Common from '../../../../library/common.bicep'
 
 import * as DocumentDBDatabaseAccounts from '../../../../library/DocumentDB/databaseAccounts.bicep'
-
-/* TYPES */
-
-@description('The settings for creating a new SQL database.')
-@sealed()
-type DefaultDatabaseResource = {
-	@description('The creation mode.')
-	createMode: 'Default'
-}
-
-@description('The settings for restoring a SQL database.')
-@sealed()
-type RestoreDatabaseResource = {
-	@description('The creation mode.')
-	createMode: 'Restore'
-	@description('The parameters for restoring the database.')
-	@sealed()
-	restoreParameters: {
-		@description('The ID of the Microsoft.DocumentDB/locations/restorableDatabaseAccounts resource.')
-		restoreSource: string
-		@description('The restore point in UTC, in ISO 8601 format.')
-		restoreTimestampInUtc: string
-		@description('Specifies whether time to live is disabled after the restore.')
-		restoreWithTtlDisabled: bool?
-	}
-}
 
 /* PARAMETERS */
 
@@ -68,11 +47,6 @@ param settings {
 			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
 		options: DocumentDBDatabaseAccounts.ThroughputOptions?
-		@description('The database creation settings.')
-		@discriminator('createMode')
-		resource:
-			| DefaultDatabaseResource
-			| RestoreDatabaseResource
 	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15'>.tags
@@ -95,12 +69,10 @@ resource DocumentDB_databaseAccounts_sqlDatabases_ 'Microsoft.DocumentDB/databas
 	parent: DocumentDB_databaseAccounts_
 	properties: {
 		options: settings.properties.?options
-		resource: sys.union(
-			settings.properties.resource,
-			{
-				id: settings.name
-			}
-		)
+		resource: {
+			createMode: 'Default'
+			id: settings.name
+		}
 	}
 	tags: settings.tags
 }

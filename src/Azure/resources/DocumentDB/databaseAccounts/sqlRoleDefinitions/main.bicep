@@ -11,6 +11,10 @@ metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts/sqlRo
 
 targetScope = 'resourceGroup'
 
+/* IMPORTS */
+
+import * as DocumentDBDatabaseAccounts from '../../../../library/DocumentDB/databaseAccounts.bicep'
+
 /* TYPES */
 
 @description('The data-plane operations allowed by the role definition.')
@@ -38,33 +42,14 @@ param settings {
 				sys.empty(sys.filter(
 					value,
 					scope =>
-						!(scope == '/' || sys.length(sys.filter(
-							sys.split(
-								scope,
-								'/'
-							),
-							segment =>
-								sys.empty(segment)
-						)) == 1 && (sys.length(sys.split(
-							scope,
-							'/'
-						)) == 3 && sys.like(
-							scope,
-							'/dbs/*'
-						) || sys.length(sys.split(
-							scope,
-							'/'
-						)) == 5 && sys.like(
-							scope,
-							'/dbs/*/colls/*'
-						)))
+						!DocumentDBDatabaseAccounts.IsValidDataPlaneScope(scope)
 				)),
 			'Each scope must be "/", "/dbs/{databaseName}", or "/dbs/{databaseName}/colls/{containerName}".'
 		)
 		assignableScopes: string[]
-		@description('The set of operations allowed through this Role Definition.')
+		@description('The set of allowed data-plane operations.')
 		permissions: Permission[]
-		@description('A user-friendly name for the Role Definition. Must be unique for the database account.')
+		@description('A user-friendly name.')
 		roleName: string
 	}
 }

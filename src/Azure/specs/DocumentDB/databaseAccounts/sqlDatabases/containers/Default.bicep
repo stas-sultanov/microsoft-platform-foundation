@@ -5,7 +5,12 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers resource.'
+metadata description = '''
+Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers resource for a new SQL container.
+
+Decisions:
+- Default Provision.
+'''
 
 /* SCOPE */
 
@@ -18,15 +23,6 @@ import * as Common from '../../../../../library/common.bicep'
 import * as DocumentDBDatabaseAccounts from '../../../../../library/DocumentDB/databaseAccounts.bicep'
 
 /* TYPES */
-
-@description('A computed property definition.')
-@sealed()
-type ComputedProperty = {
-	@description('The computed property name.')
-	name: string
-	@description('The query that computes the property value.')
-	query: string
-}
 
 @description('A composite index.')
 @minLength(2)
@@ -43,30 +39,13 @@ type CompositeIndexPath = {
 	path: string
 }
 
-@description('The custom conflict resolution policy.')
+@description('A computed property definition.')
 @sealed()
-type CustomConflictResolution = {
-	@description('The stored procedure for custom conflict resolution.')
-	conflictResolutionProcedure: string?
-	@description('The conflict resolution mode.')
-	mode: 'Custom'
-}
-
-@description('A DiskANN vector index.')
-@sealed()
-type DiskAnnVectorIndex = {
-	@description('The candidate list size used when building the index.')
-	indexingSearchListSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.vectorIndexes[*].indexingSearchListSize?
-	@description('The path to the vector field.')
-	path: string
-	@description('The number of bytes used for vector quantization.')
-	@maxValue(512)
-	@minValue(4)
-	quantizationByteSize: int?
-	@description('The index type.')
-	type: 'diskANN'
-	@description('The vector index shard keys.')
-	vectorIndexShardKey: string[]?
+type ComputedProperty = {
+	@description('The computed property name.')
+	name: string
+	@description('The query that computes the property value.')
+	query: string
 }
 
 @description('An excluded indexing path.')
@@ -74,15 +53,6 @@ type DiskAnnVectorIndex = {
 type ExcludedIndexPath = {
 	@description('The excluded path.')
 	path: string
-}
-
-@description('A flat vector index.')
-@sealed()
-type FlatVectorIndex = {
-	@description('The path to the vector field.')
-	path: string
-	@description('The index type.')
-	type: 'flat'
 }
 
 @description('A supported full text language.')
@@ -104,21 +74,6 @@ type FullTextPath = {
 	path: string
 }
 
-@description('A hash partition key.')
-@sealed()
-type HashPartitionKey = {
-	@description('The partitioning algorithm.')
-	kind: 'Hash'
-	@description('The partition key path.')
-	@minLength(1)
-	@maxLength(1)
-	paths: string[]
-	@description('The partition key definition version.')
-	version:
-		| 1
-		| 2
-}
-
 @description('An included indexing path.')
 @sealed()
 type IncludedIndexPath = {
@@ -128,57 +83,6 @@ type IncludedIndexPath = {
 	path: string
 }
 
-@description('The last writer wins conflict resolution policy.')
-@sealed()
-type LastWriterWinsConflictResolution = {
-	@description('The conflict resolution path for last writer wins.')
-	conflictResolutionPath: string?
-	@description('The conflict resolution mode.')
-	mode: 'LastWriterWins'
-}
-
-@description('A hierarchical hash partition key.')
-@sealed()
-type MultiHashPartitionKey = {
-	@description('The partitioning algorithm.')
-	kind: 'MultiHash'
-	@description('The hierarchical partition key paths.')
-	@minLength(1)
-	@maxLength(3)
-	paths: string[]
-	@description('The partition key definition version.')
-	version: 2
-}
-
-@description('A quantized flat vector index.')
-@sealed()
-type QuantizedFlatVectorIndex = {
-	@description('The path to the vector field.')
-	path: string
-	@description('The number of bytes used for vector quantization.')
-	@maxValue(512)
-	quantizationByteSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.vectorIndexes[*].quantizationByteSize?
-	@description('The index type.')
-	type: 'quantizedFlat'
-	@description('The vector index shard keys.')
-	vectorIndexShardKey: string[]?
-}
-
-@description('A range partition key.')
-@sealed()
-type RangePartitionKey = {
-	@description('The partitioning algorithm.')
-	kind: 'Range'
-	@description('The partition key path.')
-	@minLength(1)
-	@maxLength(1)
-	paths: string[]
-	@description('The partition key definition version.')
-	version:
-		| 1
-		| 2
-}
-
 @description('A spatial index.')
 @sealed()
 type SpatialIndex = {
@@ -186,7 +90,11 @@ type SpatialIndex = {
 	path: string
 	@description('The indexed spatial types.')
 	@minLength(1)
-	types: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.spatialIndexes[*].types
+	types: (
+		| 'LineString'
+		| 'MultiPolygon'
+		| 'Point'
+		| 'Polygon')[]
 }
 
 @description('A unique key constraint.')
@@ -219,6 +127,115 @@ type VectorEmbedding = {
 	path: string
 }
 
+/* TYPES - Partition Key */
+
+@description('A hash partition key.')
+@sealed()
+type HashPartitionKey = {
+	@description('The partitioning algorithm.')
+	kind: 'Hash'
+	@description('The partition key path.')
+	@minLength(1)
+	@maxLength(1)
+	paths: string[]
+	@description('The partition key definition version.')
+	version:
+		| 1
+		| 2
+}
+
+@description('A hierarchical hash partition key.')
+@sealed()
+type MultiHashPartitionKey = {
+	@description('The partitioning algorithm.')
+	kind: 'MultiHash'
+	@description('The hierarchical partition key paths.')
+	@minLength(1)
+	@maxLength(3)
+	paths: string[]
+	@description('The partition key definition version.')
+	version: 2
+}
+
+@description('A range partition key.')
+@sealed()
+type RangePartitionKey = {
+	@description('The partitioning algorithm.')
+	kind: 'Range'
+	@description('The partition key path.')
+	@minLength(1)
+	@maxLength(1)
+	paths: string[]
+	@description('The partition key definition version.')
+	version:
+		| 1
+		| 2
+}
+
+/* TYPES - Resolution Policy */
+
+@description('The custom conflict resolution policy.')
+@sealed()
+type CustomConflictResolution = {
+	@description('The stored procedure for custom conflict resolution.')
+	conflictResolutionProcedure: string?
+	@description('The conflict resolution mode.')
+	mode: 'Custom'
+}
+
+@description('The last writer wins conflict resolution policy.')
+@sealed()
+type LastWriterWinsConflictResolution = {
+	@description('The conflict resolution path for last writer wins.')
+	conflictResolutionPath: string?
+	@description('The conflict resolution mode.')
+	mode: 'LastWriterWins'
+}
+
+/* TYPES - Vector Index */
+
+@description('A DiskANN vector index.')
+@sealed()
+type DiskAnnVectorIndex = {
+	@description('The candidate list size used when building the index.')
+	indexingSearchListSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.vectorIndexes[*].indexingSearchListSize?
+	@description('The path to the vector field.')
+	path: string
+	@description('The number of bytes used for vector quantization.')
+	@maxValue(512)
+	@minValue(4)
+	quantizationByteSize: int?
+	@description('The index type.')
+	type: 'diskANN'
+	@description('The vector index shard keys.')
+	@maxLength(1)
+	vectorIndexShardKey: string[]?
+}
+
+@description('A flat vector index.')
+@sealed()
+type FlatVectorIndex = {
+	@description('The path to the vector field.')
+	path: string
+	@description('The index type.')
+	type: 'flat'
+}
+
+@description('A quantized flat vector index.')
+@sealed()
+type QuantizedFlatVectorIndex = {
+	@description('The path to the vector field.')
+	path: string
+	@description('The number of bytes used for vector quantization.')
+	@maxValue(512)
+	quantizationByteSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.vectorIndexes[*].quantizationByteSize?
+	@description('The index type.')
+	type: 'quantizedFlat'
+	@description('The vector index shard keys.')
+	@maxLength(1)
+	vectorIndexShardKey: string[]?
+}
+
 @description('A vector index.')
 @discriminator('type')
 type VectorIndex =
@@ -242,6 +259,25 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(1)
+	@maxLength(255)
+	@validate(
+		value =>
+			!sys.contains(
+				value,
+				'/'
+			) && !sys.contains(
+				value,
+				'\\'
+			) && !sys.contains(
+				value,
+				'?'
+			) && !sys.contains(
+				value,
+				'#'
+			),
+		'name must not contain "/", "\\", "?", or "#".'
+	)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -249,8 +285,8 @@ param settings {
 		@description('The throughput settings.')
 		@validate(
 			value =>
-				value.?throughput == null || value.?autoscaleSettings == null,
-			'At most one of throughput or autoscaleSettings may be specified.'
+				value == null || ((value.?throughput != null) != (value.?autoscaleSettings != null)),
+			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
 		options: DocumentDBDatabaseAccounts.ThroughputOptions?
 		@sealed()
@@ -280,10 +316,10 @@ param settings {
 						) || !sys.empty(sys.filter(
 							value.?vectorEmbeddingPolicy.?vectorEmbeddings ?? [],
 							embedding =>
-								embedding.path == index.path && index.type == 'flat' && embedding.dimensions > 505
+								embedding.path == index.path && ((index.type == 'flat' && embedding.dimensions > 505) || (index.type != 'flat' && index.?quantizationByteSize != null && index.?quantizationByteSize > embedding.dimensions))
 						))
 				)),
-			'When indexingMode is "none", defaultTtl must not be specified. Each fullTextIndexes path must be present in fullTextPaths. Each vectorIndexes path must be present in vectorEmbeddings. When a vector index type is "flat", the corresponding vectorEmbeddings dimensions must be at most 505.'
+			'When indexingMode is "none", defaultTtl must not be specified. Each fullTextIndexes path must be present in fullTextPaths. Each vectorIndexes path must be present in vectorEmbeddings. When a vector index type is "flat", the corresponding vectorEmbeddings dimensions must be at most 505. When quantizationByteSize is specified, it must be at most the corresponding vectorEmbeddings dimensions.'
 		)
 		resource: {
 			@description('List of computed properties')
@@ -392,6 +428,7 @@ resource DocumentDB_databaseAccounts_sqlDatabases_containers_ 'Microsoft.Documen
 		resource: {
 			computedProperties: settings.properties.resource.?computedProperties
 			conflictResolutionPolicy: settings.properties.resource.?conflictResolutionPolicy
+			createMode: 'Default'
 			id: settings.name
 			indexingPolicy: settings.properties.resource.?indexingPolicy
 			partitionKey: settings.properties.resource.partitionKey

@@ -9,7 +9,7 @@ metadata description = '''
 Provisions a Microsoft.DocumentDB/databaseAccounts resource for a provisioned throughput DocumentDB account.
 
 Decisions:
-- New account (not restore).
+- Default Provision.
 - Provisioned throughput.
 - GlobalDocumentDB account kind.
 '''
