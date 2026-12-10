@@ -6,15 +6,12 @@ The requirements implement the [Foundation Decisions](decisions.md).
 
 - [Requirement Documents](#requirement-documents)
 - [Conformance](#conformance)
-	- [Normative Language](#normative-language)
-	- [Requirement Identifiers](#requirement-identifiers)
 	- [Terminology](#terminology)
-		- [Shared Terminology](#shared-terminology)
-		- [Azure Terminology](#azure-terminology)
-		- [Entra Terminology](#entra-terminology)
+	- [Normative Language](#normative-language)
 	- [Applicable Requirements](#applicable-requirements)
 	- [Module-Specific Requirements](#module-specific-requirements)
 	- [Rule Suppressions](#rule-suppressions)
+- [Requirement Identifiers](#requirement-identifiers)
 - [Compatibility](#compatibility)
 
 ## Requirement Documents
@@ -25,54 +22,27 @@ The requirements implement the [Foundation Decisions](decisions.md).
 
 ## Conformance
 
-### Normative Language
-
-In this document and the Foundation requirement documents, the key words MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, MAY, and OPTIONAL have the meanings defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) only when written in uppercase.
-
-### Requirement Identifiers
-
-- Identifiers use the format `R<scope><number><suffix>`.
-- The scope is `0` for general requirements, `A` for Azure, and `E` for Entra.
-- Each scope has its own two-digit sequence starting at `01`.
-- An independent requirement uses the suffix `0`, for example `R0010`, `RA010`, or `RE010`.
-- A normative clarification uses a letter suffix and the same scope and number as its main requirement, for example `R001A` or `R001B`.
-- A clarification MUST NOT expand the applicability of its main requirement.
-- An independent requirement, including one with broader applicability, MUST have its own number.
-- Identifiers are assigned to independently verifiable requirements and their normative clarifications.
-- Guidance is unnumbered and MAY use the same normative keywords.
-- When inserting a requirement, update subsequent identifiers and references as needed.
-
 ### Terminology
 
-Azure and Microsoft Entra terminology follows Microsoft documentation.
+Microsoft Azure and Microsoft Entra terminology follows Microsoft documentation.
 
-#### Shared Terminology
+The Foundation uses the following ARM and Bicep terms as Microsoft uses them: [**Resource**](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/resource-declaration), [**Top-level Resource**](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/child-resource-name-type), [**Parent Resource**](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/child-resource-name-type), [**Child Resource**](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/child-resource-name-type), [**Extension Resource**](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/scope-extension-resources), [**Existing Resource**](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/existing-resource), and [**Nested Resource**](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/child-resource-name-type#within-parent-resource).
+
+Foundation terms specific to a platform are defined in the [Azure requirements](requirements/azure.md#terminology) and [Entra requirements](requirements/entra.md#terminology).
 
 - **Foundation requirements**: the general requirements and the applicable platform requirements.
-- **Top-level resource type**: a resource type with no parent resource type.
-- **Child resource type**: a resource type nested under another resource type.
-- **Parent resource**: the immediate resource that owns a child resource.
 - **Primary resource type**: the resource type targeted by a module; either top-level or child.
 - **Security setting**: a setting governing authentication, authorization, network access, transport protection, encryption at rest, cross-tenant access, or data protection such as retention and deletion protection.
 
-#### Azure Terminology
+### Normative Language
 
-- **Azure library modules**: modules under `src/Azure/library`.
-- **Azure resource modules**: modules under `src/Azure/resources`.
-- **Azure spec modules**: modules under `src/Azure/specs`.
-- **Azure pattern modules**: modules under `src/Azure/patterns`.
-
-#### Entra Terminology
-
-- **Entra application modules**: modules under `src/Entra/applications`.
+In this document and the Foundation requirement documents, the key words MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, MAY, and OPTIONAL have the meanings defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) only when written in uppercase.
 
 ### Applicable Requirements
 
 Requirements apply to all Foundation components unless explicitly limited by platform, module category, or condition.
 
-Whether omission permits access is evaluated for each access control using both module and platform defaults, independently of other access controls.
-
-The applicable requirement set combines the general requirements with the requirements for the component's platform.
+All Foundation components MUST satisfy the General Requirements. Azure components MUST also satisfy the Azure Requirements; Entra components MUST also satisfy the Entra Requirements.
 
 All Bicep files MUST satisfy every Foundation requirement applicable to their category and contents.
 
@@ -81,12 +51,6 @@ Applicable requirements MUST be satisfied together.
 Exceptions MUST be explicitly permitted by the requirement they qualify.
 
 Requirements for provisioned or configured resources MUST also be satisfied when those resources are managed through composed modules.
-
-All Foundation components MUST satisfy the [General Requirements](requirements/general.md).
-
-Azure components MUST also satisfy the [Azure Requirements](requirements/azure.md).
-
-Entra components MUST also satisfy the [Entra Requirements](requirements/entra.md).
 
 ### Module-Specific Requirements
 
@@ -99,6 +63,21 @@ Modules MUST implement their documented module-specific requirements.
 ### Rule Suppressions
 
 Linter suppressions MUST NOT authorize capabilities prohibited by applicable Foundation requirements.
+
+## Requirement Identifiers
+
+- Independently verifiable requirements and their normative clarifications MUST have identifiers.
+- Identifiers MUST use the format `R<scope><category><subcategory><number><suffix>`.
+- The scope MUST be `0` for general requirements, `1` for Azure, or `2` for Entra.
+- Each category MUST have a unique letter from `A` to `Z` within its requirement document.
+- The category letter MUST be shown in its section heading.
+- Each subsection within a category MUST have a unique subcategory digit from `1` to `9` shown in its heading.
+- Requirements directly under a category, outside its subsections, MUST use subcategory `0`.
+- An independent requirement MUST use a number from `1` to `9` and the suffix `0`, such as `R0D110`.
+- The first assigned independent requirement in each scope, category, and subcategory MUST use `1`; each subsequently assigned independent requirement MUST use the number after the highest previously assigned number in that scope, category, and subcategory.
+- A clarification MUST specify or constrain its main requirement and MUST NOT expand its applicability.
+- A clarification MUST use the same scope, category, subcategory, and number as its main requirement and a suffix from `A` to `Z`, such as `R0D11A`.
+- The first assigned clarification of a requirement MUST use `A`; each subsequently assigned clarification MUST use the letter after the highest suffix previously assigned to that requirement.
 
 ## Compatibility
 
