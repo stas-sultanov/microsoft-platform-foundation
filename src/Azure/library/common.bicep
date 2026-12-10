@@ -56,6 +56,10 @@ type UserAssignedIdentity = {
 	@description('The managed identity type.')
 	type: 'UserAssigned'
 	@description('The user-assigned identities.')
+	@validate(
+		value => !sys.empty(sys.items(value)),
+		'userAssignedIdentities must be nonempty.'
+	)
 	userAssignedIdentities: {
 		@description('A user-assigned identity entry keyed by its resource ID.')
 		*: UserAssignedIdentityEntry

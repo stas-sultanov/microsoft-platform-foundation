@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.VirtualMachineImages/imageTemplates resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.VirtualMachineImages/imageTemplates resource for building Linux images.
+
+Decisions:
+- The source image must use Linux; consumers must select a compatible source image.
+- Images are distributed to Azure Compute Gallery.
+'''
 
 /* SCOPE */
 
@@ -18,6 +24,14 @@ import * as AuthorizationRoleAssignments from '../../../library/Authorization/ro
 import * as Common from '../../../library/common.bicep'
 
 /* TYPES */
+
+@description('Specifies the action to take on an error.')
+type OnErrorAction =
+	| 'abort'
+	| 'cleanup'
+
+/* TYPES - DistributeVersioner */
+
 @description('Versioning settings for a shared image distributor.')
 @discriminator('scheme')
 @sealed()
@@ -29,6 +43,7 @@ type DistributeVersioner =
 @sealed()
 type DistributeVersionerLatest = {
 	@description('Major version for the generated version number.')
+	@minValue(-1)
 	major: int?
 	@description('Version numbering scheme to be used.')
 	scheme: 'Latest'
@@ -40,6 +55,52 @@ type DistributeVersionerSource = {
 	@description('Version numbering scheme to be used.')
 	scheme: 'Source'
 }
+
+/* TYPES - ImageCustomizer */
+
+@description('A customization step.')
+@discriminator('type')
+type ImageCustomizer =
+	| ImageCustomizerFile
+	| ImageCustomizerShell
+
+@description('A file customization or validation step.')
+@sealed()
+type ImageCustomizerFile = {
+	@description('The destination file path.')
+	destination: string?
+	@description('The step name.')
+	name: string?
+	@description('The SHA256 checksum of the source file.')
+	sha256Checksum: string?
+	@description('The source file URI.')
+	sourceUri: string?
+	@description('The step type.')
+	type: 'File'
+}
+
+@description('A shell customization or validation step.')
+@sealed()
+type ImageCustomizerShell = {
+	@description('The inline shell commands.')
+	inline: string[]?
+	@description('The step name.')
+	name: string?
+	@description('The shell script URI.')
+	scriptUri: string?
+	@description('The SHA256 checksum of the script.')
+	sha256Checksum: string?
+	@description('The step type.')
+	type: 'Shell'
+}
+
+/* TYPES - ImageValidator */
+
+@description('A validation step.')
+@discriminator('type')
+type ImageValidator =
+	| ImageCustomizerFile
+	| ImageCustomizerShell
 
 @description('Represents a shared image distributor in an image template.')
 @sealed()
@@ -133,7 +194,7 @@ param resources {
 			distributor =>
 				!Common.ContainsUniqueStrings(sys.concat(
 					[
-						value.location
+						sys.toLower(value.location)
 					],
 					sys.map(
 						sys.filter(
@@ -142,7 +203,7 @@ param resources {
 								region.key != 'Default'
 						),
 						region =>
-							region.value.?name ?? ''
+							sys.toLower(region.value.?name ?? '')
 					)
 				))
 		)),
@@ -150,7 +211,7 @@ param resources {
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.identity
+	identity: Common.UserAssignedIdentity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -161,12 +222,24 @@ param settings {
 		@description('Optional array of additional data disks to be added to the image.')
 		additionalDataDisks: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.additionalDataDisks?
 		@description('Specifies whether the image template build runs automatically on template creation or update.')
-		autoRun: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.autoRun?
+		autoRun: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.autoRun
 		@description('Maximum duration to wait while building the image template in minutes.')
 		buildTimeoutInMinutes: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.buildTimeoutInMinutes?
 		@description('Specifies the properties used to describe the customization steps of the image.')
-		customize: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.customize?
+		@validate(
+			value =>
+				sys.empty(sys.filter(
+					value ?? [],
+					item =>
+						item.type == 'Shell'
+							? ((item.?inline != null) == (item.?scriptUri != null))
+							: false
+				)),
+			'When type is "Shell", exactly one of inline or scriptUri must be specified.'
+		)
+		customize: ImageCustomizer[]?
 		@description('The distribution targets where the image output needs to go to. RunOutput names must be unique across distributors.')
+		@minLength(1)
 		@validate(
 			value =>
 				Common.ContainsUniqueStrings(sys.map(
@@ -178,19 +251,68 @@ param settings {
 		)
 		distribute: ImageTemplateSharedImageDistributor[]
 		@description('Error handling options upon a build failure.')
-		errorHandling: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.errorHandling?
+		@sealed()
+		errorHandling: {
+			@description('The action on a customizer error.')
+			onCustomizerError: OnErrorAction
+			@description('The action on a validation error.')
+			onValidationError: OnErrorAction
+		}
 		@description('Tags that will be applied to resources created by the service.')
-		managedResourceTags: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.managedResourceTags?
+		managedResourceTags: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.managedResourceTags
 		@description('Specifies optimization to be performed on the image.')
 		optimize: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.optimize?
 		@description('Specifies the properties used to describe the source image.')
 		source: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.source
 		@description('The ID of the Microsoft.Resources/resourceGroups resource.')
-		stagingResourceGroup: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.stagingResourceGroup
+		stagingResourceGroup: string
 		@description('Configuration options and validations to be performed on the resulting image.')
-		validate: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.validate?
+		@sealed()
+		validate: {
+			@description('Specifies whether distribution continues after validation failure.')
+			continueDistributeOnFailure: bool?
+			@description('The validation steps performed in the virtual machine.')
+			@validate(
+				value =>
+					sys.empty(sys.filter(
+						value ?? [],
+						item =>
+							item.type == 'Shell'
+								? ((item.?inline != null) == (item.?scriptUri != null))
+								: false
+					)),
+				'When type is "Shell", exactly one of inline or scriptUri must be specified.'
+			)
+			inVMValidations: ImageValidator[]?
+			@description('Specifies whether only the source image is validated.')
+			sourceValidationOnly: bool?
+		}?
 		@description('Describes how the virtual machine is set up to build images.')
-		vmProfile: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.vmProfile?
+		@sealed()
+		vmProfile: {
+			@description('The OS disk size in GB.')
+			@minValue(0)
+			osDiskSizeGB: int?
+			@description('The IDs of the user-assigned identities for the build and validation VMs.')
+			userAssignedIdentities: string[]?
+			@description('The size of the build and validation VMs.')
+			vmSize: string?
+			@description('The virtual network configuration.')
+			@sealed()
+			@validate(
+				value =>
+					value == null || value.?containerInstanceSubnetId == null || (value.?subnetId != null && value.?proxyVmSize == null),
+				'When containerInstanceSubnetId is specified, subnetId must be specified. When containerInstanceSubnetId is specified, proxyVmSize must not be specified.'
+			)
+			vnetConfig: {
+				@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource for the container instance.')
+				containerInstanceSubnetId: string?
+				@description('The size of the proxy VM.')
+				proxyVmSize: string?
+				@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource for the build VM.')
+				subnetId: string?
+			}?
+		}?
 	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.tags
@@ -204,7 +326,7 @@ resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/im
 	name: settings.name
 	properties: {
 		additionalDataDisks: settings.properties.?additionalDataDisks
-		autoRun: settings.properties.?autoRun
+		autoRun: settings.properties.autoRun
 		buildTimeoutInMinutes: settings.properties.?buildTimeoutInMinutes
 		customize: settings.properties.?customize
 		distribute: [
@@ -233,7 +355,7 @@ resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/im
 			])
 		]
 		errorHandling: settings.properties.?errorHandling
-		managedResourceTags: settings.properties.?managedResourceTags
+		managedResourceTags: settings.properties.managedResourceTags
 		optimize: settings.properties.?optimize
 		source: settings.properties.source
 		stagingResourceGroup: settings.properties.stagingResourceGroup

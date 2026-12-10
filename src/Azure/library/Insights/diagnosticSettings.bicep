@@ -10,25 +10,27 @@ metadata description = 'Provides reusable types for Microsoft.Insights/diagnosti
 /* TYPES */
 
 @description('The log settings of a Microsoft.Insights/diagnosticSettings resource.')
+@export()
 @sealed()
 type LogSettings = {
-	@description('The diagnostic log category.')
-	category: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logs[*].category?
-	@description('The diagnostic log category group.')
-	categoryGroup: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logs[*].categoryGroup?
+	@description('The category.')
+	category: string?
+	@description('The category group.')
+	categoryGroup: string?
 	@description('Specifies whether the log category is enabled.')
-	enabled: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logs[*].enabled
+	enabled: bool
 }
 
 @description('The metric settings of a Microsoft.Insights/diagnosticSettings resource.')
+@export()
 @sealed()
 type MetricSettings = {
-	@description('The diagnostic metric category.')
-	category: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.metrics[*].category?
+	@description('The category.')
+	category: string
 	@description('Specifies whether the metric category is enabled.')
-	enabled: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.metrics[*].enabled
-	@description('The metric time grain in ISO 8601 format.')
-	timeGrain: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.metrics[*].timeGrain?
+	enabled: bool
+	@description('The time grain in ISO 8601 format.')
+	timeGrain: string?
 }
 
 @description('The configuration of a Microsoft.Insights/diagnosticSettings resource, excluding Marketplace partner destinations and diagnostic retention policies.')
@@ -39,17 +41,25 @@ type Resource = {
 	name: string
 	@description('The properties.')
 	@sealed()
+	@validate(
+		value => value.?storageAccountId != null || value.?workspaceId != null,
+		'At least one of storageAccountId or workspaceId must be specified.'
+	)
 	properties: {
 		@description('The Log Analytics destination type.')
 		logAnalyticsDestinationType: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logAnalyticsDestinationType?
 		@description('The list of logs settings.')
+		@validate(
+			value => sys.empty(sys.filter(value ?? [], item => (item.?category == null) == (item.?categoryGroup == null))),
+			'Exactly one of category or categoryGroup must be specified for each log setting.'
+		)
 		logs: LogSettings[]?
 		@description('The list of metric settings.')
 		metrics: MetricSettings[]?
 		@description('The ID of the Microsoft.Storage/storageAccounts resource.')
-		storageAccountId: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.storageAccountId?
+		storageAccountId: string?
 		@description('The ID of the Microsoft.OperationalInsights/workspaces resource.')
-		workspaceId: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.workspaceId?
+		workspaceId: string?
 	}
 }
 
@@ -63,6 +73,10 @@ type ResourceInput = {
 	@sealed()
 	properties: {
 		@description('The list of logs settings.')
+		@validate(
+			value => sys.empty(sys.filter(value ?? [], item => (item.?category == null) == (item.?categoryGroup == null))),
+			'Exactly one of category or categoryGroup must be specified for each log setting.'
+		)
 		logs: LogSettings[]?
 		@description('The list of metric settings.')
 		metrics: MetricSettings[]?

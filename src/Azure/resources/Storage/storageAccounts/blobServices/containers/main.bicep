@@ -36,7 +36,7 @@ param resources {
 		@sealed()
 		{
 			name: 'default'
-			properties: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies@2026-06-01'>.properties
+			properties: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies@2026-09-01'>.properties
 		}
 	]
 }?
@@ -56,8 +56,6 @@ param settings {
 		'At most one of enableNfsV3AllSquash or enableNfsV3RootSquash may be true.'
 	)
 	properties: {
-		defaultEncryptionScope: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.defaultEncryptionScope?
-		denyEncryptionScopeOverride: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.denyEncryptionScopeOverride?
 		@description('Specifies whether NFSv3 all squash is enabled on the container. Cannot be true when enableNfsV3RootSquash is true.')
 		enableNfsV3AllSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.enableNfsV3AllSquash?
 		@description('Specifies whether NFSv3 root squash is enabled on the container. Cannot be true when enableNfsV3AllSquash is true.')

@@ -39,7 +39,7 @@ type StorageAccountPropertiesInput = {
 	@description('Specifies whether hierarchical namespace (HNS) is enabled.')
 	isHnsEnabled: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.isHnsEnabled?
 	@description('The network access control list for the storage account.')
-	networkAcls: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.networkAcls?
+	networkAcls: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.networkAcls
 	@description('The network access mode.')
 	publicNetworkAccess: resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.properties.publicNetworkAccess
 	@description('Maintains information about the network routing choice opted by the user for data transfer.')
@@ -125,6 +125,7 @@ resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-09-01'
 		isNfsV3Enabled: false
 		isSftpEnabled: false
 		minimumTlsVersion: 'TLS1_2'
+		networkAcls: settings.properties.networkAcls
 		supportsHttpsTrafficOnly: true
 	}
 	sku: settings.sku

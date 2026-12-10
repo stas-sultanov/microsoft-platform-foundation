@@ -9,6 +9,20 @@ metadata description = 'Provides reusable types and functions for Microsoft.Auth
 
 /* TYPES */
 
+@description('The configurable properties of a Microsoft.Authorization/roleAssignments resource.')
+@export()
+@sealed()
+type Properties = {
+	@description('The description.')
+	description: string
+	@description('The principal id.')
+	principalId: string
+	@description('The principal type.')
+	principalType: resourceInput<'Microsoft.Authorization/roleAssignments@2022-04-01'>.properties.principalType?
+	@description('The role definition name.')
+	roleName: string
+}
+
 @description('The configuration of a Microsoft.Authorization/roleAssignments resource.')
 @export()
 @sealed()
@@ -24,17 +38,7 @@ type Resource = {
 @sealed()
 type ResourceInput = {
 	@description('The configurable properties.')
-	@sealed()
-	properties: {
-		@description('Description of role assignment.')
-		description: string
-		@description('The principal id.')
-		principalId: string
-		@description('The principal type of the assigned principal id.')
-		principalType: resourceInput<'Microsoft.Authorization/roleAssignments@2022-04-01'>.properties.principalType?
-		@description('The role definition name.')
-		roleName: string
-	}
+	properties: Properties
 }
 
 /* FUNCTIONS */
