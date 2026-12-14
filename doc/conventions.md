@@ -32,7 +32,7 @@ Foundation terms specific to a platform are defined in the [Azure requirements](
 
 - **Foundation requirements**: the general requirements and the applicable platform requirements.
 - **Primary resource type**: the resource type targeted by a module; either top-level or child.
-- **Security setting**: a setting governing authentication, authorization, network access, transport protection, encryption at rest, cross-tenant access, or data protection such as retention and deletion protection.
+- **Security setting**: a setting governing authentication, authorization, network access, transport protection, encryption at rest, cross-tenant access.
 
 ### Normative Language
 
@@ -73,10 +73,10 @@ Linter suppressions MUST NOT authorize capabilities prohibited by applicable Fou
 - The category letter MUST be shown in its section heading.
 - Each subsection within a category MUST have a unique subcategory digit from `1` to `9` shown in its heading.
 - Requirements directly under a category, outside its subsections, MUST use subcategory `0`.
-- An independent requirement MUST use a number from `1` to `9` and the suffix `0`, such as `R0D110`.
+- An independent requirement MUST use a number from `1` to `9` and the suffix `0`, such as `R0H110`.
 - The first assigned independent requirement in each scope, category, and subcategory MUST use `1`; each subsequently assigned independent requirement MUST use the number after the highest previously assigned number in that scope, category, and subcategory.
 - A clarification MUST specify or constrain its main requirement and MUST NOT expand its applicability.
-- A clarification MUST use the same scope, category, subcategory, and number as its main requirement and a suffix from `A` to `Z`, such as `R0D11A`.
+- A clarification MUST use the same scope, category, subcategory, and number as its main requirement and a suffix from `A` to `Z`, such as `R0H11A`.
 - The first assigned clarification of a requirement MUST use `A`; each subsequently assigned clarification MUST use the letter after the highest suffix previously assigned to that requirement.
 
 ## Compatibility

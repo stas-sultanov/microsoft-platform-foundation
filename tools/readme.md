@@ -22,7 +22,7 @@ Do not use [Common.psm1](Common.psm1) directly; it contains helpers shared by th
 ## Common Behavior
 
 - `-SourceRoot` is optional and defaults to `src`.
-- `-Files` is supported only by `Format.ps1` and `Build.ps1`. It accepts one or more `.bicep` paths relative to `-SourceRoot`, such as `'Azure/library/common.bicep'`. Absolute paths and paths outside `-SourceRoot` are rejected. If `-Files` is omitted, all `.bicep` files under `-SourceRoot` are processed.
+- `-Files` is supported only by `Format.ps1` and `Build.ps1`. It accepts one or more `.bicep` paths relative to `-SourceRoot`, such as `'Azure/resources/library.bicep'`. Absolute paths and paths outside `-SourceRoot` are rejected. If `-Files` is omitted, all `.bicep` files under `-SourceRoot` are processed.
 - Processing continues after a file fails.
 - Each step prints `[NNNN] SUCCESS <message>` or `[NNNN] FAIL <message>`. Bicep CLI output is printed only after `FAIL` lines.
 - Exit code `0` indicates success; `1` indicates failure.
@@ -32,7 +32,7 @@ Do not use [Common.psm1](Common.psm1) directly; it contains helpers shared by th
 Formats files in place with `az bicep format` and the settings in [bicepconfig.json](../src/bicepconfig.json).
 
 ```powershell
-./tools/Format.ps1 -Files 'Azure/specs/KeyVault/vaults/Standard.bicep'
+./tools/Format.ps1 -Files 'Azure/resources/KeyVault/vaults/Standard.bicep'
 ```
 
 ## Sync-ApiVersions.ps1
@@ -57,10 +57,10 @@ Rules:
 Compiles files with `az bicep build --stdout` to detect compiler errors and linter errors configured in [bicepconfig.json](../src/bicepconfig.json). Writes no files.
 
 ```powershell
-./tools/Build.ps1 -Files 'Azure/library/common.bicep', 'Entra/applications/Password.bicep'
+./tools/Build.ps1 -Files 'Azure/resources/library.bicep', 'Entra/applications/Password.bicep'
 ```
 
-Build changed files, files changed by `Sync-ApiVersions.ps1`, and their affected consumers, as defined in [Verification](../doc/requirements/general.md#i-verification). Omit `-Files` only for a full build.
+Build changed files, files changed by `Sync-ApiVersions.ps1`, and their affected consumers, as defined in [Verification](../doc/requirements/general.md#k-verification). Omit `-Files` only for a full build.
 
 ## Publish.ps1
 

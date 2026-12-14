@@ -5,7 +5,7 @@ This document defines requirements specific for Entra components under `src/Entr
 - [Terminology](#terminology)
 - [A. Module Categories](#a-module-categories)
 - [B. Module Paths](#b-module-paths)
-- [C. Outputs](#c-outputs)
+- [C. Module Outputs](#c-module-outputs)
 
 ## Terminology
 
@@ -21,6 +21,8 @@ Path templates:
 
 - `src/Entra/applications/{name}.bicep`
 
-## C. Outputs
+## C. Module Outputs
 
-R2C010 - Entra application modules MAY output application password credentials returned by Microsoft Graph during creation.
+R2C010 - Modules MUST NOT output secrets, passwords, or authentication keys, except for application password credentials returned by Microsoft Graph to an Entra application module during application creation.
+
+R2C01A - Any output containing those credentials MUST be marked `@secure()`.
