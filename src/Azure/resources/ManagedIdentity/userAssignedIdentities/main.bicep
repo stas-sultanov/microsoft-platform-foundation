@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.ManagedIdentity/userAssignedIdentities resource with child resources and extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,8 +14,8 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
-import * as Common from '../../../library/common.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
+import * as Common from '../../library.bicep'
 
 /* TYPES */
 

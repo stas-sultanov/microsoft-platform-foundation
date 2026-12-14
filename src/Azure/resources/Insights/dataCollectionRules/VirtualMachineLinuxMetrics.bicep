@@ -1,0 +1,129 @@
+metadata author = {
+	fullName: 'Stas Sultanov'
+	profiles: {
+		gitHub: 'https://github.com/stas-sultanov'
+		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
+	}
+}
+metadata description = '''
+Provisions a Microsoft.Insights/dataCollectionRules resource for OpenTelemetry metrics collection on Linux virtual machines.
+
+Decisions:
+- Collects CPU, memory, disk, filesystem, network, and uptime metrics every 60 seconds.
+- Sends the metrics to one Azure Monitor workspace.
+'''
+metadata kind = 'ResourceSpec'
+
+/* SCOPE */
+
+targetScope = 'resourceGroup'
+
+/* IMPORTS */
+
+import * as Common from '../../library.bicep'
+
+import * as InsightsDiagnosticSettings from '../diagnosticSettings/library.bicep'
+
+/* PARAMETERS */
+
+@description('The extensions settings.')
+@sealed()
+param extensions {
+	@sealed()
+	Insights: {
+		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+	}
+}
+
+@description('The resource settings.')
+@sealed()
+param settings {
+	@description('The identity.')
+	identity: Common.Identity
+	@description('The geo-location.')
+	location: string
+	@description('The name.')
+	name: string
+	@description('The configurable properties.')
+	@sealed()
+	properties: {
+		@description('The specification of destinations.')
+		@sealed()
+		destinations: {
+			@description('Azure Monitor workspace destinations.')
+			monitoringAccounts: [
+				@sealed()
+				{
+					@description('The ID of the Microsoft.Monitor/accounts resource.')
+					accountResourceId: string
+				}
+			]
+		}
+	}
+	@description('The tags.')
+	tags: Common.Tags
+}
+
+/* RESOURCES */
+
+resource Insights_dataCollectionRules_ 'Microsoft.Insights/dataCollectionRules@2024-03-11' = {
+	identity: settings.identity
+	location: settings.location
+	name: settings.name
+	properties: {
+		dataFlows: [
+			{
+				destinations: [
+					'Default'
+				]
+				streams: [
+					'Microsoft-OtelPerfMetrics'
+				]
+			}
+		]
+		dataSources: {
+			performanceCountersOTel: [
+				{
+					counterSpecifiers: [
+						'system.cpu.time'
+						'system.memory.usage'
+						'system.disk.io'
+						'system.disk.operations'
+						'system.disk.operation_time'
+						'system.filesystem.usage'
+						'system.network.io'
+						'system.network.dropped'
+						'system.network.errors'
+						'system.uptime'
+					]
+					name: 'vmOtelSystemMetrics'
+					samplingFrequencyInSeconds: 60
+					streams: [
+						'Microsoft-OtelPerfMetrics'
+					]
+				}
+			]
+		}
+		description: 'Data collection rule for Linux virtual machine OpenTelemetry metrics-based Insights.'
+		destinations: {
+			monitoringAccounts: [
+				{
+					...settings.properties.destinations.monitoringAccounts[0]
+					name: 'Default'
+				}
+			]
+		}
+	}
+	tags: settings.tags
+}
+
+/* EXTENSIONS */
+
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
+resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+	for item in extensions.Insights.diagnosticSettings: {
+		name: item.name
+		properties: item.properties
+		scope: Insights_dataCollectionRules_
+	}
+]

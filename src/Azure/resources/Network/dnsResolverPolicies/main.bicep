@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Network/dnsResolverPolicies resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +14,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
 

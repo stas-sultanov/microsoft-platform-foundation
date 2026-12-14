@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Sql/servers resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +14,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
 
@@ -101,7 +102,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.name
+	@minLength(1)
+	@maxLength(63)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {

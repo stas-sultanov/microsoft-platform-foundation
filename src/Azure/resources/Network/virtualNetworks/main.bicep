@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Network/virtualNetworks resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,11 +14,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as Common from '../../../library/common.bicep'
+import * as Common from '../../library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
 

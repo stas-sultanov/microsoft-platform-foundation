@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Insights/metricAlerts resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +14,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as Common from '../../../library/common.bicep'
+import * as Common from '../../library.bicep'
 
 /* PARAMETERS */
 
@@ -34,9 +35,9 @@ param settings {
 	@description('The identity.')
 	@discriminator('type')
 	identity:
-		| Common.NoneIdentity
-		| Common.SystemAssignedIdentity
-		| Common.UserAssignedIdentity
+		| Common.IdentityNone
+		| Common.IdentitySystemAssigned
+		| Common.IdentityUserAssigned
 	@description('The geo-location.')
 	location: string
 	@description('The name.')

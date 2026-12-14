@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Network/networkWatchers/connectionMonitors resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +14,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as InsightsDiagnosticSettings from '../../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
 

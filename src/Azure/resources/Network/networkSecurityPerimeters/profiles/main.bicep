@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Network/networkSecurityPerimeters/profiles resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +14,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as InsightsDiagnosticSettings from '../../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSettings/library.bicep'
 
-import * as NetworkNetworkSecurityPerimeters from '../../../../library/Network/networkSecurityPerimeters.bicep'
+import * as NetworkNetworkSecurityPerimeters from '../library.bicep'
 
 /* PARAMETERS */
 

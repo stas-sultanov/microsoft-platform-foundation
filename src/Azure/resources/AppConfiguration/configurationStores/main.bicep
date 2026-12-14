@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.AppConfiguration/configurationStores resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,11 +14,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as Common from '../../../library/common.bicep'
+import * as Common from '../../library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
 
@@ -38,8 +39,17 @@ param extensions {
 @sealed()
 @validate(
 	value =>
-		(value.sku.name == 'Premium' || value.sku.name == 'Standard') || (value.properties.?enablePurgeProtection == null && value.properties.?softDeleteRetentionInDays == null),
-	'When sku.name is neither "Premium" nor "Standard", properties.enablePurgeProtection and properties.softDeleteRetentionInDays must not be specified.'
+		value.sku.name == 'Standard' || value.sku.name == 'Premium'
+			? value.properties.?defaultKeyValueRevisionRetentionPeriodInSeconds != null && value.properties.?enablePurgeProtection != null && value.properties.?softDeleteRetentionInDays != null
+			: value.properties.?enablePurgeProtection == null && value.properties.?softDeleteRetentionInDays == null && (value.sku.name == 'Free'
+					? value.properties.?defaultKeyValueRevisionRetentionPeriodInSeconds == null
+					: value.properties.?defaultKeyValueRevisionRetentionPeriodInSeconds != null && value.properties.defaultKeyValueRevisionRetentionPeriodInSeconds! <= 604800),
+	'''
+When sku.name is "Standard" or "Premium", properties.defaultKeyValueRevisionRetentionPeriodInSeconds, properties.enablePurgeProtection, and properties.softDeleteRetentionInDays must be specified.
+When sku.name is "Developer" or "Free", properties.enablePurgeProtection and properties.softDeleteRetentionInDays must not be specified.
+When sku.name is "Developer", properties.defaultKeyValueRevisionRetentionPeriodInSeconds must be specified and must not exceed 604800.
+When sku.name is "Free", properties.defaultKeyValueRevisionRetentionPeriodInSeconds must not be specified.
+'''
 )
 param settings {
 	@description('The identity.')
@@ -47,18 +57,21 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.name
+	@minLength(5)
+	@maxLength(50)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
-		@description('Specifies whether purge protection is enabled.\r\nAvailable only when sku.name is "Standard" or "Premium".')
+		@description('The number of seconds to retain new key-value revisions. An explicit value is required for supported SKUs. The maximum is 604800 for "Developer" and 2592000 for "Standard" and "Premium".\r\nAvailable only when sku.name is "Developer", "Standard", or "Premium".')
+		@maxValue(2592000)
+		@minValue(3600)
+		defaultKeyValueRevisionRetentionPeriodInSeconds: int?
+		@description('Specifies whether purge protection is enabled. An explicit value is required for supported SKUs.\r\nAvailable only when sku.name is "Standard" or "Premium".')
 		enablePurgeProtection: bool?
-		@description('The network access mode.')
-		publicNetworkAccess:
-			| 'Disabled'
-			| 'Enabled'
-			| 'SecuredByPerimeter'
-		@description('The amount of days that the resource will be retained when it is soft deleted.\r\nAvailable only when sku.name is "Standard" or "Premium".')
+		@description('The public network access mode for data-plane traffic.')
+		publicNetworkAccess: Common.DataPlanePublicNetworkAccess
+		@description('The number of days to retain the soft-deleted store. An explicit value is required for supported SKUs.\r\nAvailable only when sku.name is "Standard" or "Premium".')
 		@maxValue(7)
 		@minValue(1)
 		softDeleteRetentionInDays: int?
@@ -80,7 +93,7 @@ param settings {
 			| 'Standard'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
@@ -94,6 +107,7 @@ resource AppConfiguration_configurationStores_ 'Microsoft.AppConfiguration/confi
 		dataPlaneProxy: {
 			authenticationMode: 'Pass-through'
 		}
+		defaultKeyValueRevisionRetentionPeriodInSeconds: settings.properties.?defaultKeyValueRevisionRetentionPeriodInSeconds
 		disableLocalAuth: true
 		enablePurgeProtection: settings.properties.?enablePurgeProtection
 		publicNetworkAccess: settings.properties.publicNetworkAccess

@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.ContainerRegistry/registries/replications resource.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 

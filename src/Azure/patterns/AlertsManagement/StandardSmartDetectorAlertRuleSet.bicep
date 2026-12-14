@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions standard set of Microsoft.AlertsManagement/smartDetectorAlertRules for Application Insights components.'
+metadata kind = 'Pattern'
 
 /* SCOPE */
 

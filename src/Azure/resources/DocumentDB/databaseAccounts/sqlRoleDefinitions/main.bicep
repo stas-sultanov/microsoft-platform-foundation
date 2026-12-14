@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions resource.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +14,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as DocumentDBDatabaseAccounts from '../../../../library/DocumentDB/databaseAccounts.bicep'
+import * as DocumentDBDatabaseAccounts from '../library.bicep'
 
 /* TYPES */
 

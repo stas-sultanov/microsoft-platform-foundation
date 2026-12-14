@@ -1,0 +1,125 @@
+metadata author = {
+	fullName: 'Stas Sultanov'
+	profiles: {
+		gitHub: 'https://github.com/stas-sultanov'
+		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
+	}
+}
+metadata description = 'Provisions a Microsoft.Network/networkSecurityPerimeters resource for one profile and its resource associations.'
+metadata kind = 'ResourceSpec'
+
+/* SCOPE */
+
+targetScope = 'resourceGroup'
+
+/* IMPORTS */
+
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
+
+import * as NetworkNetworkSecurityPerimeters from 'library.bicep'
+
+/* TYPES */
+
+/* PARAMETERS */
+
+@description('The extensions settings.')
+@sealed()
+param extensions {
+	@sealed()
+	Authorization: {
+		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
+	}?
+	@sealed()
+	Insights: {
+		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+	}
+}
+
+@description('The child resources.')
+@sealed()
+param resources {
+	profiles: [
+		@sealed()
+		{
+			@description('The name.')
+			name: string
+			@description('The child resources.')
+			@sealed()
+			resources: {
+				accessRules: NetworkNetworkSecurityPerimeters.AccessRuleResource[]
+			}
+		}
+	]
+	resourceAssociations: NetworkNetworkSecurityPerimeters.ResourceAssociationResourceInput[]
+}
+
+@description('The resource settings.')
+@sealed()
+param settings {
+	@description('The geo-location.')
+	location: string
+	@description('The name.')
+	name: resourceInput<'Microsoft.Network/networkSecurityPerimeters@2026-03-01'>.name
+	@description('The tags.')
+	tags: resourceInput<'Microsoft.Network/networkSecurityPerimeters@2026-03-01'>.tags
+}
+
+/* RESOURCES */
+
+resource Network_networkSecurityPerimeters_ 'Microsoft.Network/networkSecurityPerimeters@2026-03-01' = {
+	location: settings.location
+	name: settings.name
+	properties: {}
+	tags: settings.tags
+}
+
+resource Network_networkSecurityPerimeters_profiles__Default 'Microsoft.Network/networkSecurityPerimeters/profiles@2026-03-01' = {
+	name: resources.profiles[0].name
+	parent: Network_networkSecurityPerimeters_
+	properties: {}
+}
+
+resource Network_networkSecurityPerimeters_profiles_accessRules__Default 'Microsoft.Network/networkSecurityPerimeters/profiles/accessRules@2026-03-01' = [
+	for item in resources.profiles[0].resources.accessRules: {
+		name: item.name
+		parent: Network_networkSecurityPerimeters_profiles__Default
+		properties: item.properties
+	}
+]
+
+resource Network_networkSecurityPerimeters_resourceAssociations_ 'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-03-01' = [
+	for item in resources.resourceAssociations: {
+		name: item.name
+		parent: Network_networkSecurityPerimeters_
+		properties: {
+			...item.properties
+			profile: {
+				id: Network_networkSecurityPerimeters_profiles__Default.id
+			}
+		}
+	}
+]
+
+/* EXTENSIONS */
+
+resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+	for item in AuthorizationRoleAssignments.CreateArray(
+		Network_networkSecurityPerimeters_.id,
+		extensions.?Authorization.roleAssignments ?? []
+	): {
+		name: item.name
+		properties: item.properties
+		scope: Network_networkSecurityPerimeters_
+	}
+]
+
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
+resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+	for item in extensions.Insights.diagnosticSettings: {
+		name: item.name
+		properties: item.properties
+		scope: Network_networkSecurityPerimeters_
+	}
+]

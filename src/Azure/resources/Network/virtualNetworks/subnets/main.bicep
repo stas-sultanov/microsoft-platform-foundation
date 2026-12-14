@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Network/virtualNetworks/subnets resource with explicit outbound connectivity and extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +14,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../../Authorization/roleAssignments/library.bicep'
 
-import * as Common from '../../../../library/common.bicep'
+import * as Common from '../../../library.bicep'
 
 /* TYPES */
 

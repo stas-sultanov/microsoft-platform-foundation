@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Network/virtualNetworkGateways/natRules resource.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +14,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as NetworkVirtualNetworkGateways from '../../../../library/Network/virtualNetworkGateways.bicep'
+import * as NetworkVirtualNetworkGateways from '../library.bicep'
 
 /* PARAMETERS */
 

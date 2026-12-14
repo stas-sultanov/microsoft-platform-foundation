@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.Monitor/accounts resource with extensions.'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +14,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as Common from '../../library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
 
@@ -45,9 +48,7 @@ param settings {
 	@sealed()
 	properties: {
 		@description('The public network access setting.')
-		publicNetworkAccess: (
-			| 'Disabled'
-			| 'Enabled')
+		publicNetworkAccess: Common.DataPlanePublicNetworkAccessWithoutPerimeter
 	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.tags

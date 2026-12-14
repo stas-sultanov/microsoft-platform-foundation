@@ -6,6 +6,7 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions a Microsoft.ServiceBus/namespaces/topics resource'
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +14,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../../Authorization/roleAssignments/library.bicep'
 
 /* PARAMETERS */
 
