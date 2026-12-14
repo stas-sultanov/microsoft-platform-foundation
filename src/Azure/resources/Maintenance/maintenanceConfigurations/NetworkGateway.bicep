@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Maintenance/maintenanceConfigurations resource for network gateway maintenance.'
+metadata description = '''
+Provisions a Microsoft.Maintenance/maintenanceConfigurations resource for network gateway maintenance.
+
+Decisions:
+- Uses the Resource scope with the NetworkGatewayMaintenance subscope.
+- Sets a five-hour maintenance window that recurs daily.
+'''
 metadata kind = 'ResourceSpec'
 
 /* SCOPE */
@@ -15,6 +21,8 @@ targetScope = 'resourceGroup'
 /* IMPORTS */
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
+
+import * as Common from '../../library.bicep'
 
 /* PARAMETERS */
 
@@ -33,7 +41,7 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Maintenance/maintenanceConfigurations@2023-04-01'>.name
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -49,7 +57,7 @@ param settings {
 		visibility: resourceInput<'Microsoft.Maintenance/maintenanceConfigurations@2023-04-01'>.properties.visibility
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Maintenance/maintenanceConfigurations@2023-04-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
