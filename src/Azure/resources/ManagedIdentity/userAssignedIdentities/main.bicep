@@ -79,7 +79,7 @@ param resources {
 						credential.properties.subject
 					])
 			)),
-		'Names must be unique within federatedIdentityCredentials, ignoring case. The combination of issuer and subject must be unique within federatedIdentityCredentials.'
+		'federatedIdentityCredentials.name must be unique within federatedIdentityCredentials, ignoring case.\r\nThe combination of federatedIdentityCredentials.properties.issuer and federatedIdentityCredentials.properties.subject must be unique within federatedIdentityCredentials.'
 	)
 	federatedIdentityCredentials: FederatedIdentityCredentialResource[]
 }?
@@ -90,6 +90,8 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(3)
+	@maxLength(128)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -100,7 +102,7 @@ param settings {
 			| 'Regional'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

@@ -12,18 +12,46 @@ metadata kind = 'Resource'
 
 targetScope = 'resourceGroup'
 
+/* TYPES */
+
+@description('An audience accepted in an external token.')
+@minLength(1)
+@maxLength(600)
+type Audience = string
+
+@description('The federated identity credential properties.')
+@sealed()
+type FederatedIdentityCredentialProperties = {
+	@description('The audience accepted in an external token.')
+	@minLength(1)
+	@maxLength(1)
+	audiences: Audience[]
+	@description('The URL of the trusted issuer.')
+	@minLength(1)
+	@maxLength(600)
+	issuer: string
+	@description('The identifier of the external identity.')
+	@minLength(1)
+	@maxLength(600)
+	subject: string
+}
+
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.ManagedIdentity/userAssignedIdentities resource.')
-param parentName resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30'>.name
+@minLength(3)
+@maxLength(128)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
 param settings {
 	@description('The name.')
-	name: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30'>.name
+	@minLength(3)
+	@maxLength(120)
+	name: string
 	@description('The properties.')
-	properties: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30'>.properties
+	properties: FederatedIdentityCredentialProperties
 }
 
 /* EXISTING RESOURCES */
