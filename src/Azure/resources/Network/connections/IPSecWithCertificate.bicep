@@ -87,7 +87,7 @@ param settings {
 	@description('The configurable properties.')
 	properties: ConnectionProperties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/connections@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

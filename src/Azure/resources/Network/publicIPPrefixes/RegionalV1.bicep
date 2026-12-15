@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
@@ -86,7 +88,7 @@ param settings {
 	@description('The configurable properties.')
 	properties: PublicIPPrefixPropertiesInput
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/publicIPPrefixes@2026-03-01'>.tags
+	tags: Common.Tags
 	@description('A list of availability zones denoting the IP allocated for the resource needs to come from.')
 	zones:
 		| [

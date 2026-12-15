@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 import * as NetworkLocalNetworkGateways from 'library.bicep'
 
 /* PARAMETERS */
@@ -41,7 +43,7 @@ param settings {
 	@description('The configurable properties.')
 	properties: NetworkLocalNetworkGateways.PropertiesInput
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

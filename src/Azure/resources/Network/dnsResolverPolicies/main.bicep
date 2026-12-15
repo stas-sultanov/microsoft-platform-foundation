@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
@@ -30,7 +32,7 @@ type DnsSecurityRuleResource = {
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.Network/dnsResolverPolicies/dnsSecurityRules@2025-05-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies/dnsSecurityRules@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 @description('Virtual network link resource configuration.')
@@ -43,7 +45,7 @@ type VirtualNetworkLinkResource = {
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.Network/dnsResolverPolicies/virtualNetworkLinks@2025-05-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies/virtualNetworkLinks@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 /* PARAMETERS */
@@ -78,7 +80,7 @@ param settings {
 	@description('The name.')
 	name: resourceInput<'Microsoft.Network/dnsResolverPolicies@2025-05-01'>.name
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

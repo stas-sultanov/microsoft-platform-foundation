@@ -159,7 +159,7 @@ param settings {
 		networkSecurityGroup: Common.ReferenceById?
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/networkInterfaces@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

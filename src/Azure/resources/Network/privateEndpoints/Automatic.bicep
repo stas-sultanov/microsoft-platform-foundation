@@ -154,7 +154,7 @@ param settings {
 		subnet: Common.ReferenceById
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/privateEndpoints@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */

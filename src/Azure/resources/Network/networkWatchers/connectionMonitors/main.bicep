@@ -14,6 +14,8 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
+import * as Common from '../../../library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
@@ -135,7 +137,7 @@ param settings {
 		testGroups: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.testGroups
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */

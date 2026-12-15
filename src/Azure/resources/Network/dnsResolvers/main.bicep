@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 /* TYPES */
 
 @description('Inbound endpoint resource configuration.')
@@ -26,7 +28,7 @@ type InboundEndpointResource = {
 	@description('Properties of the inbound endpoint.')
 	properties: resourceInput<'Microsoft.Network/dnsResolvers/inboundEndpoints@2025-05-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolvers/inboundEndpoints@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 @description('Outbound endpoint resource configuration.')
@@ -37,7 +39,7 @@ type OutboundEndpointResource = {
 	@description('Properties of the outbound endpoint.')
 	properties: resourceInput<'Microsoft.Network/dnsResolvers/outboundEndpoints@2025-05-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolvers/outboundEndpoints@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 /* PARAMETERS */
@@ -70,7 +72,7 @@ param settings {
 	@description('The configurable properties.')
 	properties: resourceInput<'Microsoft.Network/dnsResolvers@2025-05-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolvers@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

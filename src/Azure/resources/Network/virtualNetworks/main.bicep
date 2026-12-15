@@ -74,7 +74,7 @@ param settings {
 		summarizedGatewayPrefixes: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.properties.summarizedGatewayPrefixes?
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

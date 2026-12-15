@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 /* TYPES */
 
 @description('An A record.')
@@ -48,7 +50,7 @@ type VirtualNetworkLinkResource = {
 	@description('Properties of the virtual network link to the Private DNS zone.')
 	properties: resourceInput<'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01'>.tags
+	tags: Common.Tags
 }
 
 /* PARAMETERS */
@@ -79,7 +81,7 @@ param settings {
 	@description('The name.')
 	name: resourceInput<'Microsoft.Network/privateDnsZones@2024-06-01'>.name
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/privateDnsZones@2024-06-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

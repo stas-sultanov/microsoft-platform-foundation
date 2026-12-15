@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -35,7 +37,7 @@ param settings {
 	@description('The name.')
 	name: resourceInput<'Microsoft.Network/networkWatchers@2026-03-01'>.name
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/networkWatchers@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

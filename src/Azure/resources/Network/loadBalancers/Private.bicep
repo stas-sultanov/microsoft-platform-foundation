@@ -315,7 +315,7 @@ param settings {
 		probes: Probe[]?
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/loadBalancers@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

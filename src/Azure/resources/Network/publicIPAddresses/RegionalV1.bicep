@@ -132,7 +132,7 @@ param settings {
 	@description('The configurable properties.')
 	properties: PublicIPAddressPropertiesInput?
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/publicIPAddresses@2026-03-01'>.tags
+	tags: Common.Tags
 	@description('A list of availability zones denoting the IP allocated for the resource needs to come from. Internet routing preference does not support an explicitly single-zone configuration.')
 	zones:
 		| [

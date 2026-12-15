@@ -17,6 +17,10 @@ metadata kind = 'ResourceSpec'
 
 targetScope = 'resourceGroup'
 
+/* IMPORTS */
+
+import * as Common from '../../../library.bicep'
+
 /* PARAMETERS */
 
 @description('The resource settings.')
@@ -29,7 +33,7 @@ param settings {
 	@description('The configurable properties, excluding the shared key.')
 	properties: resourceInput<'Microsoft.Network/connections@2026-03-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/connections@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 @description('The shared key for the connection.')

@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 import * as NetworkNetworkSecurityGroups from 'library.bicep'
@@ -56,7 +58,7 @@ param settings {
 		flushConnection: bool
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/networkSecurityGroups@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
