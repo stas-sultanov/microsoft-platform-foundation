@@ -45,9 +45,7 @@ type AuditingSettingsResource = {
 		@minValue(1000)
 		queueDelayMs: int
 		@description('The state of the audit.')
-		state:
-			| 'Disabled'
-			| 'Enabled'
+		state: Common.DisabledEnabledState
 	}
 }
 
@@ -73,6 +71,8 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Sql/servers resource.')
+@maxLength(63)
+@minLength(1)
 param parentName string
 
 @description('The child resources.')
@@ -104,6 +104,8 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@maxLength(128)
+	@minLength(1)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -120,7 +122,7 @@ param settings {
 			| 'GeoZone'
 			| 'Local'
 			| 'Zone')
-		@description('Specifies whether the database is zone redundant.\r\nAvailable only for supported SKUs and regions.')
+		@description('Specifies whether the database is zone redundant.\r\nAvailable only when the SKU is General Purpose, Business Critical, or Hyperscale in the vCore-based model, or Premium in the DTU-based model, and the region supports availability zones.')
 		zoneRedundant: bool
 	}
 	@description('The SKU.')
@@ -137,7 +139,7 @@ param settings {
 	)
 	sku: resourceInput<'Microsoft.Sql/servers/databases@2025-01-01'>.sku
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Sql/servers/databases@2025-01-01'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */

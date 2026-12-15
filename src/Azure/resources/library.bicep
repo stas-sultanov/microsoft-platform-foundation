@@ -24,6 +24,14 @@ type DataPlanePublicNetworkAccessWithoutPerimeter =
 	| 'Disabled'
 	| 'Enabled'
 
+/* TYPES - DISABLED ENABLED STATE */
+
+@description('The enabled or disabled state.')
+@export()
+type DisabledEnabledState =
+	| 'Disabled'
+	| 'Enabled'
+
 /* TYPES - IDENTITY */
 
 @description('The managed identity configuration.')

@@ -78,9 +78,7 @@ param settings {
 	@sealed()
 	properties: {
 		@description('Specifies dataset replication.')
-		highAvailability:
-			| 'Disabled'
-			| 'Enabled'
+		highAvailability: Common.DisabledEnabledState
 		@description('Cluster-level maintenance configuration.')
 		@sealed()
 		maintenanceConfiguration: {

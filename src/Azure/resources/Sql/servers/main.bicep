@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
@@ -24,6 +26,8 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 @sealed()
 type FirewallRuleResource = {
 	@description('The name.')
+	@maxLength(128)
+	@minLength(1)
 	name: string
 	@description('The start IP address of the firewall rule.')
 	properties: resourceInput<'Microsoft.Sql/servers/firewallRules@2025-01-01'>.properties
@@ -43,8 +47,17 @@ param extensions {
 @description('The child resources.')
 @sealed()
 @validate(
-	value => settings.properties.publicNetworkAccess != 'Disabled' || sys.empty(value.?firewallRules ?? []),
-	'When settings.properties.publicNetworkAccess is "Disabled", firewallRules must be empty.'
+	value =>
+		(settings.properties.publicNetworkAccess != 'Disabled' || sys.empty(value.?firewallRules ?? [])) && (value.?auditingSettings == null || sys.empty(value.auditingSettings!) || value.auditingSettings![0].properties.state != 'Enabled' || !sys.empty(sys.filter(
+			value.databases[0].extensions.Insights.diagnosticSettings,
+			setting =>
+				!sys.empty(sys.filter(
+					setting.properties.?logs ?? [],
+					log =>
+						log.?category == 'SQLSecurityAuditEvents' && log.enabled
+				))
+		))),
+	'When settings.properties.publicNetworkAccess is "Disabled", firewallRules must be empty.\nWhen auditingSettings state is "Enabled", databases[0].extensions.Insights.diagnosticSettings must enable the "SQLSecurityAuditEvents" category.'
 )
 param resources {
 	auditingSettings: [
@@ -56,14 +69,14 @@ param resources {
 			@sealed()
 			properties: {
 				@description('The audit actions and groups.')
-				auditActionsAndGroups: resourceInput<'Microsoft.Sql/servers/auditingSettings@2025-01-01'>.properties.auditActionsAndGroups?
+				auditActionsAndGroups: string[]?
 				@description('Specifies whether audit events are sent to Azure Monitor.')
 				isAzureMonitorTargetEnabled: true
 				@maxValue(2147483647)
 				@minValue(1000)
 				queueDelayMs: int
 				@description('Specifies the state of the audit.')
-				state: resourceInput<'Microsoft.Sql/servers/auditingSettings@2025-01-01'>.properties.state
+				state: Common.DisabledEnabledState
 			}
 		}
 	]?
@@ -73,7 +86,14 @@ param resources {
 			@description('The name.')
 			name: 'default'
 			@description('The configurable properties.')
-			properties: resourceInput<'Microsoft.Sql/servers/connectionPolicies@2025-01-01'>.properties
+			@sealed()
+			properties: {
+				@description('The connection type.')
+				connectionType:
+					| 'Default'
+					| 'Proxy'
+					| 'Redirect'
+			}
 		}
 	]
 	databases: [
@@ -98,7 +118,7 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.identity
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -116,23 +136,28 @@ param settings {
 			@description('ObjectId of the principal within the Entra tenant.')
 			objectId: string
 			@description('Type of the principal within the Entra tenant.')
-			principalType: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.properties.administrators.principalType
+			principalType:
+				| 'Application'
+				| 'Group'
+				| 'User'
 			@description('The id of the Entra tenant.')
 			tenantId: string?
 		}
-		@description('Specifies whether IPv6 is enabled for this server.')
-		isIPv6Enabled: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.properties.isIPv6Enabled
+		@description('The IPv6 support mode.')
+		isIPv6Enabled: Common.DisabledEnabledState
 		@description('The network access mode.')
-		publicNetworkAccess: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.properties.publicNetworkAccess
+		publicNetworkAccess: Common.DataPlanePublicNetworkAccess
 		@description('The ID of the Microsoft.ManagedIdentity/userAssignedIdentities resource.')
-		primaryUserAssignedIdentityId: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.properties.primaryUserAssignedIdentityId
+		primaryUserAssignedIdentityId: string
 		@description('Specifies whether outbound network access is restricted for this server.')
-		restrictOutboundNetworkAccess: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.properties.restrictOutboundNetworkAccess
+		restrictOutboundNetworkAccess:
+			| Common.DisabledEnabledState
+			| 'SecuredByPerimeter'
 		@description('The number of days this server will stay soft-deleted.')
 		retentionDays: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.properties.retentionDays
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

@@ -96,9 +96,7 @@ param settings {
 			| 'IPv4'
 			| 'IPv4AndIPv6'
 		@description('The metadata search setting.')
-		metadataSearch:
-			| 'Disabled'
-			| 'Enabled'
+		metadataSearch: Common.DisabledEnabledState
 		@description('Specifies whether Tasks are allowed to bypass the network rules.')
 		networkRuleBypassAllowedForTasks: bool
 		@description('Specifies whether trusted Azure services may bypass registry network rules.')
@@ -163,9 +161,7 @@ param settings {
 		@description('The network access mode.')
 		publicNetworkAccess: Common.DataPlanePublicNetworkAccessWithoutPerimeter
 		@description('The regional endpoints setting.')
-		regionalEndpoints:
-			| 'Disabled'
-			| 'Enabled'
+		regionalEndpoints: Common.DisabledEnabledState
 	}
 	@description('The tags.')
 	tags: resourceInput<'Microsoft.ContainerRegistry/registries@2026-09-01-preview'>.tags
