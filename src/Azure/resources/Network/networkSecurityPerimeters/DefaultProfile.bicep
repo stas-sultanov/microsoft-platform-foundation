@@ -46,6 +46,8 @@ param resources {
 		@sealed()
 		{
 			@description('The name.')
+			@minLength(1)
+			@maxLength(80)
 			name: string
 			@description('The child resources.')
 			@sealed()
@@ -63,7 +65,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkSecurityPerimeters@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The tags.')
 	tags: Common.Tags
 }

@@ -59,11 +59,13 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-03-01'>.identity
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {

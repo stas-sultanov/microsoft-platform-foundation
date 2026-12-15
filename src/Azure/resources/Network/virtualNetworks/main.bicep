@@ -41,7 +41,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.name
+	@minLength(2)
+	@maxLength(64)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	@validate(

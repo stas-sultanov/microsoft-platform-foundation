@@ -78,7 +78,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/dnsResolverPolicies@2025-05-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The tags.')
 	tags: Common.Tags
 }

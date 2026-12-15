@@ -60,6 +60,7 @@ type IpConfigurationResource = {
 @sealed()
 type NatRuleResource = {
 	@description('The resource name.')
+	@minLength(1)
 	name: string
 	@description('Properties of the virtual network gateway NAT rule.')
 	properties: resourceInput<'Microsoft.Network/virtualNetworkGateways/natRules@2026-03-01'>.properties

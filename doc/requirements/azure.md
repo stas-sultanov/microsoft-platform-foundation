@@ -127,7 +127,7 @@ R1E11B - Resource modules of kind `ResourceSpec` MUST omit fully fixed fields su
 
 R1E120 - Resource modules MUST require `settings.name` and use it unchanged as the target resource name. The only exception is when the module generates a GUID required by the target resource type.
 
-R1E12A - Resource modules whose target resource type does not require a GUID name MUST use a `string` for `settings.name`. They MUST use `@minLength()` and `@maxLength()` with the respective [documented name length limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules) for that type, omitting a length decorator if its limit is not documented.
+R1E12A - Resource modules whose target resource type does not require a GUID name MUST use a `string` for `settings.name`. They MUST use `@minLength()` with the documented minimum when available, or `@minLength(1)` when no minimum is documented to reject empty names. They MUST use `@maxLength()` with the documented maximum when available, omitting it if no maximum is documented. See the [documented name length limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules) for the target type.
 
 R1E12B - Resource modules that generate the target resource name MUST omit `settings.name` and use `guid()` with the parent or scope ID and the inputs that identify the target resource within it.
 

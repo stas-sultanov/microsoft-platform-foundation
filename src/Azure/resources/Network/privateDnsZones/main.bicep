@@ -79,7 +79,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/privateDnsZones@2024-06-01'>.name
+	@minLength(1)
+	@maxLength(63)
+	name: string
 	@description('The tags.')
 	tags: Common.Tags
 }

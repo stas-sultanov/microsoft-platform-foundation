@@ -119,7 +119,8 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.name
+	@minLength(1)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {

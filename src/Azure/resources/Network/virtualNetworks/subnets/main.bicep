@@ -47,7 +47,9 @@ param parentName resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.n
 @sealed()
 param settings {
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	@validate(

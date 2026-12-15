@@ -42,7 +42,9 @@ param resources {
 @sealed()
 param settings {
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkSecurityPerimeters/profiles@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 }
 
 /* EXISTING RESOURCES */
