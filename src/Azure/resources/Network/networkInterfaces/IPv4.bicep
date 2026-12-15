@@ -152,7 +152,7 @@ param settings {
 					),
 					[]
 				)) == 1,
-			'IP configuration names must be unique within the network interface, ignoring case. All IP configurations must use the same subnet.'
+			'IP configuration names must be unique within the network interface, ignoring case.\r\nAll IP configurations must use the same subnet.'
 		)
 		ipConfigurations: IPConfigurationResourceInput[]
 		@description('The network security group associated with the network interface.')

@@ -123,7 +123,7 @@ type InboundNatRuleResourceInput = {
 			value.?frontendPort == null
 				? value.?frontendPortRangeStart != null && value.?frontendPortRangeEnd != null && value.?backendAddressPool != null && value.frontendPortRangeStart! <= value.frontendPortRangeEnd!
 				: value.?frontendPortRangeStart == null && value.?frontendPortRangeEnd == null && value.?backendAddressPool == null,
-		'Exactly one of frontendPort or frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must be specified. When frontendPortRangeStart and frontendPortRangeEnd are specified, frontendPortRangeStart must be less than or equal to frontendPortRangeEnd.'
+		'When frontendPort is specified, frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must not be specified.\r\nWhen frontendPort is not specified, frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must be specified.\r\nWhen frontendPortRangeStart and frontendPortRangeEnd are specified, frontendPortRangeStart must be less than or equal to frontendPortRangeEnd.'
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')
@@ -172,7 +172,7 @@ type LoadBalancingRuleResourceInput = {
 	@validate(
 		value =>
 			value.protocol == 'All' ? value.frontendPort == 0 && value.backendPort == 0 : value.frontendPort != 0 && value.backendPort != 0,
-		'When protocol is "All", frontendPort and backendPort must be 0. When protocol is not "All", frontendPort and backendPort must not be 0.'
+		'When protocol is "All", frontendPort and backendPort must be 0.\r\nWhen protocol is not "All", frontendPort and backendPort must not be 0.'
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')
@@ -221,7 +221,7 @@ type Probe = {
 	@validate(
 		value =>
 			(value.protocol == 'Tcp') == (value.?requestPath == null),
-		'When protocol is "Http" or "Https", requestPath must be specified. When protocol is "Tcp", requestPath must not be specified.'
+		'When protocol is "Http" or "Https", requestPath must be specified.\r\nWhen protocol is "Tcp", requestPath must not be specified.'
 	)
 	properties: {
 		@description('The probe interval in seconds.')

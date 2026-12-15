@@ -94,7 +94,7 @@ param settings {
 		@validate(
 			value =>
 				sys.toLower(value[0].properties.subnet.id) == sys.toLower(value[1].properties.subnet.id) && sys.toLower(value[0].properties.publicIPAddress.id) != sys.toLower(value[1].properties.publicIPAddress.id) && sys.toLower(value[0].name) != sys.toLower(value[1].name),
-			'IP configuration names and public IP address resource IDs must be unique across both gateway instances, ignoring case. Both gateway instances must reference the same subnet.'
+			'IP configuration names must be unique across both gateway instances, ignoring case.\r\nPublic IP address resource IDs must be unique across both gateway instances, ignoring case.\r\nBoth gateway instances must reference the same subnet.'
 		)
 		ipConfigurations: [
 			@description('The IP configuration for the gateway instance 0.')

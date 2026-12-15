@@ -78,7 +78,7 @@ type PrivateDnsZoneGroupResource = {
 							'/'
 						)))
 				))),
-			'Configuration names and private DNS zone names must be unique within privateDnsZoneConfigs, ignoring case.'
+			'Configuration names must be unique within privateDnsZoneConfigs, ignoring case.\r\nPrivate DNS zone names must be unique within privateDnsZoneConfigs, ignoring case.'
 		)
 		privateDnsZoneConfigs: PrivateDnsZoneConfig[]
 	}

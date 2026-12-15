@@ -106,15 +106,8 @@ param settings {
 	@sealed()
 	@validate(
 		value =>
-			(value.ipVersionType == 'IPv4' || sys.empty(value.?applicationSecurityGroups)) && (sys.empty(value.?ipConfigurations) || value.ipVersionType == 'DualStack' || sys.empty(sys.filter(
-				value.ipConfigurations!,
-				item =>
-					sys.contains(
-						item.properties.privateIPAddress,
-						':'
-					) != (value.ipVersionType == 'IPv6')
-			))),
-		'When ipVersionType is "IPv6" or "DualStack", applicationSecurityGroups must be empty. Static IP address families must match ipVersionType.'
+			value.ipVersionType == 'IPv4' || sys.empty(value.?applicationSecurityGroups),
+		'When ipVersionType is "IPv6" or "DualStack", applicationSecurityGroups must be empty.'
 	)
 	properties: {
 		@description('The application security groups to associate with the private endpoint IP configuration.')
@@ -145,7 +138,7 @@ param settings {
 					item =>
 						sys.toLower(item.properties.privateIPAddress)
 				))),
-			'IP configuration names and private IP address strings must be unique within ipConfigurations, ignoring case.'
+			'IP configuration names must be unique within ipConfigurations, ignoring case.\r\nPrivate IP address strings must be unique within ipConfigurations, ignoring case.'
 		)
 		ipConfigurations: NetworkPrivateEndpoints.IPConfiguration[]?
 		@description('The IP version type of the private endpoint.')

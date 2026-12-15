@@ -22,31 +22,8 @@ type IPConfigurationBgpPeeringAddress = {
 	@minLength(1)
 	@validate(
 		value =>
-			Common.ContainsUniqueStrings(value) && sys.empty(sys.filter(
-				value,
-				address =>
-					!((sys.startsWith(
-						address,
-						'169.254.21.'
-					) || sys.startsWith(
-						address,
-						'169.254.22.'
-					)) && sys.contains(
-						sys.map(
-							sys.range(
-								0,
-								256
-							),
-							n =>
-								sys.string(n)
-						),
-						sys.substring(
-							address,
-							11
-						)
-					))
-			)),
-		'Custom BGP peering IP addresses must be unique IPv4 addresses from 169.254.21.0 through 169.254.22.255.'
+			Common.ContainsUniqueStrings(value),
+		'customBgpIpAddresses must be unique within the gateway IP configuration.'
 	)
 	customBgpIpAddresses: string[]
 }
