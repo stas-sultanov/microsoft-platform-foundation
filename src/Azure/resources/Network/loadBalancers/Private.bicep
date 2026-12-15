@@ -171,7 +171,9 @@ type LoadBalancingRuleResourceInput = {
 	@sealed()
 	@validate(
 		value =>
-			value.protocol == 'All' ? value.frontendPort == 0 && value.backendPort == 0 : value.frontendPort != 0 && value.backendPort != 0,
+			value.protocol == 'All'
+				? value.frontendPort == 0 && value.backendPort == 0
+				: value.frontendPort != 0 && value.backendPort != 0,
 		'When protocol is "All", frontendPort and backendPort must be 0.\r\nWhen protocol is not "All", frontendPort and backendPort must not be 0.'
 	)
 	properties: {

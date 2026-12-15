@@ -91,7 +91,8 @@ type PropertiesInputStaticWithFqdn = {
 	fqdn: string
 	@description('The address space of the local network site.')
 	@validate(
-		value => !sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
+		value =>
+			!sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
 		'At least one of addressPrefixes or ipamPoolPrefixAllocations must be nonempty.'
 	)
 	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace
@@ -107,7 +108,8 @@ type PropertiesInputStaticWithIp = {
 	gatewayIpAddress: string
 	@description('The address space of the local network site.')
 	@validate(
-		value => !sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
+		value =>
+			!sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
 		'At least one of addressPrefixes or ipamPoolPrefixAllocations must be nonempty.'
 	)
 	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace

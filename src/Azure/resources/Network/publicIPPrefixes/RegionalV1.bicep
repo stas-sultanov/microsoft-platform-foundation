@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/publicIPPrefixes resource for regional Standard v1 static IP address allocation with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/publicIPPrefixes resource for regional Standard v1 static IP address allocation with extensions.
+
+Decisions:
+- Regional Standard SKU and static prefix allocation are fixed for this spec.
+- Prefix length and public IP prefix properties are consumer-configured through the module parameters.
+'''
 metadata kind = 'ResourceSpec'
 
 /* SCOPE */

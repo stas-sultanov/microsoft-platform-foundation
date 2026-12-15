@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/virtualNetworkGateways resource for active-active, route-based S2S/VNet-to-VNet connectivity with child NAT rules and extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/virtualNetworkGateways resource for active-active, route-based S2S/VNet-to-VNet connectivity with child NAT rules and extensions.
+
+Decisions:
+- The gateway uses active-active mode and exactly two gateway IP configurations.
+- NAT rules and maintenance configuration assignments are optional child or extension resources.
+- NAT rules require a gateway SKU higher than VpnGw1AZ.
+'''
 metadata kind = 'ResourceSpec'
 
 /* SCOPE */

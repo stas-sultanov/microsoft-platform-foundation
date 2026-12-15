@@ -18,6 +18,8 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
+
 /* TYPES */
 
 @description('Inbound endpoint resource configuration.')
@@ -51,6 +53,10 @@ param extensions {
 	Authorization: {
 		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
 	}?
+	@sealed()
+	Insights: {
+		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+	}
 }
 
 @description('The child resources.')
@@ -113,6 +119,15 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 		Network_dnsResolvers_.id,
 		extensions.?Authorization.roleAssignments ?? []
 	): {
+		name: item.name
+		properties: item.properties
+		scope: Network_dnsResolvers_
+	}
+]
+
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
+resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name
 		properties: item.properties
 		scope: Network_dnsResolvers_

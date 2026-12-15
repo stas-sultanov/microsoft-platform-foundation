@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/connections resource for an IPsec connection using certificate authentication with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/connections resource for an IPsec connection using certificate authentication with extensions.
+
+Decisions:
+- Certificate authentication and IKEv2 are fixed for this spec.
+- Shared key authentication is outside this spec's common-use scope.
+'''
 metadata kind = 'ResourceSpec'
 
 /* SCOPE */

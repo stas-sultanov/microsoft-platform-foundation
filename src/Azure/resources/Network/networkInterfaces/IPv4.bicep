@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkInterfaces resource for a standard virtual machine network interface without IP forwarding.'
+metadata description = '''
+Provisions a Microsoft.Network/networkInterfaces resource for a standard virtual machine network interface without IP forwarding.
+
+Decisions:
+- Accelerated networking and IPv4 IP configurations are supported; IP forwarding is disabled.
+- A network security group is optional and is configured by resource ID.
+- Diagnostic settings target the network interface and may not export logs.
+'''
 metadata kind = 'ResourceSpec'
 
 /*

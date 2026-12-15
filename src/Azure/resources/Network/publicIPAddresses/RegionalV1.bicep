@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/publicIPAddresses resource for a regional Standard v1 static IP address with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/publicIPAddresses resource for a regional Standard v1 static IP address with extensions.
+
+Decisions:
+- Regional Standard SKU and static allocation are fixed for this spec.
+- V1 public IP address configuration is selected, not V2 or zonal-only variants.
+'''
 metadata kind = 'ResourceSpec'
 
 /* SCOPE */

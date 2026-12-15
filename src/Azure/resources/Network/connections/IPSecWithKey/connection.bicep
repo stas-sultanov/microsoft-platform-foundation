@@ -10,6 +10,10 @@ Provisions a Microsoft.Network/connections resource for an IPsec connection usin
 This temporary internal module is used by IPSecWithKey.bicep because Bicep allows getSecret() only when assigning to a module parameter with the @secure() decorator (BCP180).
 The Microsoft.Network/connections resource type defines a sharedKeyKeyVaultId property, but it is not available in a generally available or preview API.
 Remove this module once getSecret() can be used directly in the resource body of IPSecWithKey.bicep or the sharedKeyKeyVaultId property becomes available.
+
+Decisions:
+- The module exists only to pass the shared key securely from the parent module.
+- The shared key is supplied through a secure parameter and is not stored in module metadata or resource properties outside the Azure connection resource.
 '''
 metadata kind = 'ResourceSpec'
 

@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkSecurityPerimeters resource for one profile and its resource associations.'
+metadata description = '''
+Provisions a Microsoft.Network/networkSecurityPerimeters resource for one profile and its resource associations.
+
+Decisions:
+- This spec creates exactly one profile and does not expose a collection of profiles.
+- Resource associations can reference only the profile created by this spec.
+'''
 metadata kind = 'ResourceSpec'
 
 /* SCOPE */
