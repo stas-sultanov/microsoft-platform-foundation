@@ -34,7 +34,9 @@ param parentName resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.nam
 @sealed()
 param settings {
 	@description('The name.')
-	name: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.name
+	@minLength(1)
+	@maxLength(260)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -46,11 +48,9 @@ param settings {
 		duplicateDetectionHistoryTimeWindow: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.duplicateDetectionHistoryTimeWindow?
 		@description('Specifies whether server-side batched operations are enabled.')
 		enableBatchedOperations: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.enableBatchedOperations?
-		@description('Specifies whether express entities are enabled.')
-		enableExpress: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.enableExpress?
 		@description('Specifies whether the topic is partitioned across message brokers.')
 		enablePartitioning: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.enablePartitioning?
-		@description('The maximum message payload size in kilobytes. This property is only used in Premium namespaces.')
+		@description('The maximum message payload size in kilobytes.\r\nAvailable only when the parent namespace SKU is "Premium".')
 		maxMessageSizeInKilobytes: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.maxMessageSizeInKilobytes?
 		@description('The maximum size of the topic in megabytes.')
 		maxSizeInMegabytes: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.maxSizeInMegabytes?

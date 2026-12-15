@@ -16,6 +16,8 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
@@ -47,21 +49,23 @@ When sku.name is not "Premium", sku.capacity, properties.geoDataReplication, and
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.identity
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.name
+	@minLength(6)
+	@maxLength(50)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
 		@description('Alternate name specified when alias and namespace names are same.')
 		alternateName: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.alternateName?
-		@description('Geo-data replication settings for the namespace. Requires: sku.name == \'Premium\'.')
+		@description('Geo-data replication settings for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		geoDataReplication: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.geoDataReplication?
 		@description('IP address type for namespace endpoints.')
 		ipAddressType: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.ipAddressType
-		@description('Number of premium messaging partitions for the namespace. Requires: sku.name == \'Premium\'.')
+		@description('The number of premium messaging partitions for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		premiumMessagingPartitions:
 			| 1
 			| 2
@@ -73,7 +77,7 @@ param settings {
 	@description('The SKU.')
 	@sealed()
 	sku: {
-		@description('Messaging units for the namespace.')
+		@description('The messaging units for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		capacity:
 			| 1
 			| 2
@@ -87,7 +91,7 @@ param settings {
 		name: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.sku.name
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

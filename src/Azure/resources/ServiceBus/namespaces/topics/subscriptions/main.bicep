@@ -22,6 +22,8 @@ import * as AuthorizationRoleAssignments from '../../../../Authorization/roleAss
 @sealed()
 type RuleResource = {
 	@description('The resource name.')
+	@minLength(1)
+	@maxLength(50)
 	name: string
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2026-01-01'>.properties
@@ -55,7 +57,8 @@ param resources {
 param settings {
 	@description('The name.')
 	@minLength(1)
-	name: resourceInput<'Microsoft.ServiceBus/namespaces/topics/subscriptions@2026-01-01'>.name
+	@maxLength(50)
+	name: string
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.ServiceBus/namespaces/topics/subscriptions@2026-01-01'>.properties
 }
