@@ -43,9 +43,19 @@ type BgpSettings = {
 	peerWeight: int?
 }
 
+@description('The local network gateway properties for one of the supported BGP and endpoint configurations.')
+@discriminator('configuration')
+@export()
+@sealed()
+type PropertiesInput =
+	| PropertiesInputBgpWithFqdn
+	| PropertiesInputBgpWithIp
+	| PropertiesInputStaticWithFqdn
+	| PropertiesInputStaticWithIp
+
 @description('A local network gateway using BGP and an FQDN endpoint.')
 @sealed()
-type BgpWithFqdn = {
+type PropertiesInputBgpWithFqdn = {
 	@description('The selected BGP and endpoint configuration.')
 	configuration: 'BgpWithFqdn'
 	@description('The local network gateway BGP speaker settings.')
@@ -59,7 +69,7 @@ type BgpWithFqdn = {
 
 @description('A local network gateway using BGP and an IP address endpoint.')
 @sealed()
-type BgpWithIp = {
+type PropertiesInputBgpWithIp = {
 	@description('The selected BGP and endpoint configuration.')
 	configuration: 'BgpWithIp'
 	@description('The local network gateway BGP speaker settings.')
@@ -71,19 +81,9 @@ type BgpWithIp = {
 	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace?
 }
 
-@description('The local network gateway properties for one of the supported BGP and endpoint configurations.')
-@discriminator('configuration')
-@export()
-@sealed()
-type PropertiesInput =
-	| BgpWithFqdn
-	| BgpWithIp
-	| StaticWithFqdn
-	| StaticWithIp
-
 @description('A local network gateway using static routing and an FQDN endpoint.')
 @sealed()
-type StaticWithFqdn = {
+type PropertiesInputStaticWithFqdn = {
 	@description('The selected BGP and endpoint configuration.')
 	configuration: 'StaticWithFqdn'
 	@description('The FQDN of the local network gateway.')
@@ -99,7 +99,7 @@ type StaticWithFqdn = {
 
 @description('A local network gateway using static routing and an IP address endpoint.')
 @sealed()
-type StaticWithIp = {
+type PropertiesInputStaticWithIp = {
 	@description('The selected BGP and endpoint configuration.')
 	configuration: 'StaticWithIp'
 	@description('The IP address of the local network gateway.')
