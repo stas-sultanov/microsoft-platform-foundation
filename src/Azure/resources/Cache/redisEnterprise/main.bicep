@@ -26,6 +26,11 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 @sealed()
 type MaintenanceWindow = {
 	@description('The duration in ISO 8601 format.')
+	@validate(
+		value =>
+			DurationInSeconds(value) >= 14400,
+		'duration must be at least 4 hours.'
+	)
 	duration: string
 	@description('The recurring schedule.')
 	@sealed()
@@ -47,6 +52,16 @@ type MaintenanceWindow = {
 	@description('The maintenance window type.')
 	type: 'Weekly'
 }
+
+/* FUNCTIONS */
+
+func DurationInSeconds(
+	duration string
+) int =>
+	sys.dateTimeToEpoch(sys.dateTimeAdd(
+		'1970-01-01T00:00:00Z',
+		duration
+	))
 
 /* PARAMETERS */
 
@@ -82,7 +97,23 @@ param settings {
 		@description('Cluster-level maintenance configuration.')
 		@sealed()
 		maintenanceConfiguration: {
-			@description('The custom maintenance windows.')
+			@description('The custom maintenance windows. When specified and nonempty, at least two windows totaling at least 18 hours per week are required.')
+			@validate(
+				value =>
+					sys.empty(value ?? []) || (sys.length(value!) >= 2 && sys.reduce(
+						value!,
+						0,
+						(
+							total,
+							window
+						) =>
+							total + DurationInSeconds(window.duration)
+					) >= 64800),
+				'''
+When maintenanceWindows is not empty, maintenanceWindows must contain at least 2 windows.
+When maintenanceWindows is not empty, the total duration of maintenanceWindows must be at least 18 hours.
+'''
+			)
 			maintenanceWindows: MaintenanceWindow[]?
 		}
 		@description('The network access mode.')
@@ -139,7 +170,7 @@ param settings {
 			| 'MemoryOptimized_M2000'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.tags
+	tags: Common.Tags
 	@description('The zones.')
 	zones: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.zones?
 }

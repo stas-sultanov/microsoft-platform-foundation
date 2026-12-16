@@ -18,16 +18,6 @@ import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSetting
 
 /* TYPES */
 
-@description('AOF persistence settings.')
-@sealed()
-type AofPersistence = {
-	@description('The type.')
-	type: 'AOF'
-	@description('The frequency.')
-	frequency:
-		| '1s'
-}
-
 @description('A linked Redis Enterprise database.')
 @sealed()
 type LinkedDatabase = {
@@ -38,12 +28,22 @@ type LinkedDatabase = {
 @description('The persistence configuration.')
 @discriminator('type')
 type Persistence =
-	| AofPersistence
-	| RdbPersistence
+	| PersistenceAOF
+	| PersistenceRDB
+
+@description('AOF persistence settings.')
+@sealed()
+type PersistenceAOF = {
+	@description('The type.')
+	type: 'AOF'
+	@description('The frequency.')
+	frequency:
+		| '1s'
+}
 
 @description('RDB persistence settings.')
 @sealed()
-type RdbPersistence = {
+type PersistenceRDB = {
 	@description('The type.')
 	type: 'RDB'
 	@description('The frequency.')
@@ -86,9 +86,7 @@ param parentName string
 @sealed()
 param settings {
 	@description('The name.')
-	@maxLength(60)
-	@minLength(1)
-	name: string
+	name: 'default'
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
