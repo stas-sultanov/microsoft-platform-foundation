@@ -69,7 +69,7 @@ param settings {
 		defaultKeyValueRevisionRetentionPeriodInSeconds: int?
 		@description('Specifies whether purge protection is enabled. An explicit value is required for supported SKUs.\r\nAvailable only when sku.name is "Standard" or "Premium".')
 		enablePurgeProtection: bool?
-		@description('The public network access mode for data-plane traffic.')
+		@description('The public network access mode for data-plane traffic. "SecuredByPerimeter" is available only when sku.name is "Standard" or "Premium".')
 		publicNetworkAccess: Common.DataPlanePublicNetworkAccess
 		@description('The number of days to retain the soft-deleted store. An explicit value is required for supported SKUs.\r\nAvailable only when sku.name is "Standard" or "Premium".')
 		@maxValue(7)
