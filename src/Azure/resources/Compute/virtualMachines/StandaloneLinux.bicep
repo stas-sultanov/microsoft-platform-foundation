@@ -5,53 +5,24 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Compute/virtualMachines resource for a security-hardened standalone Linux virtual machine with an existing managed OS disk, Entra SSH access, Azure Monitor Agent, and optional extensions.'
-metadata kind = 'ResourceSpec'
+metadata description = '''
+Provisions a Microsoft.Compute/virtualMachines resource for a security-hardened standalone Linux virtual machine with an existing managed OS disk, Entra SSH access, Azure Monitor Agent, and optional extensions.
 
-/*
-This spec provides a security-hardened Linux VM for always-on services.
-This is a standalone VM, not a high-availability deployment:
-- OS: Linux
-- Priority: Regular
-- VMSS: no
-- Availability set: no
-- Availability zone: optional single zone
-- Network interfaces: one or more existing NICs; the first is primary
-- Network and public IP resources: not created
-- NIC deletion: detached when the VM is deleted
-- Password authentication: inherited from the attached OS disk; must be disabled in the guest
-- Local password: not provisioned by this spec
-- Local SSH keys: not provisioned by this spec; Entra SSH login is provided by the required extension
-- Entra login extension: always installed
-- Trusted Launch: required
-- Secure Boot: enabled
-- vTPM: enabled
-- Metadata Security Protocol: enabled in Enforce mode for IMDS and WireServer, with the Guest Proxy Agent extension installed implicitly; incompatible with Azure Backup, ephemeral OS disks, and ARM64
-- Boot diagnostics: enabled
-- Managed disk encryption: platform-managed keys
-- VM agent: must already be present in the attached OS disk
-- VM agent platform updates: inherited from the attached disk; the platform provisioning flag is not set for Attach
-- Guest OS updates: AutomaticByPlatform within the required InGuestPatch maintenance assignment
-- Guest patch assessment: AutomaticByPlatform
-- Patching reboot: only when required
-- OS disk: existing managed Linux OS disk, attached to the VM
-- OS profile: configures patching without provisioning a local user, SSH key, or custom data
-- Compatibility validation: consumer verifies Linux, agent, disk, Trusted Launch, and VM-size compatibility
-- VM size allowlist: none
-- OS disk deletion: detached from the VM and retained when the VM is deleted
-- New data disk deletion: Detach by default when the VM is deleted
-- Data disk LUNs: unique
-- Data disks over 4095 GiB: caching must be None
-- Azure Monitor Agent: always installed with automatic upgrades
-- Boot integrity monitoring: enabled by the Guest Attestation extension, which is always installed with automatic upgrades; it requires the enforced Secure Boot and vTPM and outbound access to Azure Attestation
-- Azure Monitor data collection: requires a DCR
-- Extension handler versions: required; built-in extensions use the latest available Major.Minor, and minor versions upgrade automatically
-- Additional extension order: array order, after the required agents
-- Extension uniqueness: names must be unique; the name of an additional extension must equal its type, which also makes types unique
-- Required extensions: installed internally with fixed names; callers cannot supply their names, or types
-- Extension failures: not suppressed
-- Extension inputs: secure; keep secrets out of names and public settings
-*/
+Decisions:
+- Uses regular priority without an availability set or virtual machine scale set.
+- Attaches existing disks and network interfaces, detaching them when the VM is deleted. The first network interface is primary.
+- The consumer verifies that the OS disk has Linux, the Azure VM agent, disabled password authentication, and compatibility with Trusted Launch and the VM size.
+- Configures patching without provisioning a local account or SSH key.
+- Enforces the Metadata Security Protocol (MSP) for IMDS and WireServer. MSP is incompatible with Azure Backup and ephemeral OS disks.
+- The consumer verifies MSP support for the Linux distribution, architecture, and region and registers Microsoft.Compute/ProxyAgentPreview on the subscription.
+- Uses customer-scheduled InGuestPatch maintenance and reboots only when required.
+- Installs Entra SSH, Azure Monitor Agent, and Guest Attestation; additional extensions run sequentially afterward.
+- Guest Attestation requires outbound access to Azure Attestation.
+- Azure Monitor Agent data collection requires a data collection rule.
+- The consumer must use no caching for data disks larger than 4095 GiB.
+- The consumer must keep secrets out of extension names and public settings.
+'''
+metadata kind = 'ResourceSpec'
 
 /* SCOPE */
 
@@ -79,15 +50,6 @@ type DataDisk = {
 	@maxValue(63)
 	lun: int
 	@description('The managed data disk to attach.')
-	managedDisk: Common.ReferenceById
-}
-
-@description('An existing bootable managed Linux OS disk with the Azure VM agent, created separately from an image. The VM deployment does not provision a local user or SSH key.')
-@sealed()
-type OsDisk = {
-	@description('The disk caching mode.')
-	caching: resourceInput<'Microsoft.Compute/virtualMachines@2026-04-01'>.properties.storageProfile.osDisk.caching
-	@description('The managed OS disk to attach.')
 	managedDisk: Common.ReferenceById
 }
 
@@ -121,6 +83,15 @@ type ExtensionResourceInput = {
 		@minLength(1)
 		typeHandlerVersion: string
 	}
+}
+
+@description('An existing bootable managed Linux OS disk with the Azure VM agent, created separately from an image. The VM deployment does not provision a local user or SSH key.')
+@sealed()
+type OsDisk = {
+	@description('The disk caching mode.')
+	caching: resourceInput<'Microsoft.Compute/virtualMachines@2026-04-01'>.properties.storageProfile.osDisk.caching
+	@description('The managed OS disk to attach.')
+	managedDisk: Common.ReferenceById
 }
 
 /* PARAMETERS */
@@ -157,29 +128,6 @@ param extensions {
 @description('The child resources.')
 @secure()
 @sealed()
-@validate(
-	value =>
-		sys.empty(sys.filter(
-			value.extensions,
-			item =>
-				sys.contains(
-					[
-						'aadsshloginforlinux'
-						'guestattestation'
-						'azuremonitorlinuxagent'
-					],
-					sys.toLower(item.name)
-				) || sys.contains(
-					[
-						'aadsshloginforlinux'
-						'guestattestation'
-						'azuremonitorlinuxagent'
-					],
-					sys.toLower(item.properties.type)
-				)
-		)),
-	'EntraLogin, GuestAttestation, and MonitorAgent are already installed by this spec and must not be supplied.'
-)
 param resources {
 	@description('The additional VM extensions. Entra login, Azure Monitor Agent, and Guest Attestation are installed internally and must not be supplied. Additional extensions deploy sequentially in array order.')
 	@validate(
@@ -192,8 +140,30 @@ param resources {
 				value,
 				item =>
 					sys.toLower(item.name) != sys.toLower(item.properties.type)
+			)) && sys.empty(sys.filter(
+				value,
+				item =>
+					sys.contains(
+						[
+							'aadsshloginforlinux'
+							'guestattestation'
+							'azuremonitorlinuxagent'
+						],
+						sys.toLower(item.name)
+					) || sys.contains(
+						[
+							'aadsshloginforlinux'
+							'guestattestation'
+							'azuremonitorlinuxagent'
+						],
+						sys.toLower(item.properties.type)
+					)
 			)),
-		'Extension names must be unique, and the name of each additional extension must equal its type.'
+		'''
+extensions.name values must be unique, ignoring case.
+extensions.name must equal extensions.properties.type, ignoring case.
+extensions.name and extensions.properties.type must not be "AADSSHLoginForLinux", "AzureMonitorLinuxAgent", or "GuestAttestation", ignoring case.
+'''
 	)
 	extensions: ExtensionResourceInput[]
 }
@@ -202,24 +172,16 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	@validate(
-		value =>
-			sys.contains(
-				[
-					'SystemAssigned'
-					'SystemAssigned, UserAssigned'
-				],
-				value.?type ?? ''
-			),
-		'The identity type must be "SystemAssigned" or "SystemAssigned, UserAssigned".'
-	)
-	identity: resourceInput<'Microsoft.Compute/virtualMachines@2026-04-01'>.identity
+	@discriminator('type')
+	identity:
+		| Common.IdentitySystemAndUserAssigned
+		| Common.IdentitySystemAssigned
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
 	@minLength(1)
 	@maxLength(64)
-	name: resourceInput<'Microsoft.Compute/virtualMachines@2026-04-01'>.name
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -267,7 +229,7 @@ param settings {
 		}
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Compute/virtualMachines@2026-04-01'>.tags
+	tags: Common.Tags
 	@description('The availability zone of a zonal virtual machine, or null for a regional virtual machine. A zonal virtual machine requires disks in the same zone or zone-redundant disks; a regional virtual machine requires regional or zone-redundant disks.')
 	zones:
 		| [

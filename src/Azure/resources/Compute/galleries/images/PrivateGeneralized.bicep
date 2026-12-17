@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Compute/galleries/images resource for a private generalized gallery image.'
+metadata description = '''
+Provisions a Microsoft.Compute/galleries/images resource for a private generalized gallery image.
+
+Decisions:
+- Creates a Generation 2 image definition for Trusted Launch.
+- Declares support for SCSI, NVMe, and accelerated networking; the consumer verifies image compatibility.
+- Does not permit updates to image definition features.
+'''
 metadata kind = 'ResourceSpec'
 
 /* SCOPE */
@@ -15,6 +22,8 @@ targetScope = 'resourceGroup'
 /* IMPORTS */
 
 import * as AuthorizationRoleAssignments from '../../../Authorization/roleAssignments/library.bicep'
+
+import * as Common from '../../../library.bicep'
 
 /* PARAMETERS */
 
@@ -28,7 +37,9 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Compute/galleries resource.')
-param parentName resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.name
+@maxLength(80)
+@minLength(1)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
@@ -36,14 +47,18 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Compute/galleries/images@2026-03-03'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
 		@description('The architecture of the image. Applicable to OS disks only.')
-		architecture: resourceInput<'Microsoft.Compute/galleries/images@2026-03-03'>.properties.architecture
+		architecture:
+			| 'Arm64'
+			| 'x64'
 		@description('The description of this gallery image definition resource.')
-		description: string?
+		description: string
 		@description('Describes the disallowed disk types.')
 		disallowed: resourceInput<'Microsoft.Compute/galleries/images@2026-03-03'>.properties.disallowed?
 		@description('The end of life date of the gallery image definition.')
@@ -54,15 +69,15 @@ param settings {
 			@description('Specifies whether the gallery image definition supports hibernation.')
 			IsHibernateSupported: bool
 		}
-		@description('This is the gallery image definition identifier.')
+		@description('The gallery image definition identifier.')
 		identifier: resourceInput<'Microsoft.Compute/galleries/images@2026-03-03'>.properties.identifier
-		@description('This property allows you to specify the type of the OS that is included in the disk when creating a VM from a managed image.')
+		@description('The type of the OS included in the image.')
 		osType: resourceInput<'Microsoft.Compute/galleries/images@2026-03-03'>.properties.osType
 		@description('The properties describe the recommended machine configuration for this Image Definition.')
 		recommended: resourceInput<'Microsoft.Compute/galleries/images@2026-03-03'>.properties.recommended?
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Compute/galleries/images@2026-03-03'>.tags
+	tags: Common.Tags
 }
 
 /* VARIABLES */

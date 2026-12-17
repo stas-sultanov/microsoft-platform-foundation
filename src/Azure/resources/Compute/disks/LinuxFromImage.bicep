@@ -5,28 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Compute/disks resource for a Trusted Launch Linux OS disk created from a pinned platform image or Azure Compute Gallery image version.'
-metadata kind = 'ResourceSpec'
+metadata description = '''
+Provisions a Microsoft.Compute/disks resource for a Trusted Launch Linux OS disk created from a pinned platform image or Azure Compute Gallery image version.
 
-/*
-This spec provides a managed OS disk for a Trusted Launch Linux virtual machine:
-- OS: Linux
-- Creation: once, from an image; the source cannot change after creation
-- Source: exactly one pinned Azure Marketplace platform image or Azure Compute Gallery image version; "latest" is not allowed
-- Source purchase plan: not supported
-- Compatibility validation: consumer verifies the image is a Linux, Generation 2, Trusted Launch-capable image
-- Hyper-V generation: V2
-- Security type: Trusted Launch
-- SKU: Premium SSD or Standard SSD with LRS or ZRS; Standard HDD, Premium SSD v2, and Ultra Disk are not supported
-- Availability zone: optional single zone for LRS; none for ZRS
-- Size: source image size by default; up to 4,095 GiB
-- Performance tier, bursting, and sharing: platform defaults
-- Encryption at rest: platform-managed keys
-- Azure Disk Encryption: not supported
-- Import and export authorization: Entra ID; incompatible with Azure Backup and Azure Site Recovery
-- Import and export network access: all networks when public network access is enabled; denied otherwise
-- Private import and export through disk access: not supported
-*/
+Decisions:
+- The consumer verifies that the image supports Linux, Generation 2, and Trusted Launch and has no Marketplace purchase plan.
+- Leaves disk performance tier, bursting, and sharing to platform defaults.
+- Does not support private disk import or export through disk access.
+- Entra-authorized disk import and export is incompatible with Azure Backup and Azure Site Recovery.
+'''
+metadata kind = 'ResourceSpec'
 
 /* SCOPE */
 
@@ -111,7 +99,7 @@ param settings {
 	@description('The name.')
 	@minLength(1)
 	@maxLength(80)
-	name: resourceInput<'Microsoft.Compute/disks@2026-03-02'>.name
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -135,8 +123,8 @@ param settings {
 			| 'StandardSSD_ZRS')
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Compute/disks@2026-03-02'>.tags
-	@description('The availability zone of a zonal locally redundant disk, or null for a regional locally redundant disk or a zone-redundant disk. A zonal virtual machine requires a disk in the same zone or a zone-redundant disk; a regional virtual machine requires a regional or zone-redundant disk.')
+	tags: Common.Tags
+	@description('The availability zone of a locally redundant disk, or null for a regional or zone-redundant disk. A zonal virtual machine requires a disk in the same zone or a zone-redundant disk; a regional virtual machine requires a regional or zone-redundant disk.\r\nAvailable only when sku.name is "Premium_LRS" or "StandardSSD_LRS".')
 	zones:
 		| [
 			'1'
