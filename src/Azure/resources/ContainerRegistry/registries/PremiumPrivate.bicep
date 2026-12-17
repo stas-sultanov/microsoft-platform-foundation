@@ -10,6 +10,7 @@ Provisions a Microsoft.ContainerRegistry/registries resource for private use.
 
 Decisions:
 - Uses the Premium SKU.
+- Uses Azure RBAC for registry permissions and supports ABAC conditions on repository role assignments.
 '''
 metadata kind = 'ResourceSpec'
 
@@ -73,7 +74,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.ContainerRegistry/registries@2026-09-01-preview'>.name
+	@minLength(5)
+	@maxLength(50)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
@@ -125,6 +128,12 @@ param settings {
 			'At most one of retentionPolicy or softDeletePolicy may be enabled.'
 		)
 		policies: {
+			@description('The policy for accepting Microsoft Entra tokens scoped to Azure Resource Manager in addition to those scoped to Azure Container Registry. Azure Web Apps and Azure Container Apps using managed identity require ARM-scoped tokens for image pulls.')
+			@sealed()
+			azureADAuthenticationAsArmPolicy: {
+				@description('The status. When disabled, the registry accepts only ACR-scoped Microsoft Entra tokens.')
+				status: PolicyStatus
+			}
 			@description('The export policy.\r\nThe status "disabled" is available only when publicNetworkAccess is "Disabled".')
 			@sealed()
 			exportPolicy: {
@@ -164,7 +173,7 @@ param settings {
 		regionalEndpoints: Common.DisabledEnabledState
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.ContainerRegistry/registries@2026-09-01-preview'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
@@ -184,15 +193,7 @@ resource ContainerRegistry_registries_ 'Microsoft.ContainerRegistry/registries@2
 		networkRuleBypassAllowedForTasks: settings.properties.networkRuleBypassAllowedForTasks
 		networkRuleBypassOptions: settings.properties.networkRuleBypassOptions
 		networkRuleSet: settings.properties.networkRuleSet
-		policies: {
-			azureADAuthenticationAsArmPolicy: {
-				status: 'enabled'
-			}
-			exportPolicy: settings.properties.policies.exportPolicy
-			quarantinePolicy: settings.properties.policies.quarantinePolicy
-			retentionPolicy: settings.properties.policies.retentionPolicy
-			softDeletePolicy: settings.properties.policies.softDeletePolicy
-		}
+		policies: settings.properties.policies
 		publicNetworkAccess: settings.properties.publicNetworkAccess
 		regionalEndpoints: settings.properties.regionalEndpoints
 		roleAssignmentMode: 'AbacRepositoryPermissions'

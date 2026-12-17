@@ -12,10 +12,16 @@ metadata kind = 'Resource'
 
 targetScope = 'resourceGroup'
 
+/* IMPORTS */
+
+import * as Common from '../../../library.bicep'
+
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.ContainerRegistry/registries resource.')
-param parentName resourceInput<'Microsoft.ContainerRegistry/registries@2026-09-01-preview'>.name
+@minLength(5)
+@maxLength(50)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
@@ -23,7 +29,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.ContainerRegistry/registries/replications@2025-11-01'>.name
+	@minLength(5)
+	@maxLength(50)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -31,7 +39,7 @@ param settings {
 		regionEndpointEnabled: bool
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.ContainerRegistry/registries/replications@2025-11-01'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */
