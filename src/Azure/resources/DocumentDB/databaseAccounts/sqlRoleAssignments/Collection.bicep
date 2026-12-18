@@ -31,7 +31,7 @@ type SqlRoleAssignmentResourceInput = {
 	@sealed()
 	properties: {
 		@description('The principal id.')
-		principalId: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15'>.properties.principalId
+		principalId: string
 		@description('The name of the Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions resource.')
 		roleDefinitionName: string
 		@description('The data-plane scope: "/" for the account, "/dbs/{databaseName}" for a database, or "/dbs/{databaseName}/colls/{containerName}" for a container.')
@@ -47,11 +47,14 @@ type SqlRoleAssignmentResourceInput = {
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.DocumentDB/databaseAccounts resource.')
-param parentName resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.name
+@minLength(3)
+@maxLength(44)
+param parentName string
 
 @description('Collection of role assignments.')
 @sealed()
 param resources {
+	@maxLength(800)
 	sqlRoleAssignments: SqlRoleAssignmentResourceInput[]
 }
 
@@ -62,6 +65,7 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 	name: parentName
 }
 
+#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
 resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2026-03-15' existing = [
 	for item in resources.sqlRoleAssignments: {
 		name: item.properties.roleDefinitionName
@@ -72,6 +76,7 @@ resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/d
 /* RESOURCES */
 
 @batchSize(1)
+#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
 resource DocumentDB_databaseAccounts_sqlRoleAssignments_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15' = [
 	for (item, index) in resources.sqlRoleAssignments: {
 		name: sys.guid(

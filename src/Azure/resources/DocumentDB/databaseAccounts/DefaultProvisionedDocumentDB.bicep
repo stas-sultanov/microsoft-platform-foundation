@@ -38,11 +38,83 @@ type Location = {
 	locationName: string
 }
 
-/* TYPES - Consistency */
+@description('A subnet allowed to access the account through a virtual network service endpoint.')
+@sealed()
+type VirtualNetworkRule = {
+	@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource.')
+	id: string
+	@description('Specifies whether the rule can be created before the subnet has a Cosmos DB service endpoint.')
+	ignoreMissingVNetServiceEndpoint: bool
+}
+
+/* TYPES - BACKUP */
+
+@description('The account backup policy.')
+@discriminator('type')
+type BackupPolicy =
+	| BackupPolicyContinuous
+	| BackupPolicyPeriodic
+
+@description('The continuous backup policy.')
+@sealed()
+type BackupPolicyContinuous = {
+	@description('The continuous backup settings.')
+	@sealed()
+	continuousModeProperties: {
+		@description('The continuous backup retention tier.')
+		tier:
+			| 'Continuous7Days'
+			| 'Continuous30Days'
+			| null
+	}?
+	@description('The backup mode.')
+	type: 'Continuous'
+}
+
+@description('The periodic backup policy.')
+@sealed()
+type BackupPolicyPeriodic = {
+	@description('The periodic backup settings.')
+	@sealed()
+	@validate(
+		value =>
+			(value.?backupRetentionIntervalInHours ?? 8) * 60 >= 2 * (value.?backupIntervalInMinutes ?? 240),
+		'The backup retention period must be at least twice the backup interval.'
+	)
+	periodicModeProperties: {
+		@description('The interval in minutes between backups. The default is 240 minutes.')
+		@minValue(60)
+		@maxValue(1440)
+		backupIntervalInMinutes: int?
+		@description('The backup retention period in hours. The default is 8 hours.')
+		@minValue(2)
+		@maxValue(720)
+		backupRetentionIntervalInHours: int?
+		@description('The storage redundancy for periodic backups.')
+		backupStorageRedundancy:
+			| 'Geo'
+			| 'Local'
+			| 'Zone'
+			| null
+	}?
+	@description('The backup mode.')
+	type: 'Periodic'
+}
+
+/* TYPES - CONSISTENCY */
+
+@description('The account consistency policy.')
+@discriminator('defaultConsistencyLevel')
+type ConsistencyPolicy =
+	| ConsistencyPolicyBoundedStaleness
+	| ConsistencyPolicyConsistentPrefix
+	| ConsistencyPolicyEventual
+	| ConsistencyPolicySession
+	| ConsistencyPolicyStrong
 
 @description('The bounded staleness consistency policy.')
 @sealed()
-type BoundedStalenessConsistency = {
+type ConsistencyPolicyBoundedStaleness = {
 	@description('The level.')
 	defaultConsistencyLevel: 'BoundedStaleness'
 	@description('The maximum staleness interval in seconds.')
@@ -57,28 +129,28 @@ type BoundedStalenessConsistency = {
 
 @description('The consistent prefix consistency policy.')
 @sealed()
-type ConsistentPrefixConsistency = {
+type ConsistencyPolicyConsistentPrefix = {
 	@description('The level.')
 	defaultConsistencyLevel: 'ConsistentPrefix'
 }
 
 @description('The eventual consistency policy.')
 @sealed()
-type EventualConsistency = {
+type ConsistencyPolicyEventual = {
 	@description('The level.')
 	defaultConsistencyLevel: 'Eventual'
 }
 
 @description('The session consistency policy.')
 @sealed()
-type SessionConsistency = {
+type ConsistencyPolicySession = {
 	@description('The level.')
 	defaultConsistencyLevel: 'Session'
 }
 
 @description('The strong consistency policy.')
 @sealed()
-type StrongConsistency = {
+type ConsistencyPolicyStrong = {
 	@description('The level.')
 	defaultConsistencyLevel: 'Strong'
 }
@@ -118,31 +190,29 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.name
+	@minLength(3)
+	@maxLength(44)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
 		value =>
 			(value.consistencyPolicy.defaultConsistencyLevel == 'BoundedStaleness' && sys.length(value.locations) > 1
-				? value.consistencyPolicy.maxIntervalInSeconds >= 300 && value.consistencyPolicy.maxStalenessPrefix >= 100000
+				? (value.consistencyPolicy.?maxIntervalInSeconds ?? 0) >= 300 && (value.consistencyPolicy.?maxStalenessPrefix ?? 0) >= 100000
 				: true),
 		'When defaultConsistencyLevel is "BoundedStaleness" and locations contains multiple locations, maxIntervalInSeconds must be at least 300 and maxStalenessPrefix must be at least 100000.'
 	)
 	properties: {
 		@description('The policy for taking backups on an account.')
-		backupPolicy: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.backupPolicy
+		backupPolicy: BackupPolicy
 		@description('Properties related to capacity enforcement on an account.')
 		capacity: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.capacity?
 		@description('The consistency policy.')
-		@discriminator('defaultConsistencyLevel')
-		consistencyPolicy:
-			| BoundedStalenessConsistency
-			| ConsistentPrefixConsistency
-			| EventualConsistency
-			| SessionConsistency
-			| StrongConsistency
+		consistencyPolicy: ConsistencyPolicy
 		@description('List of IpRules.')
 		ipRules: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.ipRules?
+		@description('Specifies whether virtual network rules are enforced.')
+		isVirtualNetworkFilterEnabled: bool
 		@description('The geo replication locations.')
 		@minLength(1)
 		@validate(
@@ -157,11 +227,16 @@ param settings {
 		locations: Location[]
 		@description('Indicates what services are allowed to bypass firewall checks.')
 		networkAclBypass: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.networkAclBypass
+		@description('The resource IDs allowed to bypass the account firewall. An empty list grants no resource-specific exceptions.')
+		networkAclBypassResourceIds: string[]
 		@description('The network access mode.')
 		publicNetworkAccess: Common.DataPlanePublicNetworkAccess
+		@description('The subnet access rules. An empty list allows no subnets through service endpoints.')
+		@maxLength(256)
+		virtualNetworkRules: VirtualNetworkRule[]
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
@@ -182,6 +257,7 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 		databaseAccountOfferType: 'Standard'
 		disableLocalAuth: true
 		ipRules: settings.properties.?ipRules
+		isVirtualNetworkFilterEnabled: settings.properties.isVirtualNetworkFilterEnabled
 		locations: sys.map(
 			settings.properties.locations,
 			(
@@ -195,7 +271,9 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 		)
 		minimalTlsVersion: 'Tls12'
 		networkAclBypass: settings.properties.networkAclBypass
+		networkAclBypassResourceIds: settings.properties.networkAclBypassResourceIds
 		publicNetworkAccess: settings.properties.publicNetworkAccess
+		virtualNetworkRules: settings.properties.virtualNetworkRules
 	}
 	tags: settings.tags
 }

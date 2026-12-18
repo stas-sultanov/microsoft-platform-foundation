@@ -18,17 +18,35 @@ import * as DocumentDBDatabaseAccounts from '../library.bicep'
 
 /* TYPES */
 
+@description('A supported Azure Cosmos DB for NoSQL data-plane operation or wildcard.')
+type DataAction =
+	| 'Microsoft.DocumentDB/databaseAccounts/readMetadata'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/*'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/executeQuery'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/executeStoredProcedure'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/*'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/create'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/delete'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/read'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/replace'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/unmask'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/upsert'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/manageConflicts'
+	| 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/readChangeFeed'
+
 @description('The data-plane operations allowed by the role definition.')
 @sealed()
 type Permission = {
 	@description('The allowed data-plane operations.')
-	dataActions: string[]
+	dataActions: DataAction[]
 }
 
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.DocumentDB/databaseAccounts resource.')
-param parentName resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.name
+@minLength(3)
+@maxLength(44)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
@@ -64,6 +82,7 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 
 /* RESOURCES */
 
+#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
 resource DocumentDB_databaseAccounts_sqlRoleDefinitions_ 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2026-03-15' = {
 	name: sys.guid(
 		DocumentDB_databaseAccounts_.id,

@@ -27,6 +27,7 @@ import * as DocumentDBDatabaseAccounts from '../../library.bicep'
 
 @description('A composite index.')
 @minLength(2)
+@maxLength(8)
 type CompositeIndex = CompositeIndexPath[]
 
 @description('A path in a composite index.')
@@ -44,6 +45,21 @@ type CompositeIndexPath = {
 @sealed()
 type ComputedProperty = {
 	@description('The computed property name.')
+	@validate(
+		value =>
+			!sys.contains(
+				[
+					'id'
+					'_attachments'
+					'_etag'
+					'_rid'
+					'_self'
+					'_ts'
+				],
+				value
+			),
+		'name must not be "id", "_attachments", "_etag", "_rid", "_self", or "_ts".'
+	)
 	name: string
 	@description('The query that computes the property value.')
 	query: string
@@ -128,11 +144,58 @@ type VectorEmbedding = {
 	path: string
 }
 
-/* TYPES - Partition Key */
+/* TYPES - INDEXING POLICY */
+
+@description('The container indexing policy.')
+@discriminator('indexingMode')
+type IndexingPolicy =
+	| IndexingPolicyConsistent
+	| IndexingPolicyNone
+
+@description('A consistent indexing policy with the root path included or excluded exactly once.')
+@sealed()
+type IndexingPolicyConsistent = {
+	@description('Specifies whether indexing is automatic.')
+	automatic: bool
+	@description('The composite indexes.')
+	compositeIndexes: CompositeIndex[]?
+	@description('The excluded paths.')
+	@maxLength(1500)
+	excludedPaths: ExcludedIndexPath[]?
+	@description('The full text indexes.')
+	fullTextIndexes: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.fullTextIndexes?
+	@description('The included paths.')
+	@maxLength(1500)
+	includedPaths: IncludedIndexPath[]?
+	@description('The indexing mode.')
+	indexingMode: 'consistent'
+	@description('The spatial indexes.')
+	spatialIndexes: SpatialIndex[]?
+	@description('The vector indexes.')
+	vectorIndexes: VectorIndex[]?
+}
+
+@description('A policy that disables indexing.')
+@sealed()
+type IndexingPolicyNone = {
+	@description('Specifies whether indexing is automatic.')
+	automatic: false
+	@description('The indexing mode.')
+	indexingMode: 'none'
+}
+
+/* TYPES - PARTITION KEY */
+
+@description('The container partition key.')
+@discriminator('kind')
+type PartitionKey =
+	| PartitionKeyHash
+	| PartitionKeyMultiHash
+	| PartitionKeyRange
 
 @description('A hash partition key.')
 @sealed()
-type HashPartitionKey = {
+type PartitionKeyHash = {
 	@description('The partitioning algorithm.')
 	kind: 'Hash'
 	@description('The partition key path.')
@@ -147,7 +210,7 @@ type HashPartitionKey = {
 
 @description('A hierarchical hash partition key.')
 @sealed()
-type MultiHashPartitionKey = {
+type PartitionKeyMultiHash = {
 	@description('The partitioning algorithm.')
 	kind: 'MultiHash'
 	@description('The hierarchical partition key paths.')
@@ -160,7 +223,7 @@ type MultiHashPartitionKey = {
 
 @description('A range partition key.')
 @sealed()
-type RangePartitionKey = {
+type PartitionKeyRange = {
 	@description('The partitioning algorithm.')
 	kind: 'Range'
 	@description('The partition key path.')
@@ -173,11 +236,17 @@ type RangePartitionKey = {
 		| 2
 }
 
-/* TYPES - Resolution Policy */
+/* TYPES - RESOLUTION POLICY */
+
+@description('The container conflict resolution policy.')
+@discriminator('mode')
+type ConflictResolutionPolicy =
+	| ConflictResolutionPolicyCustom
+	| ConflictResolutionPolicyLastWriterWins
 
 @description('The custom conflict resolution policy.')
 @sealed()
-type CustomConflictResolution = {
+type ConflictResolutionPolicyCustom = {
 	@description('The stored procedure for custom conflict resolution.')
 	conflictResolutionProcedure: string?
 	@description('The conflict resolution mode.')
@@ -186,18 +255,25 @@ type CustomConflictResolution = {
 
 @description('The last writer wins conflict resolution policy.')
 @sealed()
-type LastWriterWinsConflictResolution = {
+type ConflictResolutionPolicyLastWriterWins = {
 	@description('The conflict resolution path for last writer wins.')
 	conflictResolutionPath: string?
 	@description('The conflict resolution mode.')
 	mode: 'LastWriterWins'
 }
 
-/* TYPES - Vector Index */
+/* TYPES - VECTOR INDEX */
+
+@description('A vector index.')
+@discriminator('type')
+type VectorIndex =
+	| VectorIndexDiskANN
+	| VectorIndexFlat
+	| VectorIndexQuantizedFlat
 
 @description('A DiskANN vector index.')
 @sealed()
-type DiskAnnVectorIndex = {
+type VectorIndexDiskANN = {
 	@description('The candidate list size used when building the index.')
 	indexingSearchListSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.vectorIndexes[*].indexingSearchListSize?
 	@description('The path to the vector field.')
@@ -215,7 +291,7 @@ type DiskAnnVectorIndex = {
 
 @description('A flat vector index.')
 @sealed()
-type FlatVectorIndex = {
+type VectorIndexFlat = {
 	@description('The path to the vector field.')
 	path: string
 	@description('The index type.')
@@ -224,7 +300,7 @@ type FlatVectorIndex = {
 
 @description('A quantized flat vector index.')
 @sealed()
-type QuantizedFlatVectorIndex = {
+type VectorIndexQuantizedFlat = {
 	@description('The path to the vector field.')
 	path: string
 	@description('The number of bytes used for vector quantization.')
@@ -237,19 +313,16 @@ type QuantizedFlatVectorIndex = {
 	vectorIndexShardKey: string[]?
 }
 
-@description('A vector index.')
-@discriminator('type')
-type VectorIndex =
-	| DiskAnnVectorIndex
-	| FlatVectorIndex
-	| QuantizedFlatVectorIndex
-
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.DocumentDB/databaseAccounts resource.')
-param parentDatabaseAccountName resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.name
+@minLength(3)
+@maxLength(44)
+param parentDatabaseAccountName string
 
 @description('The name of the parent Microsoft.DocumentDB/databaseAccounts/sqlDatabases resource.')
+@minLength(1)
+@maxLength(255)
 param parentSqlDatabaseName string
 
 @description('The resource settings.')
@@ -262,23 +335,6 @@ param settings {
 	@description('The name.')
 	@minLength(1)
 	@maxLength(255)
-	@validate(
-		value =>
-			!sys.contains(
-				value,
-				'/'
-			) && !sys.contains(
-				value,
-				'\\'
-			) && !sys.contains(
-				value,
-				'?'
-			) && !sys.contains(
-				value,
-				'#'
-			),
-		'name must not contain "/", "\\", "?", or "#".'
-	)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -286,7 +342,7 @@ param settings {
 		@description('The throughput settings.')
 		@validate(
 			value =>
-				value == null || ((value.?throughput != null) != (value.?autoscaleSettings != null)),
+				DocumentDBDatabaseAccounts.IsValidThroughputOptions(value),
 			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
 		options: DocumentDBDatabaseAccounts.ThroughputOptions?
@@ -317,20 +373,36 @@ param settings {
 						) || !sys.empty(sys.filter(
 							value.?vectorEmbeddingPolicy.?vectorEmbeddings ?? [],
 							embedding =>
-								embedding.path == index.path && ((index.type == 'flat' && embedding.dimensions > 505) || (index.type != 'flat' && index.?quantizationByteSize != null && index.?quantizationByteSize > embedding.dimensions))
+								embedding.path == index.path && (index.type == 'flat'
+									? embedding.dimensions > 505
+									: (index.?quantizationByteSize ?? 0) > embedding.dimensions)
 						))
 				)),
-			'When indexingMode is "none", defaultTtl must not be specified. Each fullTextIndexes path must be present in fullTextPaths. Each vectorIndexes path must be present in vectorEmbeddings. When a vector index type is "flat", the corresponding vectorEmbeddings dimensions must be at most 505. When quantizationByteSize is specified, it must be at most the corresponding vectorEmbeddings dimensions.'
+			'''
+When indexingMode is "none", defaultTtl must not be specified.
+Each fullTextIndexes path must be present in fullTextPaths.
+Each vectorIndexes path must be present in vectorEmbeddings.
+When a vector index type is "flat", the corresponding vectorEmbeddings dimensions must be at most 505.
+When quantizationByteSize is specified, it must be at most the corresponding vectorEmbeddings dimensions.
+'''
 		)
 		resource: {
-			@description('List of computed properties')
+			@description('The computed properties.')
+			@maxLength(20)
+			@validate(
+				value =>
+					Common.ContainsUniqueStrings(sys.map(
+						value ?? [],
+						item =>
+							item.name
+					)),
+				'Computed property names must be unique within computedProperties.'
+			)
 			computedProperties: ComputedProperty[]?
 			@description('The conflict resolution policy for the container.')
-			@discriminator('mode')
-			conflictResolutionPolicy: (
-				| CustomConflictResolution
-				| LastWriterWinsConflictResolution)?
+			conflictResolutionPolicy: ConflictResolutionPolicy?
 			@description('The default time to live in seconds.')
+			@maxValue(2147483647)
 			@validate(
 				value =>
 					value == null
@@ -348,34 +420,22 @@ param settings {
 				@minLength(1)
 				fullTextPaths: FullTextPath[]
 			}?
-			@description('The configuration of the indexing policy. By default, the indexing is automatic for all document paths within the container')
-			@sealed()
-			indexingPolicy: {
-				@description('Specifies whether indexing is automatic.')
-				automatic: bool
-				@description('The composite indexes.')
-				compositeIndexes: CompositeIndex[]?
-				@description('The excluded paths.')
-				excludedPaths: ExcludedIndexPath[]?
-				@description('The full text indexes.')
-				fullTextIndexes: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.fullTextIndexes?
-				@description('The included paths.')
-				includedPaths: IncludedIndexPath[]?
-				@description('The indexing mode.')
-				indexingMode:
-					| 'consistent'
-					| 'none'
-				@description('The spatial indexes.')
-				spatialIndexes: SpatialIndex[]?
-				@description('The vector indexes.')
-				vectorIndexes: VectorIndex[]?
-			}?
-			@description('The configuration of the partition key to be used for partitioning data into multiple partitions')
-			@discriminator('kind')
-			partitionKey:
-				| HashPartitionKey
-				| MultiHashPartitionKey
-				| RangePartitionKey
+			@description('The indexing policy. When omitted, all document paths are indexed automatically.')
+			@validate(
+				value =>
+					value.?indexingMode != 'consistent' || sys.length(sys.filter(
+						sys.concat(
+							value.?includedPaths ?? [],
+							value.?excludedPaths ?? []
+						),
+						item =>
+							item.path == '/*'
+					)) == 1,
+				'When indexingMode is "consistent", the root path "/*" must appear exactly once across includedPaths and excludedPaths.'
+			)
+			indexingPolicy: IndexingPolicy?
+			@description('The partition key used to distribute data across partitions.')
+			partitionKey: PartitionKey
 			@description('The unique key policy configuration for specifying uniqueness constraints on documents in the collection in the Azure Cosmos DB service.')
 			@sealed()
 			uniqueKeyPolicy: {
@@ -403,7 +463,7 @@ param settings {
 		}
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */
@@ -411,6 +471,7 @@ param settings {
 #disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
 resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
 	name: parentDatabaseAccountName
+	#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
 	resource sqlDatabases_ 'sqlDatabases@2026-03-15' existing = {
 		name: parentSqlDatabaseName
 	}
@@ -418,8 +479,9 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 
 /* RESOURCES */
 
+#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
 resource DocumentDB_databaseAccounts_sqlDatabases_containers_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15' = {
-	#disable-next-line BCP036 // Microsoft developers are dummies: Cosmos DB uses a different spelling for the combined identity type.
+	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
 	identity: settings.identity
 	location: settings.location
 	name: settings.name

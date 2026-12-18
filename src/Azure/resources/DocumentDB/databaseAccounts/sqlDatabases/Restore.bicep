@@ -20,12 +20,15 @@ targetScope = 'resourceGroup'
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.DocumentDB/databaseAccounts resource.')
-param parentName resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.name
+@minLength(3)
+@maxLength(44)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
 param settings {
 	@description('The name.')
+	@minLength(1)
 	@maxLength(255)
 	name: string
 	@description('The configurable properties.')
@@ -57,6 +60,7 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 
 /* RESOURCES */
 
+#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
 resource DocumentDB_databaseAccounts_sqlDatabases_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
 	name: settings.name
 	parent: DocumentDB_databaseAccounts_

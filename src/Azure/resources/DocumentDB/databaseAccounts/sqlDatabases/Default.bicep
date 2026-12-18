@@ -26,7 +26,9 @@ import * as DocumentDBDatabaseAccounts from '../library.bicep'
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.DocumentDB/databaseAccounts resource.')
-param parentName resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.name
+@minLength(3)
+@maxLength(44)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
@@ -36,6 +38,7 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(1)
 	@maxLength(255)
 	name: string
 	@description('The configurable properties.')
@@ -44,13 +47,13 @@ param settings {
 		@description('The throughput settings.')
 		@validate(
 			value =>
-				value == null || ((value.?throughput != null) != (value.?autoscaleSettings != null)),
+				DocumentDBDatabaseAccounts.IsValidThroughputOptions(value),
 			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
 		options: DocumentDBDatabaseAccounts.ThroughputOptions?
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */
@@ -62,6 +65,7 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 
 /* RESOURCES */
 
+#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
 resource DocumentDB_databaseAccounts_sqlDatabases_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15' = {
 	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
 	identity: settings.identity

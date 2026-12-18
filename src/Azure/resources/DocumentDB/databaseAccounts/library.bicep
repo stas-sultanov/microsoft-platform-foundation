@@ -55,3 +55,10 @@ func IsValidDataPlaneScopeSegments(
 	segments string[]
 ) bool =>
 	segments[?0] == '' && segments[?1] == 'dbs' && !sys.empty(segments[?2] ?? '') && (sys.length(segments) == 3 || sys.length(segments) == 5 && segments[?3] == 'colls' && !sys.empty(segments[?4] ?? ''))
+
+@description('Determines whether the optional throughput settings select exactly one throughput mode when specified.')
+@export()
+func IsValidThroughputOptions(
+	options ThroughputOptions?
+) bool =>
+	options == null || ((options.?throughput != null) != (options.?autoscaleSettings != null))
