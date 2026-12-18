@@ -17,7 +17,10 @@ type LogSettings = {
 	@description('The category.')
 	category: string?
 	@description('The category group.')
-	categoryGroup: string?
+	categoryGroup:
+		| 'allLogs'
+		| 'audit'
+		| null
 	@description('Specifies whether the log category is enabled.')
 	enabled: bool
 }
@@ -43,15 +46,23 @@ type Resource = {
 	@description('The properties.')
 	@sealed()
 	@validate(
-		value => value.?storageAccountId != null || value.?workspaceId != null,
+		value =>
+			value.?storageAccountId != null || value.?workspaceId != null,
 		'At least one of storageAccountId or workspaceId must be specified.'
 	)
 	properties: {
 		@description('The Log Analytics destination type.')
-		logAnalyticsDestinationType: resourceInput<'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'>.properties.logAnalyticsDestinationType?
+		logAnalyticsDestinationType:
+			| 'Dedicated'
+			| null
 		@description('The list of logs settings.')
 		@validate(
-			value => sys.empty(sys.filter(value ?? [], item => (item.?category == null) == (item.?categoryGroup == null))),
+			value =>
+				sys.empty(sys.filter(
+					value ?? [],
+					item =>
+						(item.?category == null) == (item.?categoryGroup == null)
+				)),
 			'Exactly one of category or categoryGroup must be specified for each log setting.'
 		)
 		logs: LogSettings[]?
@@ -75,7 +86,12 @@ type ResourceInput = {
 	properties: {
 		@description('The list of logs settings.')
 		@validate(
-			value => sys.empty(sys.filter(value ?? [], item => (item.?category == null) == (item.?categoryGroup == null))),
+			value =>
+				sys.empty(sys.filter(
+					value ?? [],
+					item =>
+						(item.?category == null) == (item.?categoryGroup == null)
+				)),
 			'Exactly one of category or categoryGroup must be specified for each log setting.'
 		)
 		logs: LogSettings[]?

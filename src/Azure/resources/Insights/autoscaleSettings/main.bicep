@@ -16,6 +16,10 @@ targetScope = 'resourceGroup'
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
+import * as Common from '../../library.bicep'
+
+import * as InsightsAutoscaleSettings from 'library.bicep'
+
 import * as InsightsDiagnosticSettings from '../diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
@@ -39,11 +43,13 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Insights/autoscaleSettings@2022-10-01'>.name
+	@minLength(1)
+	@maxLength(260)
+	name: string
 	@description('The configurable properties.')
-	properties: resourceInput<'Microsoft.Insights/autoscaleSettings@2022-10-01'>.properties
+	properties: InsightsAutoscaleSettings.Properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Insights/autoscaleSettings@2022-10-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

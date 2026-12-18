@@ -9,7 +9,7 @@ metadata description = '''
 Provisions a Microsoft.Insights/actionGroups resource for webhook notifications.
 
 Decisions:
-- Support Microsoft Entra ID authentication and credentials supplied in the webhook URI.
+- Supports only webhook receivers.
 '''
 metadata kind = 'ResourceSpec'
 

@@ -45,6 +45,7 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(1)
 	name: string
 	@description('The configurable properties.')
 	@sealed()

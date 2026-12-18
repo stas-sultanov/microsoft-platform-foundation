@@ -9,7 +9,8 @@ metadata description = '''
 Provisions a Microsoft.Insights/components resource for monitoring backend services.
 
 Decisions:
-- For backend services that uses Entra ID authentication for the telemetry ingestion.
+- Uses workspace-based Application Insights.
+- Sets the application type to "web".
 '''
 metadata kind = 'ResourceSpec'
 

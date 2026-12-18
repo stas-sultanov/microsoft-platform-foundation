@@ -68,6 +68,7 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(1)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -81,6 +82,8 @@ param settings {
 				@description('The output stream that identifies the destination table, for example "Custom-ApplicationLogs_CL".')
 				outputStream: string
 				@description('The KQL query used to transform stream data.')
+				@minLength(1)
+				@maxLength(15360)
 				transformKql: string
 			}
 		]
@@ -101,6 +104,15 @@ param settings {
 			'Custom-Direct': {
 				@description('Columns in the stream declaration.')
 				@minLength(1)
+				@validate(
+					value =>
+						Common.ContainsUniqueStrings(sys.map(
+							value,
+							column =>
+								column.name
+						)),
+					'Column names must be unique within columns.'
+				)
 				columns: StreamColumn[]
 			}
 		}
