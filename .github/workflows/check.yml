@@ -26,7 +26,7 @@ jobs:
 
     steps:
     - name: Install Bicep
-      run: az bicep install --version v0.49.2
+      run: az bicep install --version v0.50.24
 
     - name: Checkout
       uses: actions/checkout@v7
