@@ -21,7 +21,7 @@ type AccessRuleResource = {
 	@description('The resource name.')
 	name: string
 	@description('Properties of the NSP access rule.')
-	properties: resourceInput<'Microsoft.Network/networkSecurityPerimeters/profiles/accessRules@2026-03-01'>.properties
+	properties: resourceInput<'Microsoft.Network/networkSecurityPerimeters/profiles/accessRules@2026-05-01'>.properties
 }
 
 @description('The configuration of a Microsoft.Network/networkSecurityPerimeters/resourceAssociations resource.')
@@ -31,7 +31,7 @@ type ResourceAssociationResource = {
 	@description('The resource name.')
 	name: string
 	@description('Properties of the NSP resource association.')
-	properties: resourceInput<'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-03-01'>.properties
+	properties: resourceInput<'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-05-01'>.properties
 }
 
 @description('The configuration of a Microsoft.Network/networkSecurityPerimeters/resourceAssociations resource.')

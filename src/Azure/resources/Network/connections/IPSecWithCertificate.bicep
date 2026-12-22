@@ -34,7 +34,7 @@ import * as NetworkConnections from 'library.bicep'
 @sealed()
 type ConnectionProperties = {
 	@description('Certificate authentication settings for the connection.')
-	certificateAuthentication: resourceInput<'Microsoft.Network/connections@2026-03-01'>.properties.certificateAuthentication
+	certificateAuthentication: resourceInput<'Microsoft.Network/connections@2026-05-01'>.properties.certificateAuthentication
 	@description('The dead peer detection timeout in seconds.')
 	@minValue(9)
 	@maxValue(3600)
@@ -61,7 +61,7 @@ type ConnectionProperties = {
 	@description('The reference to the Microsoft.Network/localNetworkGateways resource.')
 	localNetworkGateway2: Common.ReferenceById
 	@description('The custom traffic selector policies, configured independently of usePolicyBasedTrafficSelectors.')
-	trafficSelectorPolicies: resourceInput<'Microsoft.Network/connections@2026-03-01'>.properties.trafficSelectorPolicies?
+	trafficSelectorPolicies: resourceInput<'Microsoft.Network/connections@2026-05-01'>.properties.trafficSelectorPolicies?
 	@description('Specifies whether policy-based traffic selectors are enabled for this connection.')
 	usePolicyBasedTrafficSelectors: bool?
 	@description('The reference to the primary Microsoft.Network/virtualNetworkGateways resource.')
@@ -100,7 +100,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_connections_ 'Microsoft.Network/connections@2026-03-01' = {
+resource Network_connections_ 'Microsoft.Network/connections@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {

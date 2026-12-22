@@ -63,7 +63,7 @@ type NatRuleResource = {
 	@minLength(1)
 	name: string
 	@description('Properties of the virtual network gateway NAT rule.')
-	properties: resourceInput<'Microsoft.Network/virtualNetworkGateways/natRules@2026-03-01'>.properties
+	properties: resourceInput<'Microsoft.Network/virtualNetworkGateways/natRules@2026-05-01'>.properties
 }
 
 /* FUNCTIONS */
@@ -74,7 +74,7 @@ func CreateBgpPeeringAddress(
 	gatewayName string,
 	ipConfigurationName string,
 	customBgpIpAddresses string[]
-) resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-03-01'>.properties.bgpSettings.bgpPeeringAddresses[*] => {
+) resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-05-01'>.properties.bgpSettings.bgpPeeringAddresses[*] => {
 	customBgpIpAddresses: customBgpIpAddresses
 	ipconfigurationId: az.resourceId(
 		'Microsoft.Network/virtualNetworkGateways/ipConfigurations',

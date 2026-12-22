@@ -136,7 +136,7 @@ param settings {
 	@description('The name.')
 	@minLength(1)
 	@maxLength(80)
-	name: resourceInput<'Microsoft.Network/networkInterfaces@2026-03-01'>.name
+	name: resourceInput<'Microsoft.Network/networkInterfaces@2026-05-01'>.name
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -171,7 +171,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_networkInterfaces_ 'Microsoft.Network/networkInterfaces@2026-03-01' = {
+resource Network_networkInterfaces_ 'Microsoft.Network/networkInterfaces@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {

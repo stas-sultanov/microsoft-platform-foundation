@@ -65,6 +65,7 @@ type BackupPolicyContinuous = {
 		tier:
 			| 'Continuous7Days'
 			| 'Continuous30Days'
+			| 'Continuous35Days'
 			| null
 	}?
 	@description('The backup mode.')
@@ -155,6 +156,14 @@ type ConsistencyPolicyStrong = {
 	defaultConsistencyLevel: 'Strong'
 }
 
+/* FUNCTIONS */
+
+@description('Checks the bounded staleness limits for an account with multiple locations.')
+func IsValidMultiRegionBoundedStaleness(
+	policy ConsistencyPolicyBoundedStaleness
+) bool =>
+	policy.maxIntervalInSeconds >= 300 && policy.maxStalenessPrefix >= 100000
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -197,20 +206,20 @@ param settings {
 	@sealed()
 	@validate(
 		value =>
-			(value.consistencyPolicy.defaultConsistencyLevel == 'BoundedStaleness' && sys.length(value.locations) > 1
-				? (value.consistencyPolicy.?maxIntervalInSeconds ?? 0) >= 300 && (value.consistencyPolicy.?maxStalenessPrefix ?? 0) >= 100000
-				: true),
+			value.consistencyPolicy.defaultConsistencyLevel == 'BoundedStaleness' && sys.length(value.locations) > 1
+				? IsValidMultiRegionBoundedStaleness(value.consistencyPolicy)
+				: true,
 		'When defaultConsistencyLevel is "BoundedStaleness" and locations contains multiple locations, maxIntervalInSeconds must be at least 300 and maxStalenessPrefix must be at least 100000.'
 	)
 	properties: {
 		@description('The policy for taking backups on an account.')
 		backupPolicy: BackupPolicy
 		@description('Properties related to capacity enforcement on an account.')
-		capacity: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.capacity?
+		capacity: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview'>.properties.capacity?
 		@description('The consistency policy.')
 		consistencyPolicy: ConsistencyPolicy
 		@description('List of IpRules.')
-		ipRules: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.ipRules?
+		ipRules: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview'>.properties.ipRules?
 		@description('Specifies whether virtual network rules are enforced.')
 		isVirtualNetworkFilterEnabled: bool
 		@description('The geo replication locations.')
@@ -226,7 +235,7 @@ param settings {
 		)
 		locations: Location[]
 		@description('Indicates what services are allowed to bypass firewall checks.')
-		networkAclBypass: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.properties.networkAclBypass
+		networkAclBypass: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview'>.properties.networkAclBypass
 		@description('The resource IDs allowed to bypass the account firewall. An empty list grants no resource-specific exceptions.')
 		networkAclBypassResourceIds: string[]
 		@description('The network access mode.')
@@ -241,8 +250,8 @@ param settings {
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
-resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' = {
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode, which is not available in the 2026-07-15 stable API.
+resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview' = {
 	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
 	identity: settings.identity
 	kind: 'GlobalDocumentDB'

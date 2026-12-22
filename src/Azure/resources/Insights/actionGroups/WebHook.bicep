@@ -25,6 +25,31 @@ import * as Common from '../../library.bicep'
 
 import * as InsightsActionGroups from 'library.bicep'
 
+/* FUNCTIONS */
+
+@description('Creates a webhook receiver authenticated with Microsoft Entra ID.')
+func CreateWebhookReceiverAuthEntra(
+	item InsightsActionGroups.WebhookReceiverAuthEntra
+) resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.properties.webhookReceivers[*] => {
+	identifierUri: item.identifierUri
+	name: item.name
+	objectId: item.objectId
+	serviceUri: item.serviceUri
+	tenantId: item.tenantId
+	useAadAuth: true
+	useCommonAlertSchema: item.?useCommonAlertSchema
+}
+
+@description('Creates a webhook receiver authenticated with credentials in its URI.')
+func CreateWebhookReceiverAuthKey(
+	item InsightsActionGroups.WebhookReceiverAuthKey
+) resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.properties.webhookReceivers[*] => {
+	name: item.name
+	serviceUri: item.serviceUri
+	useAadAuth: false
+	useCommonAlertSchema: item.?useCommonAlertSchema
+}
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -87,21 +112,8 @@ resource Insights_actionGroups_ 'Microsoft.Insights/actionGroups@2024-10-01-prev
 			settings.properties.webhookReceivers,
 			item =>
 				item.type == 'AuthEntra'
-					? {
-							identifierUri: item.identifierUri
-							name: item.name
-							objectId: item.objectId
-							serviceUri: item.serviceUri
-							tenantId: item.tenantId
-							useAadAuth: true
-							useCommonAlertSchema: item.?useCommonAlertSchema
-						}
-					: {
-							name: item.name
-							serviceUri: item.serviceUri
-							useAadAuth: false
-							useCommonAlertSchema: item.?useCommonAlertSchema
-						}
+					? CreateWebhookReceiverAuthEntra(item)
+					: CreateWebhookReceiverAuthKey(item)
 		)
 	}
 	tags: settings.tags

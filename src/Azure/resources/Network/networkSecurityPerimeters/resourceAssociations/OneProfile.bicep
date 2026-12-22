@@ -28,7 +28,7 @@ type ResourceAssociationResourceInput = {
 	@sealed()
 	properties: {
 		@description('Access mode on the association.')
-		accessMode: resourceInput<'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-03-01'>.properties.accessMode
+		accessMode: resourceInput<'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-05-01'>.properties.accessMode
 		@description('The reference to the PaaS resource to be associated.')
 		privateLinkResource: Common.ReferenceById
 	}
@@ -37,10 +37,10 @@ type ResourceAssociationResourceInput = {
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.Network/networkSecurityPerimeters resource.')
-param parentName resourceInput<'Microsoft.Network/networkSecurityPerimeters@2026-03-01'>.name
+param parentName resourceInput<'Microsoft.Network/networkSecurityPerimeters@2026-05-01'>.name
 
 @description('The name of the Microsoft.Network/networkSecurityPerimeters/profiles resource under the parent perimeter specified by parentName.')
-param parentProfileName resourceInput<'Microsoft.Network/networkSecurityPerimeters/profiles@2026-03-01'>.name
+param parentProfileName resourceInput<'Microsoft.Network/networkSecurityPerimeters/profiles@2026-05-01'>.name
 
 @description('The child resources.')
 @sealed()
@@ -51,18 +51,18 @@ param resources {
 
 /* EXISTING RESOURCES */
 
-resource Network_networkSecurityPerimeters_ 'Microsoft.Network/networkSecurityPerimeters@2026-03-01' existing = {
+resource Network_networkSecurityPerimeters_ 'Microsoft.Network/networkSecurityPerimeters@2026-05-01' existing = {
 	name: parentName
 }
 
-resource Network_networkSecurityPerimeters_profiles_ 'Microsoft.Network/networkSecurityPerimeters/profiles@2026-03-01' existing = {
+resource Network_networkSecurityPerimeters_profiles_ 'Microsoft.Network/networkSecurityPerimeters/profiles@2026-05-01' existing = {
 	name: parentProfileName
 	parent: Network_networkSecurityPerimeters_
 }
 
 /* RESOURCES */
 
-resource Network_networkSecurityPerimeters_resourceAssociations_ 'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-03-01' = [
+resource Network_networkSecurityPerimeters_resourceAssociations_ 'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-05-01' = [
 	for item in resources.resourceAssociations: {
 		name: item.name
 		parent: Network_networkSecurityPerimeters_

@@ -95,7 +95,7 @@ type FullTextPath = {
 @sealed()
 type IncludedIndexPath = {
 	@description('The indexes for this path.')
-	indexes: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.includedPaths[*].indexes?
+	indexes: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15'>.properties.resource.indexingPolicy.includedPaths[*].indexes?
 	@description('The included path.')
 	path: string
 }
@@ -163,7 +163,7 @@ type IndexingPolicyConsistent = {
 	@maxLength(1500)
 	excludedPaths: ExcludedIndexPath[]?
 	@description('The full text indexes.')
-	fullTextIndexes: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.fullTextIndexes?
+	fullTextIndexes: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15'>.properties.resource.indexingPolicy.fullTextIndexes?
 	@description('The included paths.')
 	@maxLength(1500)
 	includedPaths: IncludedIndexPath[]?
@@ -275,7 +275,7 @@ type VectorIndex =
 @sealed()
 type VectorIndexDiskANN = {
 	@description('The candidate list size used when building the index.')
-	indexingSearchListSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.vectorIndexes[*].indexingSearchListSize?
+	indexingSearchListSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15'>.properties.resource.indexingPolicy.vectorIndexes[*].indexingSearchListSize?
 	@description('The path to the vector field.')
 	path: string
 	@description('The number of bytes used for vector quantization.')
@@ -305,13 +305,74 @@ type VectorIndexQuantizedFlat = {
 	path: string
 	@description('The number of bytes used for vector quantization.')
 	@maxValue(512)
-	quantizationByteSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15'>.properties.resource.indexingPolicy.vectorIndexes[*].quantizationByteSize?
+	quantizationByteSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15'>.properties.resource.indexingPolicy.vectorIndexes[*].quantizationByteSize?
 	@description('The index type.')
 	type: 'quantizedFlat'
 	@description('The vector index shard keys.')
 	@maxLength(1)
 	vectorIndexShardKey: string[]?
 }
+
+/* FUNCTIONS */
+
+@description('Checks that the root path occurs exactly once across included and excluded paths.')
+func HasSingleRootPath(
+	policy IndexingPolicyConsistent
+) bool =>
+	sys.length(sys.filter(
+		sys.concat(
+			policy.?includedPaths ?? [],
+			policy.?excludedPaths ?? []
+		),
+		item =>
+			item.path == '/*'
+	)) == 1
+
+@description('Checks the full text and vector indexes against the corresponding paths and embeddings.')
+func IsValidIndexConfiguration(
+	policy IndexingPolicyConsistent,
+	fullTextPaths FullTextPath[],
+	embeddings VectorEmbedding[]
+) bool =>
+	sys.empty(sys.filter(
+		policy.?fullTextIndexes ?? [],
+		index =>
+			!sys.contains(
+				sys.map(
+					fullTextPaths,
+					path =>
+						path.path
+				),
+				index.path
+			)
+	)) && sys.empty(sys.filter(
+		policy.?vectorIndexes ?? [],
+		index =>
+			!IsValidVectorIndex(
+				index,
+				embeddings
+			)
+	))
+
+@description('Checks that a vector index has a matching embedding and respects its dimensions.')
+func IsValidVectorIndex(
+	index resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15'>.properties.resource.indexingPolicy.vectorIndexes[*],
+	embeddings VectorEmbedding[]
+) bool =>
+	sys.contains(
+		sys.map(
+			embeddings,
+			embedding =>
+				embedding.path
+		),
+		index.path
+	) && sys.empty(sys.filter(
+		embeddings,
+		embedding =>
+			embedding.path == index.path && (index.type == 'flat'
+				? embedding.dimensions > 505
+				: (index.?quantizationByteSize ?? 0) > embedding.dimensions)
+	))
 
 /* PARAMETERS */
 
@@ -349,35 +410,13 @@ param settings {
 		@sealed()
 		@validate(
 			value =>
-				(value.?indexingPolicy.indexingMode != 'none' || value.?defaultTtl == null) && sys.empty(sys.filter(
-					value.?indexingPolicy.?fullTextIndexes ?? [],
-					index =>
-						!sys.contains(
-							sys.map(
-								value.?fullTextPolicy.?fullTextPaths ?? [],
-								path =>
-									path.path
-							),
-							index.path
+				value.?indexingPolicy.indexingMode == 'consistent'
+					? IsValidIndexConfiguration(
+							value.indexingPolicy!,
+							value.?fullTextPolicy.?fullTextPaths ?? [],
+							value.?vectorEmbeddingPolicy.?vectorEmbeddings ?? []
 						)
-				)) && sys.empty(sys.filter(
-					value.?indexingPolicy.?vectorIndexes ?? [],
-					index =>
-						!sys.contains(
-							sys.map(
-								value.?vectorEmbeddingPolicy.?vectorEmbeddings ?? [],
-								embedding =>
-									embedding.path
-							),
-							index.path
-						) || !sys.empty(sys.filter(
-							value.?vectorEmbeddingPolicy.?vectorEmbeddings ?? [],
-							embedding =>
-								embedding.path == index.path && (index.type == 'flat'
-									? embedding.dimensions > 505
-									: (index.?quantizationByteSize ?? 0) > embedding.dimensions)
-						))
-				)),
+					: value.?indexingPolicy.indexingMode != 'none' || value.?defaultTtl == null,
 			'''
 When indexingMode is "none", defaultTtl must not be specified.
 Each fullTextIndexes path must be present in fullTextPaths.
@@ -423,14 +462,9 @@ When quantizationByteSize is specified, it must be at most the corresponding vec
 			@description('The indexing policy. When omitted, all document paths are indexed automatically.')
 			@validate(
 				value =>
-					value.?indexingMode != 'consistent' || sys.length(sys.filter(
-						sys.concat(
-							value.?includedPaths ?? [],
-							value.?excludedPaths ?? []
-						),
-						item =>
-							item.path == '/*'
-					)) == 1,
+					value.?indexingMode == 'consistent'
+						? HasSingleRootPath(value!)
+						: true,
 				'When indexingMode is "consistent", the root path "/*" must appear exactly once across includedPaths and excludedPaths.'
 			)
 			indexingPolicy: IndexingPolicy?
@@ -468,19 +502,17 @@ When quantizationByteSize is specified, it must be at most the corresponding vec
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
-resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode, which is not available in the 2026-07-15 stable API.
+resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview' existing = {
 	name: parentDatabaseAccountName
-	#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
-	resource sqlDatabases_ 'sqlDatabases@2026-03-15' existing = {
+	resource sqlDatabases_ 'sqlDatabases@2026-07-15' existing = {
 		name: parentSqlDatabaseName
 	}
 }
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // 2026-03-15 is the latest stable API with types in the project's Bicep CLI 0.49.2.
-resource DocumentDB_databaseAccounts_sqlDatabases_containers_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15' = {
+resource DocumentDB_databaseAccounts_sqlDatabases_containers_ 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15' = {
 	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
 	identity: settings.identity
 	location: settings.location

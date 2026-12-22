@@ -34,13 +34,13 @@ type Endpoint =
 @sealed()
 type EndpointAzureSubnet = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].coverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource.')
 	resourceId: string
 	@description('The addresses included in or excluded from the endpoint.')
-	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].scope?
+	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].scope?
 	@description('The endpoint type.')
 	type: 'AzureSubnet'
 }
@@ -62,13 +62,13 @@ type EndpointAzureVM = {
 @sealed()
 type EndpointAzureVMSS = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].coverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Compute/virtualMachineScaleSets resource.')
 	resourceId: string
 	@description('The addresses included in or excluded from the endpoint.')
-	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].scope?
+	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].scope?
 	@description('The endpoint type.')
 	type: 'AzureVMSS'
 }
@@ -77,13 +77,13 @@ type EndpointAzureVMSS = {
 @sealed()
 type EndpointAzureVNet = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].coverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Network/virtualNetworks resource.')
 	resourceId: string
 	@description('The addresses included in or excluded from the endpoint.')
-	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].scope?
+	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].scope?
 	@description('The endpoint type.')
 	type: 'AzureVNet'
 }
@@ -111,7 +111,7 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Network/networkWatchers resource.')
-param parentName resourceInput<'Microsoft.Network/networkWatchers@2026-03-01'>.name
+param parentName resourceInput<'Microsoft.Network/networkWatchers@2026-05-01'>.name
 
 @description('The resource settings.')
 @sealed()
@@ -131,11 +131,11 @@ param settings {
 		@description('The notes associated with the connection monitor.')
 		notes: string?
 		@description('The connection monitor outputs.')
-		outputs: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.outputs?
+		outputs: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.outputs?
 		@description('The connection monitor test configurations.')
-		testConfigurations: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.testConfigurations
+		testConfigurations: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.testConfigurations
 		@description('The connection monitor test groups.')
-		testGroups: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.testGroups
+		testGroups: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.testGroups
 	}
 	@description('The tags.')
 	tags: Common.Tags
@@ -143,13 +143,13 @@ param settings {
 
 /* EXISTING RESOURCES */
 
-resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-03-01' existing = {
+resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-05-01' existing = {
 	name: parentName
 }
 
 /* RESOURCES */
 
-resource Network_networkWatchers_connectionMonitors_ 'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01' = {
+resource Network_networkWatchers_connectionMonitors_ 'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	parent: Network_networkWatchers_

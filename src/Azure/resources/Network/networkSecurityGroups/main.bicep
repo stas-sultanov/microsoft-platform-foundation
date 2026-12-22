@@ -65,7 +65,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_networkSecurityGroups_ 'Microsoft.Network/networkSecurityGroups@2026-03-01' = {
+resource Network_networkSecurityGroups_ 'Microsoft.Network/networkSecurityGroups@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -79,7 +79,7 @@ resource Network_networkSecurityGroups_ 'Microsoft.Network/networkSecurityGroups
 
 // Competing writes to the same network security group can fail with AnotherOperationInProgress, so the rules are deployed one at a time.
 @batchSize(1)
-resource Network_networkSecurityGroups_securityRules_ 'Microsoft.Network/networkSecurityGroups/securityRules@2026-03-01' = [
+resource Network_networkSecurityGroups_securityRules_ 'Microsoft.Network/networkSecurityGroups/securityRules@2026-05-01' = [
 	for item in resources.?securityRules ?? []: {
 		name: item.name
 		parent: Network_networkSecurityGroups_

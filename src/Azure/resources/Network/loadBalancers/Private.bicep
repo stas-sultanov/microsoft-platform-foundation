@@ -324,7 +324,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_loadBalancers_ 'Microsoft.Network/loadBalancers@2026-03-01' = {
+resource Network_loadBalancers_ 'Microsoft.Network/loadBalancers@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {

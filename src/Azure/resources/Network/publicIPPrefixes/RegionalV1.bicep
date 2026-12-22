@@ -38,7 +38,7 @@ type PublicIPPrefixPropertiesInput =
 @sealed()
 type PublicIPPrefixPropertiesIPv4 = {
 	@description('The list of tags associated with the public IP prefix.')
-	ipTags: resourceInput<'Microsoft.Network/publicIPPrefixes@2026-03-01'>.properties.ipTags?
+	ipTags: resourceInput<'Microsoft.Network/publicIPPrefixes@2026-05-01'>.properties.ipTags?
 	@description('The CIDR prefix length.')
 	@minValue(28)
 	@maxValue(31)
@@ -60,7 +60,7 @@ type PublicIPPrefixPropertiesIPv6 = {
 			)),
 		'When Internet routing preference is specified, publicIPAddressVersion must be "IPv4".'
 	)
-	ipTags: resourceInput<'Microsoft.Network/publicIPPrefixes@2026-03-01'>.properties.ipTags?
+	ipTags: resourceInput<'Microsoft.Network/publicIPPrefixes@2026-05-01'>.properties.ipTags?
 	@description('The CIDR prefix length.')
 	@minValue(124)
 	@maxValue(127)
@@ -118,7 +118,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_publicIPPrefixes_ 'Microsoft.Network/publicIPPrefixes@2026-03-01' = {
+resource Network_publicIPPrefixes_ 'Microsoft.Network/publicIPPrefixes@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: settings.properties

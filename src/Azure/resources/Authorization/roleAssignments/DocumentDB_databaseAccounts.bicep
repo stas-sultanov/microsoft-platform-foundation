@@ -19,15 +19,15 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 /* PARAMETERS */
 
 @description('Name of the Microsoft.DocumentDB/databaseAccounts resource.')
-param name resourceInput<'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview'>.name
+param name resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview'>.name
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // The preview version is required for capacityMode; the 2026-04-01-preview Bicep types incorrectly mark locations and databaseAccountOfferType as read-only.
-resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2025-11-01-preview' existing = {
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode, which is not available in the 2026-07-15 stable API.
+resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview' existing = {
 	name: name
 }
 

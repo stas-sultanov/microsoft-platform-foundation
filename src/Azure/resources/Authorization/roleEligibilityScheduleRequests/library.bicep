@@ -26,10 +26,10 @@ type PropertiesInput = {
 @export()
 func CreateProperties(
 	scopeId string,
-	requestType resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview'>.properties.requestType,
-	scheduleInfo resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview'>.properties.scheduleInfo,
+	requestType resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.requestType,
+	scheduleInfo resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.scheduleInfo,
 	request PropertiesInput
-) resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview'>.properties => {
+) resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties => {
 	principalId: request.principalId
 	requestType: requestType
 	roleDefinitionId: az.roleDefinitions(request.roleName).id
@@ -40,10 +40,10 @@ func CreateProperties(
 @export()
 func CreatePropertiesArray(
 	scopeId string,
-	requestType resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview'>.properties.requestType,
-	scheduleInfo resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview'>.properties.scheduleInfo,
+	requestType resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.requestType,
+	scheduleInfo resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.scheduleInfo,
 	requests PropertiesInput[]
-) resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview'>.properties[] =>
+) resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties[] =>
 	sys.map(
 		requests,
 		request =>

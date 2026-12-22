@@ -80,20 +80,20 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_networkSecurityPerimeters_ 'Microsoft.Network/networkSecurityPerimeters@2026-03-01' = {
+resource Network_networkSecurityPerimeters_ 'Microsoft.Network/networkSecurityPerimeters@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {}
 	tags: settings.tags
 }
 
-resource Network_networkSecurityPerimeters_profiles__Default 'Microsoft.Network/networkSecurityPerimeters/profiles@2026-03-01' = {
+resource Network_networkSecurityPerimeters_profiles__Default 'Microsoft.Network/networkSecurityPerimeters/profiles@2026-05-01' = {
 	name: resources.profiles[0].name
 	parent: Network_networkSecurityPerimeters_
 	properties: {}
 }
 
-resource Network_networkSecurityPerimeters_profiles_accessRules__Default 'Microsoft.Network/networkSecurityPerimeters/profiles/accessRules@2026-03-01' = [
+resource Network_networkSecurityPerimeters_profiles_accessRules__Default 'Microsoft.Network/networkSecurityPerimeters/profiles/accessRules@2026-05-01' = [
 	for item in resources.profiles[0].resources.accessRules: {
 		name: item.name
 		parent: Network_networkSecurityPerimeters_profiles__Default
@@ -101,7 +101,7 @@ resource Network_networkSecurityPerimeters_profiles_accessRules__Default 'Micros
 	}
 ]
 
-resource Network_networkSecurityPerimeters_resourceAssociations_ 'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-03-01' = [
+resource Network_networkSecurityPerimeters_resourceAssociations_ 'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-05-01' = [
 	for item in resources.resourceAssociations: {
 		name: item.name
 		parent: Network_networkSecurityPerimeters_

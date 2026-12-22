@@ -108,7 +108,7 @@ R1D020 - Each resource declaration that uses a preview API version MUST have a j
 Example justification when suppressing `use-recent-api-versions`:
 
 ```bicep
-#disable-next-line use-recent-api-versions // The preview version is required for endpointProtocol, metadataSearch, and regionalEndpoints.
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 ```
 
 R1D030 - All references to the same fully qualified resource type MUST use the same API version throughout the Foundation.

@@ -48,15 +48,10 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_localNetworkGateways_ 'Microsoft.Network/localNetworkGateways@2026-03-01' = {
+resource Network_localNetworkGateways_ 'Microsoft.Network/localNetworkGateways@2026-05-01' = {
 	location: settings.location
 	name: settings.name
-	properties: {
-		bgpSettings: settings.properties.?bgpSettings
-		fqdn: settings.properties.?fqdn
-		gatewayIpAddress: settings.properties.?gatewayIpAddress
-		localNetworkAddressSpace: settings.properties.?localNetworkAddressSpace
-	}
+	properties: NetworkLocalNetworkGateways.CreateProperties(settings.properties)
 	tags: settings.tags
 }
 

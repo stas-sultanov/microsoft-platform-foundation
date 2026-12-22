@@ -39,7 +39,7 @@ type CreationData =
 @sealed()
 type CreationDataFromImageGallery = {
 	@description('The selected image source, deployed as the FromImage create option.')
-	createOption: 'FromImageGallery'
+	createOption: 'FromImage.Gallery'
 	@description('The pinned Azure Compute Gallery image version.')
 	@validate(
 		value =>
@@ -56,7 +56,7 @@ type CreationDataFromImageGallery = {
 @sealed()
 type CreationDataFromImageMarketplace = {
 	@description('The selected image source, deployed as the FromImage create option.')
-	createOption: 'FromImageMarketplace'
+	createOption: 'FromImage.Marketplace'
 	@description('The pinned Azure Marketplace platform image without a purchase plan.')
 	@validate(
 		value =>
@@ -145,9 +145,8 @@ resource Compute_disks_ 'Microsoft.Compute/disks@2026-03-02' = {
 	name: settings.name
 	properties: {
 		creationData: {
+			...settings.properties.creationData
 			createOption: 'FromImage'
-			galleryImageReference: settings.properties.creationData.?galleryImageReference
-			imageReference: settings.properties.creationData.?imageReference
 		}
 		dataAccessAuthMode: 'AzureActiveDirectory'
 		diskSizeGB: settings.properties.?diskSizeGB

@@ -15,7 +15,7 @@ metadata kind = 'Library'
 @sealed()
 type SecurityRuleResource = {
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkSecurityGroups/securityRules@2026-03-01'>.name
+	name: resourceInput<'Microsoft.Network/networkSecurityGroups/securityRules@2026-05-01'>.name
 	@description('The properties.')
-	properties: resourceInput<'Microsoft.Network/networkSecurityGroups/securityRules@2026-03-01'>.properties
+	properties: resourceInput<'Microsoft.Network/networkSecurityGroups/securityRules@2026-05-01'>.properties
 }

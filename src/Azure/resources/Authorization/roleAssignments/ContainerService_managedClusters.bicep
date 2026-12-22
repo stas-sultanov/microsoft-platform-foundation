@@ -19,14 +19,14 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 /* PARAMETERS */
 
 @description('Name of the Microsoft.ContainerService/managedClusters resource.')
-param name resourceInput<'Microsoft.ContainerService/managedClusters@2026-08-01'>.name
+param name resourceInput<'Microsoft.ContainerService/managedClusters@2026-09-01'>.name
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
 
 /* EXISTING RESOURCES */
 
-resource ContainerService_managedClusters_ 'Microsoft.ContainerService/managedClusters@2026-08-01' existing = {
+resource ContainerService_managedClusters_ 'Microsoft.ContainerService/managedClusters@2026-09-01' existing = {
 	name: name
 }
 

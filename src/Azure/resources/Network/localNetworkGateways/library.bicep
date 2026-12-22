@@ -5,7 +5,7 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provides reusable types for Microsoft.Network/localNetworkGateways resources.'
+metadata description = 'Provides reusable types and functions for Microsoft.Network/localNetworkGateways resources.'
 metadata kind = 'Library'
 
 /* TYPES */
@@ -43,6 +43,16 @@ type BgpSettings = {
 	peerWeight: int?
 }
 
+@description('The address space of the local network site.')
+@sealed()
+type LocalNetworkAddressSpace = {
+	@description('The address prefixes in CIDR notation.')
+	@minLength(1)
+	addressPrefixes: string[]
+}
+
+/* TYPES - PropertiesInput */
+
 @description('The local network gateway properties for one of the supported BGP and endpoint configurations.')
 @discriminator('configuration')
 @export()
@@ -64,7 +74,7 @@ type PropertiesInputBgpWithFqdn = {
 	@minLength(1)
 	fqdn: string
 	@description('The address space of the local network site.')
-	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace?
+	localNetworkAddressSpace: LocalNetworkAddressSpace?
 }
 
 @description('A local network gateway using BGP and an IP address endpoint.')
@@ -78,7 +88,7 @@ type PropertiesInputBgpWithIp = {
 	@minLength(1)
 	gatewayIpAddress: string
 	@description('The address space of the local network site.')
-	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace?
+	localNetworkAddressSpace: LocalNetworkAddressSpace?
 }
 
 @description('A local network gateway using static routing and an FQDN endpoint.')
@@ -90,12 +100,7 @@ type PropertiesInputStaticWithFqdn = {
 	@minLength(1)
 	fqdn: string
 	@description('The address space of the local network site.')
-	@validate(
-		value =>
-			!sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
-		'At least one of addressPrefixes or ipamPoolPrefixAllocations must be nonempty.'
-	)
-	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace
+	localNetworkAddressSpace: LocalNetworkAddressSpace
 }
 
 @description('A local network gateway using static routing and an IP address endpoint.')
@@ -107,10 +112,18 @@ type PropertiesInputStaticWithIp = {
 	@minLength(1)
 	gatewayIpAddress: string
 	@description('The address space of the local network site.')
-	@validate(
-		value =>
-			!sys.empty(value.?addressPrefixes ?? []) || !sys.empty(value.?ipamPoolPrefixAllocations ?? []),
-		'At least one of addressPrefixes or ipamPoolPrefixAllocations must be nonempty.'
-	)
-	localNetworkAddressSpace: resourceInput<'Microsoft.Network/localNetworkGateways@2026-03-01'>.properties.localNetworkAddressSpace
+	localNetworkAddressSpace: LocalNetworkAddressSpace
+}
+
+/* FUNCTIONS */
+
+@description('Creates local network gateway properties without the configuration discriminator.')
+@export()
+func CreateProperties(
+	input resourceInput<'Microsoft.Network/localNetworkGateways@2026-05-01'>.properties
+) resourceInput<'Microsoft.Network/localNetworkGateways@2026-05-01'>.properties => {
+	bgpSettings: input.?bgpSettings
+	fqdn: input.?fqdn
+	gatewayIpAddress: input.?gatewayIpAddress
+	localNetworkAddressSpace: input.?localNetworkAddressSpace
 }

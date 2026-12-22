@@ -44,7 +44,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-03-01' = {
+resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {}

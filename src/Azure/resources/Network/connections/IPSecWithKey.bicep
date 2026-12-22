@@ -61,7 +61,7 @@ type ConnectionPropertiesInput = {
 	@description('The ID of the Microsoft.KeyVault/vaults/secrets resource.')
 	sharedKeyKeyVaultId: string
 	@description('The custom traffic selector policies, configured independently of usePolicyBasedTrafficSelectors.')
-	trafficSelectorPolicies: resourceInput<'Microsoft.Network/connections@2026-03-01'>.properties.trafficSelectorPolicies?
+	trafficSelectorPolicies: resourceInput<'Microsoft.Network/connections@2026-05-01'>.properties.trafficSelectorPolicies?
 	@description('Specifies whether policy-based traffic selectors are enabled for this connection.')
 	usePolicyBasedTrafficSelectors: bool?
 	@description('The reference to the primary Microsoft.Network/virtualNetworkGateways resource.')
@@ -116,7 +116,7 @@ resource KeyVault_vaults_ 'Microsoft.KeyVault/vaults@2026-05-15' existing = {
 	)
 }
 
-resource Network_connections_ 'Microsoft.Network/connections@2026-03-01' existing = {
+resource Network_connections_ 'Microsoft.Network/connections@2026-05-01' existing = {
 	dependsOn: [
 		Network_connections_Module_
 	]

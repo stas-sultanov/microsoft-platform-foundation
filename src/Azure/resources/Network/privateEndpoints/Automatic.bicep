@@ -159,7 +159,7 @@ param settings {
 
 /* EXISTING RESOURCES */
 
-resource Network_networkInterfaces_ 'Microsoft.Network/networkInterfaces@2026-03-01' existing = {
+resource Network_networkInterfaces_ 'Microsoft.Network/networkInterfaces@2026-05-01' existing = {
 	name: settings.properties.customNetworkInterfaceName
 	dependsOn: [
 		Network_privateEndpoints_
@@ -168,7 +168,7 @@ resource Network_networkInterfaces_ 'Microsoft.Network/networkInterfaces@2026-03
 
 /* RESOURCES */
 
-resource Network_privateEndpoints_ 'Microsoft.Network/privateEndpoints@2026-03-01' = {
+resource Network_privateEndpoints_ 'Microsoft.Network/privateEndpoints@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -183,7 +183,7 @@ resource Network_privateEndpoints_ 'Microsoft.Network/privateEndpoints@2026-03-0
 	tags: settings.tags
 }
 
-resource Network_privateEndpoints_privateDnsZoneGroups_ 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2026-03-01' = [
+resource Network_privateEndpoints_privateDnsZoneGroups_ 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2026-05-01' = [
 	for item in resources.privateDnsZoneGroups: {
 		name: item.name
 		parent: Network_privateEndpoints_

@@ -37,7 +37,7 @@ param settings {
 	@maxLength(80)
 	name: string
 	@description('The configurable properties, excluding the shared key.')
-	properties: resourceInput<'Microsoft.Network/connections@2026-03-01'>.properties
+	properties: resourceInput<'Microsoft.Network/connections@2026-05-01'>.properties
 	@description('The tags.')
 	tags: Common.Tags
 }
@@ -48,7 +48,7 @@ param sharedKey string
 
 /* RESOURCES */
 
-resource Network_connections_ 'Microsoft.Network/connections@2026-03-01' = {
+resource Network_connections_ 'Microsoft.Network/connections@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {

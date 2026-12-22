@@ -36,7 +36,7 @@ type DdosSettings = {
 	@description('The DDoS protection plan associated with the public IP address.')
 	ddosProtectionPlan: Common.ReferenceById?
 	@description('The DDoS protection mode.')
-	protectionMode: resourceInput<'Microsoft.Network/publicIPAddresses@2026-03-01'>.properties.ddosSettings.protectionMode?
+	protectionMode: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.ddosSettings.protectionMode?
 }
 
 @description('The configurable properties for a regional public IP address.')
@@ -57,16 +57,16 @@ type PublicIPAddressPropertiesIPv4 = {
 		@minLength(1)
 		domainNameLabel: string
 		@description('The reuse scope for the generated domain name label. Can only be set at creation.')
-		domainNameLabelScope: resourceInput<'Microsoft.Network/publicIPAddresses@2026-03-01'>.properties.dnsSettings.domainNameLabelScope
+		domainNameLabelScope: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.dnsSettings.domainNameLabelScope
 		@description('The reverse FQDN used to create an IPv4 PTR record.')
-		reverseFqdn: resourceInput<'Microsoft.Network/publicIPAddresses@2026-03-01'>.properties.dnsSettings.reverseFqdn?
+		reverseFqdn: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.dnsSettings.reverseFqdn?
 	}?
 	@description('The inbound idle timeout in minutes.')
 	@minValue(4)
 	@maxValue(30)
 	idleTimeoutInMinutes: int?
 	@description('The list of tags associated with the public IP address.')
-	ipTags: resourceInput<'Microsoft.Network/publicIPAddresses@2026-03-01'>.properties.ipTags?
+	ipTags: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.ipTags?
 	@description('The public IP address version.')
 	publicIPAddressVersion: 'IPv4'
 	@description('The public IP prefix this public IP address should be allocated from.')
@@ -85,7 +85,7 @@ type PublicIPAddressPropertiesIPv6 = {
 		@minLength(1)
 		domainNameLabel: string
 		@description('The reuse scope for the generated domain name label. Can only be set at creation.')
-		domainNameLabelScope: resourceInput<'Microsoft.Network/publicIPAddresses@2026-03-01'>.properties.dnsSettings.domainNameLabelScope
+		domainNameLabelScope: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.dnsSettings.domainNameLabelScope
 	}?
 	@description('The list of tags associated with the public IP address. Internet routing preference is not supported for IPv6.')
 	@validate(
@@ -97,7 +97,7 @@ type PublicIPAddressPropertiesIPv6 = {
 			)),
 		'When Internet routing preference is specified, publicIPAddressVersion must be "IPv4".'
 	)
-	ipTags: resourceInput<'Microsoft.Network/publicIPAddresses@2026-03-01'>.properties.ipTags?
+	ipTags: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.ipTags?
 	@description('The public IP address version.')
 	publicIPAddressVersion: 'IPv6'
 	@description('The public IP prefix this public IP address should be allocated from.')
@@ -162,7 +162,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_publicIPAddresses_ 'Microsoft.Network/publicIPAddresses@2026-03-01' = {
+resource Network_publicIPAddresses_ 'Microsoft.Network/publicIPAddresses@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {

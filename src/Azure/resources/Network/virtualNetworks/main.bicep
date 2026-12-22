@@ -53,27 +53,27 @@ param settings {
 	)
 	properties: {
 		@description('Address space contains an array of IP address ranges that can be used by subnets in the virtual network.')
-		addressSpace: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.properties.addressSpace?
+		addressSpace: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.addressSpace?
 		@description('The BGP community associated with the virtual network.')
-		bgpCommunities: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.properties.bgpCommunities?
+		bgpCommunities: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.bgpCommunities?
 		@description('The DDoS protection plan associated with the virtual network.')
 		ddosProtectionPlan: Common.ReferenceById?
 		@description('The DHCP options associated with the virtual network.')
-		dhcpOptions: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.properties.dhcpOptions?
+		dhcpOptions: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.dhcpOptions?
 		@description('Specifies whether DDoS protection is enabled for all protected resources in the virtual network. Requires: ddosProtectionPlan.')
 		enableDdosProtection: bool?
 		@description('Specifies whether VM protection is enabled for all subnets in the virtual network.')
 		enableVmProtection: bool?
 		@description('The encryption settings for the virtual network.')
-		encryption: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.properties.encryption?
+		encryption: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.encryption?
 		@description('The flow timeout for the virtual network in minutes.')
 		flowTimeoutInMinutes: int?
 		@description('The IP allocations associated with the virtual network.')
 		ipAllocations: Common.ReferenceById[]?
 		@description('Specifies whether private endpoint network policies are enabled for the virtual network.')
-		privateEndpointVNetPolicies: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.properties.privateEndpointVNetPolicies?
+		privateEndpointVNetPolicies: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.privateEndpointVNetPolicies?
 		@description('A configurable list of summarized gateway prefixes advertised for the virtual network.')
-		summarizedGatewayPrefixes: resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.properties.summarizedGatewayPrefixes?
+		summarizedGatewayPrefixes: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.summarizedGatewayPrefixes?
 	}
 	@description('The tags.')
 	tags: Common.Tags
@@ -81,7 +81,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_virtualNetworks_ 'Microsoft.Network/virtualNetworks@2026-03-01' = {
+resource Network_virtualNetworks_ 'Microsoft.Network/virtualNetworks@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: settings.properties

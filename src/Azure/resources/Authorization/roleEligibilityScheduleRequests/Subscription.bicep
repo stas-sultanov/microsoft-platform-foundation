@@ -15,7 +15,7 @@ targetScope = 'subscription'
 /* PARAMETERS */
 
 @description('Collection of role eligibility schedule request properties.')
-param requestsProperties resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2024-09-01-preview'>.properties[]
+param requestsProperties resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties[]
 
 /* VARIABLES */
 

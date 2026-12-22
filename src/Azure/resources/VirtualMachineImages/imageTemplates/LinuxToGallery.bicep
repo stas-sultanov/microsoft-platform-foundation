@@ -26,6 +26,28 @@ import * as Common from '../../library.bicep'
 
 import * as ImageTemplates from './library.bicep'
 
+/* FUNCTIONS */
+
+@description('Checks whether the platform image resolves to the latest version at build time.')
+func IsLatestPlatformImage(
+	source ImageTemplates.ImageTemplateSourcePlatformImage
+) bool =>
+	sys.toLower(source.?version ?? '') == 'latest'
+
+@description('Checks whether the gallery source tracks the latest version of an image that is not a distribution target.')
+func IsValidGalleryTriggerSource(
+	source ImageTemplates.ImageTemplateSourceSharedImageVersion,
+	distribute ImageTemplates.ImageTemplateDistributorSharedImage[]
+) bool =>
+	sys.endsWith(
+		sys.toLower(source.imageVersionId),
+		'/versions/latest'
+	) && sys.empty(sys.filter(
+		distribute,
+		distributor =>
+			sys.toLower('${distributor.galleryImageId}/versions/latest') == sys.toLower(source.imageVersionId)
+	))
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -41,14 +63,14 @@ param extensions {
 @sealed()
 @validate(
 	value =>
-		value.?triggers == null || sys.empty(value.?triggers) || (settings.properties.source.type == 'PlatformImage' && sys.toLower(settings.properties.source.?version ?? '') == 'latest') || (settings.properties.source.type == 'SharedImageVersion' && sys.endsWith(
-			sys.toLower(settings.properties.source.?imageVersionId ?? ''),
-			'/versions/latest'
-		) && sys.empty(sys.filter(
-			settings.properties.distribute,
-			distributor =>
-				sys.toLower('${distributor.galleryImageId}/versions/latest') == sys.toLower(settings.properties.source.?imageVersionId ?? '')
-		))),
+		sys.empty(value.?triggers ?? []) || (settings.properties.source.type == 'PlatformImage'
+			? IsLatestPlatformImage(settings.properties.source)
+			: settings.properties.source.type == 'SharedImageVersion'
+					? IsValidGalleryTriggerSource(
+							settings.properties.source,
+							settings.properties.distribute
+						)
+					: false),
 	'When triggers is specified, source must be a PlatformImage with version "latest" or a SharedImageVersion with imageVersionId ending in "/versions/latest".\nWhen triggers is specified and source is a SharedImageVersion, galleryImageId values must differ from the source image definition ID.'
 )
 param resources {
@@ -128,7 +150,7 @@ param settings {
 		@description('Specifies optimization to be performed on the image.')
 		optimize: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.optimize?
 		@description('Specifies the properties used to describe the source image.')
-		source: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.source
+		source: ImageTemplates.ImageTemplateSource
 		@description('The ID of the Microsoft.Resources/resourceGroups resource.')
 		stagingResourceGroup: string
 		@description('Configuration options and validations to be performed on the resulting image.')

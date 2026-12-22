@@ -131,7 +131,7 @@ param settings {
 
 /* RESOURCES */
 
-resource Network_virtualNetworkGateways_ 'Microsoft.Network/virtualNetworkGateways@2026-03-01' = {
+resource Network_virtualNetworkGateways_ 'Microsoft.Network/virtualNetworkGateways@2026-05-01' = {
 	identity: settings.identity
 	location: settings.location
 	name: settings.name
@@ -176,7 +176,7 @@ resource Network_virtualNetworkGateways_ 'Microsoft.Network/virtualNetworkGatewa
 
 // NAT rule writes update the same gateway, so deploy them one at a time.
 @batchSize(1)
-resource Network_virtualNetworkGateways_natRules_ 'Microsoft.Network/virtualNetworkGateways/natRules@2026-03-01' = [
+resource Network_virtualNetworkGateways_natRules_ 'Microsoft.Network/virtualNetworkGateways/natRules@2026-05-01' = [
 	for item in resources.?natRules ?? []: {
 		name: item.name
 		parent: Network_virtualNetworkGateways_

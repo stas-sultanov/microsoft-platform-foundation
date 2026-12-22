@@ -106,6 +106,63 @@ type ImageTemplateDistributorSharedImageTargetRegion = {
 		| null
 }
 
+/* TYPES - ImageTemplateSource */
+
+@description('The source image for the build.')
+@discriminator('type')
+@export()
+@sealed()
+type ImageTemplateSource =
+	| ImageTemplateSourceManagedImage
+	| ImageTemplateSourcePlatformImage
+	| ImageTemplateSourceSharedImageVersion
+
+@description('A managed image in the subscription.')
+@export()
+@sealed()
+type ImageTemplateSourceManagedImage = {
+	@description('The ID of the Microsoft.Compute/images resource.')
+	imageId: string
+	@description('The image source type.')
+	type: 'ManagedImage'
+}
+
+@description('An Azure Marketplace platform image.')
+@export()
+@sealed()
+type ImageTemplateSourcePlatformImage = {
+	@description('The platform image offer.')
+	offer: string?
+	@description('The purchase plan for the platform image.')
+	@sealed()
+	planInfo: {
+		@description('The purchase plan name.')
+		planName: string
+		@description('The purchase plan product.')
+		planProduct: string
+		@description('The purchase plan publisher.')
+		planPublisher: string
+	}?
+	@description('The platform image publisher.')
+	publisher: string?
+	@description('The platform image SKU.')
+	sku: string?
+	@description('The image source type.')
+	type: 'PlatformImage'
+	@description('The platform image version. Use "latest" to resolve the version at build time.')
+	version: string?
+}
+
+@description('An image version in Azure Compute Gallery.')
+@export()
+@sealed()
+type ImageTemplateSourceSharedImageVersion = {
+	@description('The ID of the Microsoft.Compute/galleries/images/versions resource.')
+	imageVersionId: string
+	@description('The image source type.')
+	type: 'SharedImageVersion'
+}
+
 /* TYPES - PipelineStep */
 
 @description('A pipeline step.')
