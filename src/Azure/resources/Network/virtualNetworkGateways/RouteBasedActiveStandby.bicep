@@ -48,7 +48,7 @@ param extensions {
 	}
 	@sealed()
 	Maintenance: {
-		configurationAssignments: MaintenanceConfigurationAssignments.Resource[]
+		configurationAssignments: MaintenanceConfigurationAssignments.StaticResource[]
 	}
 }
 

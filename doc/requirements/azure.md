@@ -193,15 +193,15 @@ R1G010 - Modules MUST NOT declare outputs.
 
 R1H110 - A type name MUST end in `Resource` if and only if the type represents complete resource settings that match the resource schema and require no translation or completion.
 
-R1H11A - Resource settings types MUST be named `Resource` or `ResourceInput` for the module's own resource type and `<Type>Resource` or `<Type>ResourceInput` for its descendants.
+R1H11A - Resource settings types MUST be named `Resource`, `ResourceInput`, `<Kind>Resource`, or `<Kind>ResourceInput` for the module's own resource type and `<Type>Resource` or `<Type>ResourceInput` for its descendants.
 
 R1H120 - Types representing only the properties defined by the resource schema MAY use `Properties` or `<Kind>Properties`.
 
 ### 2. Type Usage
 
-R1H210 - Consumers of `Resource` and `<Type>Resource` types MAY supply deployment context such as `parent`, `scope`, or `location` inherited from the parent or scoped resource.
+R1H210 - Consumers of types ending in `Resource` MAY supply deployment context such as `parent`, `scope`, or `location` inherited from the parent or scoped resource.
 
-R1H220 - `ResourceInput` and `<Type>ResourceInput` types MUST preserve the structure of the corresponding `Resource` or `<Type>Resource` type. They MAY omit fields supplied during provisioning.
+R1H220 - Types ending in `ResourceInput` MUST preserve the structure of the corresponding type ending in `Resource`. They MAY omit fields supplied during provisioning.
 
 R1H230 - Modules MAY declare resource settings types only for the resource type identified by their directory and its descendants.
 

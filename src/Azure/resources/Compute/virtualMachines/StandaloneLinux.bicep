@@ -113,16 +113,7 @@ param extensions {
 	Maintenance: {
 		@description('At least one scheduled InGuestPatch assignment.')
 		@minLength(1)
-		@validate(
-			value =>
-				sys.length(sys.filter(
-					value,
-					item =>
-						sys.empty(item.properties.?maintenanceConfigurationId)
-				)) == 0,
-			'Each assignment must reference a maintenance configuration.'
-		)
-		configurationAssignments: MaintenanceConfigurationAssignments.Resource[]
+		configurationAssignments: MaintenanceConfigurationAssignments.StaticResource[]
 	}
 }
 
@@ -344,7 +335,7 @@ resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@202
 ]
 
 resource Maintenance_configurationAssignments_ 'Microsoft.Maintenance/configurationAssignments@2023-04-01' = [
-	for item in extensions.?Maintenance.configurationAssignments ?? []: {
+	for item in extensions.Maintenance.configurationAssignments: {
 		location: settings.location
 		name: item.name
 		properties: item.properties

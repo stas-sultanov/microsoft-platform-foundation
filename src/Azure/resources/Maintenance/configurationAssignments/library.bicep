@@ -10,13 +10,18 @@ metadata kind = 'Library'
 
 /* TYPES */
 
-@description('The configuration of a Microsoft.Maintenance/configurationAssignments resource.')
+@description('A static maintenance configuration assignment to a specific resource.')
 @export()
 @sealed()
-type Resource = {
+type StaticResource = {
 	@description('The name.')
 	@minLength(1)
 	name: string
-	@description('The properties.')
-	properties: resourceInput<'Microsoft.Maintenance/configurationAssignments@2023-04-01'>.properties
+	@description('The configurable properties.')
+	@sealed()
+	properties: {
+		@description('The ID of the Microsoft.Maintenance/maintenanceConfigurations resource.')
+		@minLength(1)
+		maintenanceConfigurationId: string
+	}
 }
