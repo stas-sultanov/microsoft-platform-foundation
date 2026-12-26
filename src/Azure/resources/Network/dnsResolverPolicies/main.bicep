@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/dnsResolverPolicies resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/dnsResolverPolicies resource.
+
+Decisions:
+- Manage DNS security rules and virtual network links as separate child collections.
+- Use the policy location for both collections and allow individual child tags.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

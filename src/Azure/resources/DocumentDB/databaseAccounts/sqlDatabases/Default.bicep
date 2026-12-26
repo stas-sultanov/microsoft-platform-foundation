@@ -9,7 +9,9 @@ metadata description = '''
 Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases resource for a new SQL database.
 
 Decisions:
-- Default Provision.
+- Use the "Default" create mode.
+- Use the database name as its data-plane ID.
+- Allow shared database throughput with either manual provisioning or autoscale, but not both.
 '''
 metadata kind = 'ResourceSpec'
 

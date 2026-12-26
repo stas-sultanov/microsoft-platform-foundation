@@ -6,13 +6,16 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Compute/disks resource for a Trusted Launch Linux OS disk created from a pinned platform image or Azure Compute Gallery image version.
+Provisions a Microsoft.Compute/disks resource for a Linux OS disk created from an image.
 
 Decisions:
-- The consumer verifies that the image supports Linux, Generation 2, and Trusted Launch and has no Marketplace purchase plan.
-- Leaves disk performance tier, bursting, and sharing to platform defaults.
-- Does not support private disk import or export through disk access.
-- Entra-authorized disk import and export is incompatible with Azure Backup and Azure Site Recovery.
+- Use Generation 2 with Trusted Launch.
+- Require a pinned image version ID from Azure Compute Gallery or Azure Marketplace.
+- Exclude images that require a Marketplace purchase plan.
+- Limit storage to Standard SSD and Premium SSD disks with local or zone redundancy.
+- Use the image size unless a disk size is specified.
+- Leave performance tier, bursting, and disk sharing at platform defaults.
+- Allow disk import and export on all networks when public access is enabled and on none otherwise.
 '''
 metadata kind = 'ResourceSpec'
 

@@ -9,8 +9,9 @@ metadata description = '''
 Provisions a Microsoft.Insights/components resource for monitoring backend services.
 
 Decisions:
-- Uses workspace-based Application Insights.
-- Sets the application type to "web".
+- Use workspace-based Application Insights with an existing Log Analytics workspace.
+- Set both the component kind and application type to "web".
+- Require an explicit IP masking choice.
 '''
 metadata kind = 'ResourceSpec'
 

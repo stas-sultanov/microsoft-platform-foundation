@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Compute/galleries/applications resource.'
+metadata description = '''
+Provisions a Microsoft.Compute/galleries/applications resource.
+
+Decisions:
+- Define the application separately from its versions.
+- Require an application description and target operating system.
+- Allow custom actions with names unique within the application.
+- Require each action parameter to describe its purpose and state whether it is mandatory.
+- Allow default values only for string parameters.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

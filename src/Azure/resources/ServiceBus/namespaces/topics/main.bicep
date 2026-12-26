@@ -5,7 +5,15 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ServiceBus/namespaces/topics resource'
+metadata description = '''
+Provisions a Microsoft.ServiceBus/namespaces/topics resource.
+
+Decisions:
+- Provision subscriptions separately from the topic.
+- Leave topic behavior and size limits at service defaults unless explicitly configured.
+- Allow automatic deletion after at least five minutes of inactivity.
+- Allow a custom duplicate detection window.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

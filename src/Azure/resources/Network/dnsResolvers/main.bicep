@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a DNS Resolver and Inbound Endpoints and Outbound Endpoints.'
+metadata description = '''
+Provisions a Microsoft.Network/dnsResolvers resource.
+
+Decisions:
+- Manage inbound and outbound endpoints as separate child collections.
+- Use the resolver location for all endpoints and allow individual endpoint tags.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

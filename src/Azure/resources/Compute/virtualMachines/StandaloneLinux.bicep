@@ -6,22 +6,30 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Compute/virtualMachines resource for a security-hardened standalone Linux virtual machine with an existing managed OS disk and consumer-selected extensions.
+Provisions a Microsoft.Compute/virtualMachines resource for a standalone Linux VM.
 
 Decisions:
-- Uses regular priority without an availability set or virtual machine scale set.
-- Attaches existing disks and network interfaces, detaching them when the VM is deleted. The first network interface is primary.
-- The consumer verifies that the OS disk has Linux, the Azure VM agent, disabled password authentication, and compatibility with Trusted Launch and the VM size.
-- Configures patching without provisioning a local account or SSH key.
-- When enabling the Metadata Security Protocol (MSP), the consumer selects the IMDS and WireServer modes, verifies OS and regional support, and registers Microsoft.Compute/ProxyAgentPreview. MSP is incompatible with Azure Backup.
-- The consumer must install the Linux Guest Proxy Agent before enabling MSP. The platform does not install it automatically.
-- Uses customer-scheduled InGuestPatch maintenance and reboots only when required.
-- Installs only the extensions listed in resources.extensions, in array order. The consumer must include AADSSHLoginForLinux for Entra SSH access, AzureMonitorLinuxAgent for monitoring, and GuestAttestation for boot integrity monitoring.
-- Guest Attestation requires outbound access to Azure Attestation.
-- Azure Monitor Agent data collection requires a data collection rule.
-- The consumer must use no caching for data disks larger than 4095 GiB.
-- The consumer verifies that the selected size supports the OS disk architecture and controller, the number of disks and NICs, and the deployment region and zone.
-- The consumer grants the VM identities access to any extension downloads and Key Vault certificate secrets before the extensions run.
+- Use regular priority without an availability set or scale set.
+- Allow deployment with or without a specified availability zone.
+- Allow placement in an existing capacity reservation group.
+- Require a system-assigned identity and allow additional user-assigned identities.
+- Attach an existing managed Linux OS disk and optional existing managed data disks.
+- Require an explicit caching mode for each disk.
+- Attach existing network interfaces and make the first one primary.
+- Retain all disks and network interfaces when deleting the VM.
+- Skip local account and SSH key provisioning.
+- Use Trusted Launch with Secure Boot and vTPM enabled.
+- Require separate IMDS and WireServer modes when Metadata Security Protocol is enabled and reject both otherwise.
+- Disable automatic installation of the Guest Proxy Agent extension.
+- Enable managed boot diagnostics.
+- Use platform-managed patch assessment and installation with customer-defined schedules.
+- Require at least one static InGuestPatch maintenance assignment.
+- Reboot after patching only when required.
+- Allow gallery applications.
+- Require AADSSHLoginForLinux, AzureMonitorLinuxAgent, and GuestAttestation extensions.
+- Install only the specified VM extensions, one at a time in the supplied order.
+- Apply the VM tags to each VM extension.
+- Support VM-scoped data collection rule associations.
 '''
 metadata kind = 'ResourceSpec'
 

@@ -6,11 +6,13 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/publicIPPrefixes resource for regional Standard v1 static IP address allocation with extensions.
+Provisions a Microsoft.Network/publicIPPrefixes resource for a regional Standard v1 public IP prefix.
 
 Decisions:
-- Regional Standard SKU and static prefix allocation are fixed for this spec.
-- Prefix length and public IP prefix properties are consumer-configured through the module parameters.
+- Use the regional Standard v1 SKU.
+- Require an explicit address family and a matching prefix length.
+- Support zonal, zone-redundant, and unspecified placement.
+- Limit Internet routing preference to IPv4 prefixes.
 '''
 metadata kind = 'ResourceSpec'
 

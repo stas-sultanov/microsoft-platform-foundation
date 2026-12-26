@@ -9,9 +9,12 @@ metadata description = '''
 Provisions a Microsoft.Insights/dataCollectionRules resource for direct log ingestion.
 
 Decisions:
-- Routes a single input stream to one Log Analytics workspace.
-- Uses "Custom-Direct" as the input stream. The consumer specifies the output stream for the destination table.
-- The consumer must supply a KQL transformation that produces the target table schema.
+- Use a single input stream named "Custom-Direct".
+- Require a nonempty schema with unique column names.
+- Require one KQL transformation and an explicit output stream.
+- Route the transformed stream to a single Log Analytics workspace.
+- Allow a dedicated data collection endpoint.
+- Retry deployment on "InvalidOutputTable".
 '''
 metadata kind = 'ResourceSpec'
 

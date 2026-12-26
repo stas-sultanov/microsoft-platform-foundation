@@ -6,12 +6,17 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.DocumentDB/databaseAccounts resource for a provisioned throughput DocumentDB account.
+Provisions a Microsoft.DocumentDB/databaseAccounts resource for a new Azure Cosmos DB for NoSQL account.
 
 Decisions:
-- Default Provision.
-- Provisioned throughput.
-- GlobalDocumentDB account kind.
+- Use the "Default" create mode.
+- Use the "GlobalDocumentDB" account kind with the Standard offer.
+- Use provisioned throughput with an optional account-wide limit.
+- Require an explicit backup mode and allow mode-specific settings to be omitted.
+- Require an explicit consistency level with staleness limits only for bounded staleness.
+- Require a list of distinct regions starting with the account location.
+- Assign failover priorities in list order, starting at zero.
+- Require an explicit zone redundancy setting for each region.
 '''
 metadata kind = 'ResourceSpec'
 

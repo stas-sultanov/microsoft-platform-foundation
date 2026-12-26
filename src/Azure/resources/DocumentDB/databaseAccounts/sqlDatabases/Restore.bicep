@@ -9,7 +9,11 @@ metadata description = '''
 Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases resource for point-in-time recovery of a deleted SQL database.
 
 Decisions:
-- Restore Provision.
+- Use the "Restore" create mode.
+- Use the database name as its data-plane ID.
+- Require the restorable account resource ID and a UTC restore point.
+- Allow the restore to disable time to live (TTL).
+- Restore without overriding location, identity, tags, or throughput.
 '''
 metadata kind = 'ResourceSpec'
 

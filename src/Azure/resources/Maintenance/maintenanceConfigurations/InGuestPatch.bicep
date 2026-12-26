@@ -6,11 +6,13 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Maintenance/maintenanceConfigurations resource for in-guest patching.
+Provisions a Microsoft.Maintenance/maintenanceConfigurations resource for scheduled Linux guest patching.
 
 Decisions:
-- Uses the InGuestPatch scope, user mode, and a four-hour maintenance window.
-- Installs Critical, Other, and Security Linux patches and reboots if required.
+- Use the InGuestPatch scope in user mode.
+- Use a four-hour window with a configurable recurrence.
+- Install all Linux patch classifications.
+- Reboot only when required.
 '''
 metadata kind = 'ResourceSpec'
 

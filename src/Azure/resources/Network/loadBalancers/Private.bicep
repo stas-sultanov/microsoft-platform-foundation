@@ -6,13 +6,17 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/loadBalancers resource for a private Standard regional load balancer with NIC-based backend pools.
+Provisions a Microsoft.Network/loadBalancers resource for private load balancing with NIC-based backend pools.
 
 Decisions:
-- Backend pool membership must be configured through network interfaces in the deployment subscription and frontend virtual network.
-- Empty backend address pools and omitted optional load balancer property collections are assigned null.
-- Frontend IP configuration, backend address pool, and probe references are resolved within this load balancer.
-- Omitted optional inbound NAT and load balancing rule properties are assigned null.
+- Use the regional Standard SKU.
+- Require at least one private frontend and place all frontends in the same subnet.
+- Allow static or dynamic private addresses with independent zone selection per frontend.
+- Manage backend pool membership through network interfaces rather than backend IP lists.
+- Resolve frontend, backend pool, and probe names within this load balancer.
+- Allow inbound NAT rules to target a single port or a port range backed by a pool.
+- Support high availability ports for all-protocol load balancing.
+- Treat an empty backend pool collection as omitted.
 '''
 metadata kind = 'ResourceSpec'
 

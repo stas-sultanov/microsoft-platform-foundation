@@ -9,7 +9,21 @@ metadata description = '''
 Provisions a Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers resource for a new SQL container.
 
 Decisions:
-- Default Provision.
+- Use the "Default" create mode.
+- Use the container name as its data-plane ID.
+- Allow dedicated container throughput with either manual provisioning or autoscale, but not both.
+- Require an explicit partition key version and restrict hierarchical keys to version 2.
+- Allow computed properties with unique, non-reserved names.
+- Support unique keys spanning multiple paths.
+- Allow an optional stored procedure for custom conflict resolution.
+- Allow a custom comparison path for last-writer-wins conflict resolution.
+- Keep automatic indexing of all paths unless an indexing policy is specified.
+- Require the root path to appear exactly once across included and excluded paths for consistent indexing.
+- Support composite and spatial indexes under consistent indexing.
+- Reject a default time to live when indexing is disabled.
+- Require a default language and a language per path for full-text search.
+- Require each full-text index to match a declared full-text path.
+- Require each vector index to match an embedding by path and support its dimensions.
 '''
 metadata kind = 'ResourceSpec'
 

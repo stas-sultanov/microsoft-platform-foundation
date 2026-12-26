@@ -5,7 +5,12 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkWatchers resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/networkWatchers resource.
+
+Decisions:
+- Provision the regional network watcher separately from connection monitors and flow logs.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

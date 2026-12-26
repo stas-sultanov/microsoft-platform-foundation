@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a private DNS zone.'
+metadata description = '''
+Provisions a Microsoft.Network/privateDnsZones resource.
+
+Decisions:
+- Limit record management to static IPv4 A record sets with an explicit TTL.
+- Provision virtual network links in the zone location with separate tags per link.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

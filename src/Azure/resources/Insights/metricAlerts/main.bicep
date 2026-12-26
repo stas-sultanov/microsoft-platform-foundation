@@ -5,7 +5,17 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Insights/metricAlerts resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Insights/metricAlerts resource.
+
+Decisions:
+- Use static thresholds for single-resource metric criteria.
+- Support static and dynamic thresholds for multi-resource metrics and PromQL queries.
+- Support web test availability alerts based on the number of failed locations.
+- Allow PromQL alerts to specify a firing delay and automatic resolution settings.
+- Keep action properties separate from custom alert payload properties.
+- Exclude combined system-assigned and user-assigned identities.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

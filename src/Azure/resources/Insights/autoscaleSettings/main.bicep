@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Insights/autoscaleSettings resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Insights/autoscaleSettings resource.
+
+Decisions:
+- Allow at most one default profile without a schedule.
+- Allow either a fixed time window or a recurring schedule per scheduled profile.
+- Require each profile's default capacity to fall within its minimum and maximum.
+- Use metric-based scaling rules with integer thresholds.
+- Allow predictive autoscaling and scale notifications alongside the profiles.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

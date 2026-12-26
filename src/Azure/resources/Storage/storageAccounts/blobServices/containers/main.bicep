@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Storage/storageAccounts/blobServices/containers resource.'
+metadata description = '''
+Provisions a Microsoft.Storage/storageAccounts/blobServices/containers resource.
+
+Decisions:
+- Create the container under the storage account's default Blob service.
+- Allow a single default immutability policy as a child resource.
+- Support version-level immutability independently of the container policy.
+- Allow at most one NFSv3 squash mode at a time.
+- Accept container metadata as string key-value pairs.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

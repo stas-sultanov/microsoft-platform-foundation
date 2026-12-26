@@ -5,7 +5,19 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Sql/servers resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Sql/servers resource.
+
+Decisions:
+- Default the Microsoft Entra administrator's tenant to the deployment tenant.
+- Require a primary user-assigned identity ID.
+- Require an explicit soft-delete retention period.
+- Configure exactly one server connection policy.
+- Manage only the master database with the server.
+- Reject firewall rules when public network access is disabled.
+- Send optional server audit events to Azure Monitor.
+- Require master database diagnostics to export "SQLSecurityAuditEvents" when server auditing is enabled.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

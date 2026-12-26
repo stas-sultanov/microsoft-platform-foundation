@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.AppConfiguration/configurationStores resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.AppConfiguration/configurationStores resource.
+
+Decisions:
+- Use "Pass-through" authentication for the data-plane proxy.
+- Require an explicit key-value revision retention period where supported by the SKU.
+- Require an explicit purge protection setting where supported by the SKU.
+- Require an explicit soft-delete retention period where supported by the SKU.
+- Allow telemetry integration with Application Insights.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

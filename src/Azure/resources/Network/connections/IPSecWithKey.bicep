@@ -6,11 +6,16 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/connections resource for an IPsec connection using a pre-shared key with extensions.
+Provisions a Microsoft.Network/connections resource for a site-to-site IPsec connection with a pre-shared key.
 
 Decisions:
-- Pre-shared key authentication and IKEv2 are fixed for this spec.
-- Certificate authentication is outside this spec's common-use scope.
+- Retrieve the pre-shared key at deployment from a Key Vault secret identified by its resource ID.
+- Connect an existing virtual network gateway to an existing local network gateway using IKEv2.
+- Require exactly one custom IPsec policy with 256-bit encryption and perfect forward secrecy.
+- Allow BGP routing.
+- Reference ingress and egress NAT rules independently by ID.
+- Allow custom traffic selectors independently of policy-based selector mode.
+- Allow a custom dead peer detection timeout.
 '''
 metadata kind = 'ResourceSpec'
 

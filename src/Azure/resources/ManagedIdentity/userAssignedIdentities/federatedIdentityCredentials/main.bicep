@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials resource.'
+metadata description = '''
+Provisions a Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials resource.
+
+Decisions:
+- Match external tokens by issuer and subject rather than a claims expression.
+- Require exactly one token audience.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

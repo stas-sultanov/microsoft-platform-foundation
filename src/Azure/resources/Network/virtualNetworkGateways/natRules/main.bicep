@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/virtualNetworkGateways/natRules resource.'
+metadata description = '''
+Provisions a Microsoft.Network/virtualNetworkGateways/natRules resource.
+
+Decisions:
+- Provision a single NAT rule independently of gateway configuration.
+- Accept the gateway NAT rule properties without translating the address mappings.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

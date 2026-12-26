@@ -6,12 +6,17 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/privateEndpoints resource for automatic connection approval.
+Provisions a Microsoft.Network/privateEndpoints resource for an automatically approved private endpoint.
 
 Decisions:
-- Billing uses PayAsYouGo; specialized Fixed billing is outside this spec's common-use scope.
-- Automatic connection approval only.
-- Diagnostic settings target the Azure-managed network interface and export metrics only.
+- Use automatic approval for the Private Link connection.
+- Use pay-as-you-go billing.
+- Require exactly one Private Link service connection with a single group ID.
+- Require a custom name for the Azure-managed network interface.
+- Allow explicit private IP assignments by group and member.
+- Limit application security group membership to IPv4 endpoints.
+- Allow at most one private DNS zone group with unique zone and configuration names regardless of case.
+- Export metrics only from the Azure-managed network interface.
 '''
 metadata kind = 'ResourceSpec'
 

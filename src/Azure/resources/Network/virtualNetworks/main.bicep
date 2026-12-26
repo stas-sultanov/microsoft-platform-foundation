@@ -5,7 +5,15 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/virtualNetworks resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/virtualNetworks resource.
+
+Decisions:
+- Manage subnets and peerings separately from the virtual network.
+- Require a protection plan when DDoS protection is enabled.
+- Allow IP allocations alongside the virtual network address space.
+- Support BGP communities and summarized gateway prefixes.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

@@ -6,12 +6,19 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/networkInterfaces resource for a standard virtual machine network interface without IP forwarding.
+Provisions a Microsoft.Network/networkInterfaces resource for an IPv4 network interface for a virtual machine.
 
 Decisions:
-- Accelerated networking and IPv4 IP configurations are supported; IP forwarding is disabled.
-- A network security group is optional and is configured by resource ID.
-- Diagnostic settings target the network interface and may not export logs.
+- Use a Standard network interface with IPv4 configurations only.
+- Disable IP forwarding.
+- Require an explicit accelerated networking setting.
+- Place all IP configurations on the same subnet.
+- Make the first IP configuration primary.
+- Require unique IP configuration names regardless of case.
+- Allow static or dynamic private addressing per IP configuration.
+- Allow each IP configuration to reference a public IP address, security groups, and backend pools.
+- Allow an existing network security group at the interface level.
+- Export metrics only from the network interface.
 '''
 metadata kind = 'ResourceSpec'
 

@@ -9,8 +9,8 @@ metadata description = '''
 Provisions a Microsoft.Maintenance/maintenanceConfigurations resource for operating system image maintenance.
 
 Decisions:
-- Uses the OSImage maintenance scope.
-- Sets a five-hour maintenance window.
+- Use the OSImage scope.
+- Use a five-hour window with a configurable recurrence.
 '''
 metadata kind = 'ResourceSpec'
 

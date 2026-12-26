@@ -9,8 +9,8 @@ metadata description = '''
 Provisions a Microsoft.Maintenance/maintenanceConfigurations resource for network gateway maintenance.
 
 Decisions:
-- Uses the Resource scope with the NetworkGatewayMaintenance subscope.
-- Sets a five-hour maintenance window that recurs daily.
+- Use the Resource scope with the NetworkGatewayMaintenance subscope.
+- Schedule a five-hour window every day at the specified local time.
 '''
 metadata kind = 'ResourceSpec'
 

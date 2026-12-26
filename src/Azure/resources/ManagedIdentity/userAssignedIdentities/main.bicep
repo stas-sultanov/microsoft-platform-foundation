@@ -5,7 +5,15 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ManagedIdentity/userAssignedIdentities resource with child resources and extensions.'
+metadata description = '''
+Provisions a Microsoft.ManagedIdentity/userAssignedIdentities resource.
+
+Decisions:
+- Require an explicit identity isolation scope.
+- Provision optional federated identity credentials one at a time in the supplied order.
+- Reject duplicate credential names regardless of case.
+- Require a unique issuer and subject pair for each credential.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

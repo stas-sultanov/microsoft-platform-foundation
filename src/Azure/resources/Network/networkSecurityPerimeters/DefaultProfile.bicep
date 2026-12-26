@@ -6,11 +6,11 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/networkSecurityPerimeters resource for one profile and its resource associations.
+Provisions a Microsoft.Network/networkSecurityPerimeters resource for a network security perimeter with a single profile.
 
 Decisions:
-- This spec creates exactly one profile and does not expose a collection of profiles.
-- Resource associations can reference only the profile created by this spec.
+- Create exactly one named profile with its own access rules.
+- Bind every resource association to that profile.
 '''
 metadata kind = 'ResourceSpec'
 

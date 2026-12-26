@@ -10,7 +10,12 @@ Provisions a Microsoft.OperationalInsights/workspaces/tables resource for custom
 
 Decisions:
 - Use the table name as the schema name.
-- Change interface to overcome limitations of the default retention handling.
+- Require display names and descriptions for the table and every column.
+- Require exactly one "TimeGenerated" column of type "dateTime".
+- Enforce unique column names, ignoring case only for the Auxiliary plan.
+- Allow an explicit analytics retention period only for the Analytics plan.
+- Inherit workspace retention when analytics retention is omitted on the Analytics plan.
+- Default total retention to the analytics retention period.
 '''
 metadata kind = 'ResourceSpec'
 

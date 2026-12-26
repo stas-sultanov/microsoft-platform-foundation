@@ -5,7 +5,17 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.OperationalInsights/workspaces resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.OperationalInsights/workspaces resource.
+
+Decisions:
+- Allow log access through permissions on the monitored resource.
+- Support pay-as-you-go ingestion or a capacity reservation with an explicit daily commitment.
+- Require an explicit retention period and allow immediate purge only for 30-day retention.
+- Allow a daily ingestion cap in whole gigabytes or an explicit unlimited quota.
+- Allow an existing data collection rule to serve as the workspace default.
+- Exclude combined system-assigned and user-assigned identities.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

@@ -6,11 +6,14 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Insights/dataCollectionRules resource for OpenTelemetry metrics collection on Linux virtual machines.
+Provisions a Microsoft.Insights/dataCollectionRules resource for OpenTelemetry monitoring of Linux VMs.
 
 Decisions:
-- Collects CPU, memory, disk, filesystem, network, and uptime metrics every 60 seconds.
-- Sends the metrics to one Azure Monitor workspace.
+- Sample system metrics every 60 seconds.
+- Collect CPU time, memory usage, filesystem usage, and uptime.
+- Collect disk I/O volume, operation count, and operation time.
+- Collect network I/O volume, dropped packets, and errors.
+- Route the Microsoft-OtelPerfMetrics stream to one Azure Monitor workspace.
 '''
 metadata kind = 'ResourceSpec'
 

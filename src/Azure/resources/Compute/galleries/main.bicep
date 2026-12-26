@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Compute/galleries resource.'
+metadata description = '''
+Provisions a Microsoft.Compute/galleries resource.
+
+Decisions:
+- Provision the gallery separately from its images and applications.
+- Require publisher and license details only for community sharing.
+- Require an explicit soft-delete policy with optional grace and retention periods.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

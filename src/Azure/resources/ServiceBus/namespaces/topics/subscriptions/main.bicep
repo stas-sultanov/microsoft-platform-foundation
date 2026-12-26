@@ -5,7 +5,12 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ServiceBus/namespaces/topics/subscriptions resource.'
+metadata description = '''
+Provisions a Microsoft.ServiceBus/namespaces/topics/subscriptions resource.
+
+Decisions:
+- Provision only the named subscription rules supplied with the subscription.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

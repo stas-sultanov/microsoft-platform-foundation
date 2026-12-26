@@ -6,11 +6,16 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/connections resource for an IPsec connection using certificate authentication with extensions.
+Provisions a Microsoft.Network/connections resource for a site-to-site IPsec connection with certificate authentication.
 
 Decisions:
-- Certificate authentication and IKEv2 are fixed for this spec.
-- Shared key authentication is outside this spec's common-use scope.
+- Use certificate authentication exclusively.
+- Connect an existing virtual network gateway to an existing local network gateway using IKEv2.
+- Require exactly one custom IPsec policy with 256-bit encryption and perfect forward secrecy.
+- Allow BGP routing.
+- Reference ingress and egress NAT rules independently by ID.
+- Allow custom traffic selectors independently of policy-based selector mode.
+- Allow a custom dead peer detection timeout.
 '''
 metadata kind = 'ResourceSpec'
 

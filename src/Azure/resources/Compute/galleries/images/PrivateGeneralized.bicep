@@ -6,12 +6,15 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Compute/galleries/images resource for a private generalized gallery image.
+Provisions a Microsoft.Compute/galleries/images resource for a generalized VM image in a private gallery.
 
 Decisions:
-- Creates a Generation 2 image definition for Trusted Launch.
-- Declares support for SCSI, NVMe, and accelerated networking; the consumer verifies image compatibility.
-- Does not permit updates to image definition features.
+- Use Generation 2 with Trusted Launch.
+- Require an explicit image architecture and operating system.
+- Declare support for both SCSI and NVMe disk controllers.
+- Declare support for accelerated networking.
+- Require an explicit declaration of hibernation support.
+- Prevent changes to image features after creation.
 '''
 metadata kind = 'ResourceSpec'
 

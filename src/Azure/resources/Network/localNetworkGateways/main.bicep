@@ -5,7 +5,15 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/localNetworkGateways resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/localNetworkGateways resource.
+
+Decisions:
+- Select the routing method and gateway address type together.
+- Identify the remote gateway by either IP address or FQDN.
+- Require local address prefixes for static routing and make them optional for BGP.
+- Require the peer ASN and peering address for BGP.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

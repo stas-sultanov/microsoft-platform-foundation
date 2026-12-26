@@ -6,11 +6,12 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Insights/dataCollectionRules resource for logs-based monitoring of Linux virtual machines.
+Provisions a Microsoft.Insights/dataCollectionRules resource for log-based monitoring of Linux VMs.
 
 Decisions:
-- Collects the VM Insights DetailedMetrics performance counters every 60 seconds.
-- Sends the metrics to the InsightsMetrics table in one Log Analytics workspace.
+- Collect only the VM Insights DetailedMetrics performance counters every 60 seconds.
+- Route the Microsoft-InsightsMetrics stream to one Log Analytics workspace.
+- Retry deployment on "InvalidOutputTable" or "InvalidPayload".
 '''
 metadata kind = 'ResourceSpec'
 

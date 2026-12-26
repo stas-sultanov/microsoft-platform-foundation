@@ -6,11 +6,15 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/publicIPAddresses resource for a regional Standard v1 static IP address with extensions.
+Provisions a Microsoft.Network/publicIPAddresses resource for a regional Standard v1 public IP address.
 
 Decisions:
-- Regional Standard SKU and static allocation are fixed for this spec.
-- V1 public IP address configuration is selected, not V2 or zonal-only variants.
+- Use the regional Standard v1 SKU with static allocation.
+- Allow allocation from an existing public IP prefix.
+- Support zonal, zone-redundant, and unspecified placement.
+- Require an explicit label reuse scope when configuring DNS.
+- Limit reverse DNS and configurable idle timeouts to IPv4.
+- Allow Internet routing preference only for IPv4 addresses without single-zone placement.
 '''
 metadata kind = 'ResourceSpec'
 

@@ -5,7 +5,15 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Cache/redisEnterprise resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Cache/redisEnterprise resource.
+
+Decisions:
+- Support only Azure Managed Redis SKUs.
+- Provision the cluster without its database.
+- Require an explicit high availability setting.
+- Require a maintenance configuration even when no custom weekly windows are specified.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */
@@ -41,8 +49,7 @@ type MaintenanceConfiguration = {
 					))
 			) >= 64800),
 		'''
-When maintenanceWindows is not empty, maintenanceWindows must contain at least 2 windows.
-When maintenanceWindows is not empty, the total duration of maintenanceWindows must be at least 18 hours.
+When maintenanceWindows is not empty, maintenanceWindows must contain at least 2 windows and the total duration of maintenanceWindows must be at least 18 hours.
 '''
 	)
 	maintenanceWindows: MaintenanceWindow[]?

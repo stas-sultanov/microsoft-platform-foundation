@@ -5,7 +5,12 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ContainerRegistry/registries/replications resource.'
+metadata description = '''
+Provisions a Microsoft.ContainerRegistry/registries/replications resource.
+
+Decisions:
+- Require an explicit choice to enable or disable routing from the global registry endpoint to this replica.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

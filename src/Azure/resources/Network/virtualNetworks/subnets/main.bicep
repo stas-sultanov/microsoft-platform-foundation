@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/virtualNetworks/subnets resource with explicit outbound connectivity and extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/virtualNetworks/subnets resource.
+
+Decisions:
+- Disable default outbound access.
+- Require either explicit address prefixes or IPAM pool allocations, never both.
+- Allow subnet delegation with an optional sharing scope.
+- Allow existing network security groups, route tables, and gateways to be linked by resource ID.
+- Support service endpoints and associated endpoint policies.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkWatchers/connectionMonitors resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/networkWatchers/connectionMonitors resource.
+
+Decisions:
+- Define connectivity tests through named endpoints, test configurations, and test groups.
+- Identify Azure endpoints by resource ID and external endpoints by address.
+- Allow an address override for individual virtual machines.
+- Allow coverage and scope selection for network, subnet, and scale set endpoints.
+- Allow custom monitoring outputs and an explicit startup preference.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

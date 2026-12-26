@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions resource.'
+metadata description = '''
+Provisions a Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions resource.
+
+Decisions:
+- Define only custom Azure Cosmos DB for NoSQL data-plane roles.
+- Derive the role definition GUID from the account resource ID and role name.
+- Require at least one assignable scope relative to the account.
+- Resolve "/" to the account ID and expand database and container paths beneath it.
+- Express permissions as allowlists of data actions.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

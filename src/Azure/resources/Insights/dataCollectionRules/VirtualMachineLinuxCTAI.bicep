@@ -6,12 +6,15 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Insights/dataCollectionRules resource for Change Tracking and Inventory on Linux virtual machines.
+Provisions a Microsoft.Insights/dataCollectionRules resource for Change Tracking and Inventory on Linux VMs.
 
 Decisions:
-- Tracks configuration files under /etc every 15 minutes, following symbolic links.
-- Collects service and software changes every 5 minutes and inventory every 10 hours.
-- Sends all change tracking and inventory streams to one Log Analytics workspace.
+- Use the ChangeTracking-Linux extension.
+- Scan "/etc/.*.conf" recursively with sudo every 15 minutes and follow symbolic links.
+- Collect service and software changes every 5 minutes.
+- Collect inventory every 10 hours.
+- Route both configuration change streams and the configuration data stream to one Log Analytics workspace.
+- Retry deployment on "InvalidOutputTable".
 '''
 metadata kind = 'ResourceSpec'
 

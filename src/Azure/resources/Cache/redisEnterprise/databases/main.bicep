@@ -5,7 +5,20 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Cache/redisEnterprise/databases resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Cache/redisEnterprise/databases resource.
+
+Decisions:
+- Require encrypted client connections.
+- Require explicit clustering and eviction policies.
+- Require an explicit Redis upgrade deferral setting.
+- Accept a single persistence mode with a matching frequency.
+- Leave persistence disabled unless configured.
+- Allow active geo-replication across linked databases.
+- Allow Redis modules with optional arguments.
+- Allow custom keyspace notifications.
+- Allow a custom client port.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

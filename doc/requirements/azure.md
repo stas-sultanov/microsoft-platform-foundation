@@ -24,7 +24,7 @@ Shared terminology, requirement identifiers, and guidance on applicability are p
 	- [1. Type Names](#1-type-names)
 	- [2. Type Usage](#2-type-usage)
 - [I. Descriptions](#i-descriptions)
-	- [1. Spec Descriptions](#1-spec-descriptions)
+	- [1. Resource Module Descriptions](#1-resource-module-descriptions)
 	- [2. Resource ID Descriptions](#2-resource-id-descriptions)
 - [J. Bicep Implementation](#j-bicep-implementation)
 	- [1. Libraries and Exports](#1-libraries-and-exports)
@@ -171,7 +171,9 @@ R1E510 - Resource modules MUST expose a separate `extensions.Insights.diagnostic
 
 ### 6. extensions.Authorization.roleAssignments
 
-R1E610 - Resource modules that expose `extensions.Authorization.roleAssignments` MUST make `extensions.Authorization` optional and require `roleAssignments` when `Authorization` is supplied.
+R1E610 - Resource modules MUST expose an `extensions.Authorization.roleAssignments` collection for the target resource.
+
+R1E61A - Resource modules MUST make `extensions.Authorization` optional and require `roleAssignments` when `Authorization` is supplied.
 
 ## F. Module Parameters - Resource Child Collection
 
@@ -207,19 +209,37 @@ R1H230 - Modules MAY declare resource settings types only for the resource type 
 
 ## I. Descriptions
 
-### 1. Spec Descriptions
+### 1. Resource Module Descriptions
 
-R1I110 - Spec descriptions MUST be multiline strings.
+R1I110 - Resource modules MUST declare `metadata description` as a multiline string.
 
-R1I11A - The first line of a spec description MUST start with `Provisions <resource or resource set> for <scenario or purpose>.`
+R1I11A - For `Resource` modules, the first line MUST be `Provisions a <fully qualified target resource type> resource.`
 
-R1I120 - Spec descriptions MUST include a `Decisions:` list for defaults, restrictions, dependencies, or consumer responsibilities not represented by their parameters.
+R1I11B - For `ResourceSpec` modules, the first line MUST be `Provisions a <fully qualified target resource type> resource for <scenario or purpose>.`
 
-R1I12A - `Decisions:` lists MUST follow a blank line.
+R1I120 - Resource module descriptions MUST include a `Decisions:` list of design choices for the module.
 
-R1I12B - Each decision MUST be a `- ` bullet describing spec-specific behavior, constraints, dependencies, or consumer responsibilities.
+R1I12A - A blank line MUST separate the first line from the `Decisions:` heading.
 
-R1I12C - Decision bullets MUST NOT list parameter values or repeat applicable Foundation requirements.
+R1I12B - Each decision MUST start with `- ` followed by an imperative verb and state one independent design choice in a single concise sentence.
+
+R1I12C - Decisions MUST specify the intended configuration or behavior, not the implementation steps or rationale.
+
+R1I130 - The description, together with applicable Foundation requirements and Microsoft documentation, MUST be sufficient to reproduce the module's public interface, supported configurations, and deployment behavior without further design choices.
+
+R1I13A - Decisions MUST NOT restate choices already determined by applicable Foundation requirements, Microsoft documentation, or other decisions in the same module.
+
+R1I13B - Decisions MUST NOT enumerate parameters or their allowed values.
+
+R1I140 - Resource module descriptions MUST NOT include consumer responsibilities or instructions for using the module.
+
+Example decisions:
+
+```text
+Decisions:
+- Use "Pass-through" authentication for the data-plane proxy.
+- Allow telemetry integration with Application Insights.
+```
 
 ### 2. Resource ID Descriptions
 
@@ -256,6 +276,8 @@ R1J32D - `<Name>` MUST deterministically identify the resource instance.
 R1J32E - Nested child resource declarations, including `existing` declarations, MAY use `<childResourceType><InstanceSuffix>`, such as `containers_` or `containers__Default`.
 
 R1J330 - Modules MUST provision exactly one diagnostic setting per item in each resource's diagnostic settings collection, at that resource's scope, and no others.
+
+R1J340 - Resource modules MUST provision exactly one Azure RBAC role assignment per item in `extensions.Authorization.roleAssignments` at the target resource's scope and no others.
 
 ### 4. Resource References
 

@@ -6,12 +6,19 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Network/virtualNetworkGateways resource for active-standby, route-based S2S/VNet-to-VNet connectivity with child NAT rules and extensions.
+Provisions a Microsoft.Network/virtualNetworkGateways resource for active-standby site-to-site and VNet-to-VNet connectivity.
 
 Decisions:
-- The gateway uses active-standby mode and one gateway IP configuration.
-- NAT rules and maintenance configuration assignments are optional child or extension resources.
-- NAT rules require a gateway SKU higher than VpnGw1AZ.
+- Use a route-based VPN gateway in active-standby mode.
+- Require one gateway IP configuration with a public IP on the gateway subnet.
+- Bind custom BGP peering addresses to that IP configuration.
+- Allocate private IP addresses dynamically in GatewaySubnet.
+- Limit gateway SKUs to the VpnGw AZ family.
+- Use the SKU name as the gateway tier.
+- Require explicit choices for BGP and BGP route translation for NAT.
+- Preserve existing NAT rules when updating the gateway.
+- Apply optional NAT rules sequentially on VpnGw2AZ and higher tiers.
+- Support static maintenance assignments at the gateway scope.
 '''
 metadata kind = 'ResourceSpec'
 

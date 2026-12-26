@@ -9,7 +9,12 @@ metadata description = '''
 Provisions a Microsoft.Insights/actionGroups resource for webhook notifications.
 
 Decisions:
-- Supports only webhook receivers.
+- Accept only webhook receivers.
+- Require at least one receiver and unique names across the group.
+- Allow each receiver to use Microsoft Entra ID or credentials embedded in its URI.
+- Treat the action group settings as a secret.
+- Allow each receiver to opt into the common alert schema.
+- Support a managed identity for network security perimeter integration.
 '''
 metadata kind = 'ResourceSpec'
 

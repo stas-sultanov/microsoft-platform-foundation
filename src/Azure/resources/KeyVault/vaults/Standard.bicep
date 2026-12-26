@@ -9,7 +9,11 @@ metadata description = '''
 Provisions a Microsoft.KeyVault/vaults resource for standard-tier key management.
 
 Decisions:
-- Uses the Standard SKU, which supports software-protected keys.
+- Use the Standard SKU.
+- Use Azure RBAC for data-plane authorization.
+- Use the deployment tenant.
+- Require an explicit retention period only when soft delete is enabled.
+- Reject purge protection when soft delete is disabled.
 '''
 metadata kind = 'ResourceSpec'
 

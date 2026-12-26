@@ -6,12 +6,23 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.VirtualMachineImages/imageTemplates resource for building Linux images.
+Provisions a Microsoft.VirtualMachineImages/imageTemplates resource for building Linux images for Azure Compute Gallery.
 
 Decisions:
-- The consumer must supply a Linux source image.
-- Customization and validation support file transfers and shell scripts.
-- Publishes image versions only to Azure Compute Gallery.
+- Require exactly one user-assigned identity for the image template.
+- Allow managed images, Marketplace images, or gallery image versions as build sources.
+- Allow a single source-image trigger only for a platform or gallery image tracking the latest version.
+- Exclude the triggering gallery image definition from distribution targets.
+- Support file transfers and inline or file-based shell scripts in both customization and in-VM validation.
+- Require a staging resource group and separate tags for managed build resources.
+- Require separate failure policies for customization and validation.
+- Require an explicit automatic build policy.
+- Require an explicit choice between source-only and full validation.
+- Require an explicit decision on distribution after validation failures.
+- Publish only to Azure Compute Gallery with a unique output name per distributor.
+- Require each distributor's distinct target regions to start with the build region.
+- Configure replica counts per region and versioning per distributor.
+- Require a build subnet and exclude proxy VM sizing when using a container instance subnet.
 '''
 metadata kind = 'ResourceSpec'
 

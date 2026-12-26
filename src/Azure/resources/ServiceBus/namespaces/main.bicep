@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ServiceBus/namespaces resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.ServiceBus/namespaces resource.
+
+Decisions:
+- Manage messaging entities separately from the namespace.
+- Require an explicit IP address family selection for namespace endpoints.
+- Require explicit capacity and partition count only for Premium namespaces.
+- Distribute Premium messaging units evenly across partitions with at most 16 units per partition.
+- Allow optional geo-data replication for Premium namespaces.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

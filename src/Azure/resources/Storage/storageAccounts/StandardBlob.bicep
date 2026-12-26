@@ -6,12 +6,17 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Storage/storageAccounts resource for blobs with Entra-based access.
+Provisions a Microsoft.Storage/storageAccounts resource for standard-tier Blob storage.
 
 Decisions:
-- Uses a standard StorageV2 account and provisions the default Blob service.
-- Requires HTTPS and defaults to OAuth authentication.
-- Disables local users, NFSv3, and SFTP.
+- Use a Standard StorageV2 account.
+- Provision only the default Blob service and manage containers separately.
+- Require HTTPS for all requests.
+- Default to OAuth for data access.
+- Disable NFSv3 and SFTP even when hierarchical namespaces are enabled.
+- Require an explicit DNS endpoint type.
+- Allow dual-stack endpoint and routing preferences.
+- Support version-level immutability and geo-priority replication.
 '''
 metadata kind = 'ResourceSpec'
 

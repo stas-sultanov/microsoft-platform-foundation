@@ -9,9 +9,13 @@ metadata description = '''
 Provisions a Microsoft.Sql/servers/databases resource for a new standalone database with provisioned compute.
 
 Decisions:
-- Enables transparent data encryption for the database using the parent server's encryption protector.
-- Database-level auditing uses Azure Monitor and requires a diagnostic setting that enables SQLSecurityAuditEvents.
-- Serverless compute and elastic pools are not supported.
+- Use the "Default" create mode without an elastic pool.
+- Exclude serverless compute.
+- Allow only user-assigned identities when a managed identity is configured.
+- Require explicit maintenance, backup storage redundancy, and zone redundancy choices.
+- Enable transparent data encryption with the parent server's encryption protector.
+- Send optional database audit events to Azure Monitor.
+- Require diagnostics to export "SQLSecurityAuditEvents" when database auditing is enabled.
 '''
 metadata kind = 'ResourceSpec'
 

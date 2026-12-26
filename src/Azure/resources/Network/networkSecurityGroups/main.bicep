@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkSecurityGroups resource with child security rules and extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/networkSecurityGroups resource.
+
+Decisions:
+- Require an explicit choice of whether to flush connections when rules change.
+- Preserve existing security rules when updating the network security group.
+- Apply optional child security rules one at a time in the supplied order.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

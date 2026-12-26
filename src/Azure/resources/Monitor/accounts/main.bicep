@@ -5,7 +5,12 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Monitor/accounts resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Monitor/accounts resource.
+
+Decisions:
+- Allow access to metrics through permissions on the monitored resource.
+'''
 metadata kind = 'Resource'
 
 /* SCOPE */

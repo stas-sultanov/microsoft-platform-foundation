@@ -6,11 +6,16 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.ContainerRegistry/registries resource for private use.
+Provisions a Microsoft.ContainerRegistry/registries resource for private container images and artifacts.
 
 Decisions:
-- Uses the Premium SKU.
-- Uses Azure RBAC for registry permissions and supports ABAC conditions on repository role assignments.
+- Use the Premium SKU.
+- Use the Azure RBAC mode that supports repository-level ABAC conditions.
+- Require an explicit choice of endpoint protocol.
+- Require independent settings for dedicated data endpoints and regional endpoints.
+- Require an explicit quarantine policy.
+- Require a retention policy for untagged manifests with an optional retention period.
+- Provision geo-replicas separately from the registry.
 '''
 metadata kind = 'ResourceSpec'
 
