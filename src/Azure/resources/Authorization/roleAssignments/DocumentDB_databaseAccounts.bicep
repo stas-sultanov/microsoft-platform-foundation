@@ -1,0 +1,47 @@
+metadata author = {
+	fullName: 'Stas Sultanov'
+	profiles: {
+		gitHub: 'https://github.com/stas-sultanov'
+		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
+	}
+}
+metadata description = 'Provisions role assignments for a resource of Microsoft.DocumentDB/databaseAccounts type.'
+metadata kind = 'ResourceExtension'
+
+/* SCOPE */
+
+targetScope = 'resourceGroup'
+
+/* IMPORTS */
+
+import * as AuthorizationRoleAssignments from 'library.bicep'
+
+/* PARAMETERS */
+
+@description('The name of the Microsoft.DocumentDB/databaseAccounts resource.')
+@minLength(3)
+@maxLength(44)
+param name string
+
+@description('Collection of role assignments.')
+param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
+
+/* EXISTING RESOURCES */
+
+#disable-next-line use-recent-api-versions // The preview version is required for capacityMode, which is not available in the 2026-07-15 stable API.
+resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview' existing = {
+	name: name
+}
+
+/* EXTENSIONS */
+
+resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+	for item in AuthorizationRoleAssignments.CreateArray(
+		DocumentDB_databaseAccounts_.id,
+		roleAssignments
+	): {
+		name: item.name
+		properties: item.properties
+		scope: DocumentDB_databaseAccounts_
+	}
+]

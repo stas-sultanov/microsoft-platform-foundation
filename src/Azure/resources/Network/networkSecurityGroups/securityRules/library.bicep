@@ -1,0 +1,23 @@
+metadata author = {
+	fullName: 'Stas Sultanov'
+	profiles: {
+		gitHub: 'https://github.com/stas-sultanov'
+		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
+	}
+}
+metadata description = 'Provides reusable types for Microsoft.Network/networkSecurityGroups/securityRules resources.'
+metadata kind = 'Library'
+
+/* TYPES */
+
+@description('The configuration of a Microsoft.Network/networkSecurityGroups/securityRules resource.')
+@export()
+@sealed()
+type Resource = {
+	@description('The name.')
+	@minLength(1)
+	@maxLength(80)
+	name: string
+	@description('The properties.')
+	properties: resourceInput<'Microsoft.Network/networkSecurityGroups/securityRules@2026-05-01'>.properties
+}

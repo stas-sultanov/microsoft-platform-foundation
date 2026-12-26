@@ -5,7 +5,21 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Cache/redisEnterprise/databases resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Cache/redisEnterprise/databases resource.
+
+Decisions:
+- Require encrypted client connections.
+- Require explicit clustering and eviction policies.
+- Require an explicit Redis upgrade deferral setting.
+- Accept a single persistence mode with a matching frequency.
+- Leave persistence disabled unless configured.
+- Allow active geo-replication across linked databases.
+- Allow Redis modules with optional arguments.
+- Allow custom keyspace notifications.
+- Allow a custom client port.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,19 +27,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as InsightsDiagnosticSettings from '../../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
-
-@description('AOF persistence settings.')
-@sealed()
-type AofPersistence = {
-	@description('The type.')
-	type: 'AOF'
-	@description('The frequency.')
-	frequency:
-		| '1s'
-}
 
 @description('A linked Redis Enterprise database.')
 @sealed()
@@ -37,12 +41,22 @@ type LinkedDatabase = {
 @description('The persistence configuration.')
 @discriminator('type')
 type Persistence =
-	| AofPersistence
-	| RdbPersistence
+	| PersistenceAOF
+	| PersistenceRDB
+
+@description('AOF persistence settings.')
+@sealed()
+type PersistenceAOF = {
+	@description('The type.')
+	type: 'AOF'
+	@description('The frequency.')
+	frequency:
+		| '1s'
+}
 
 @description('RDB persistence settings.')
 @sealed()
-type RdbPersistence = {
+type PersistenceRDB = {
 	@description('The type.')
 	type: 'RDB'
 	@description('The frequency.')
@@ -85,9 +99,7 @@ param parentName string
 @sealed()
 param settings {
 	@description('The name.')
-	@maxLength(60)
-	@minLength(1)
-	name: string
+	name: 'default'
 	@description('The configurable properties.')
 	@sealed()
 	@validate(

@@ -1,254 +1,284 @@
-This document defines requirements specific for Azure components under `src/Azure`.
+This document defines requirements for Azure Bicep modules in `src/Azure`.
 The [General Requirements](general.md) also apply.
 Shared terminology, requirement identifiers, and guidance on applicability are provided in [Foundation Conventions](../conventions.md).
 
 ## Contents <!-- omit from toc -->
 
-- [Module Categories](#module-categories)
-- [Module Paths](#module-paths)
-- [API Versions](#api-versions)
-- [Security Baseline](#security-baseline)
-- [Module Interface](#module-interface)
-	- [General Requirements](#general-requirements)
-	- [Resource Settings](#resource-settings)
-	- [Parent Resources](#parent-resources)
-	- [Child Resources](#child-resources)
-	- [Extension Resources](#extension-resources)
-- [Diagnostic Settings](#diagnostic-settings)
-- [Role Assignments](#role-assignments)
-- [Outputs](#outputs)
-- [Types](#types)
-	- [Type Names](#type-names)
-	- [Type Definitions](#type-definitions)
-- [Bicep Implementation](#bicep-implementation)
-	- [File Structure](#file-structure)
-	- [Resource Declarations](#resource-declarations)
-	- [Resource References](#resource-references)
-- [Descriptions](#descriptions)
-	- [Spec Descriptions](#spec-descriptions)
-	- [Resource ID Descriptions](#resource-id-descriptions)
+- [Terminology](#terminology)
+- [A. Module Kinds](#a-module-kinds)
+- [B. Module Paths](#b-module-paths)
+- [C. Security Baseline](#c-security-baseline)
+- [D. API Versions](#d-api-versions)
+- [E. Module Parameters - Resource](#e-module-parameters---resource)
+	- [1. settings](#1-settings)
+	- [2. parent](#2-parent)
+	- [3. resources](#3-resources)
+	- [4. extensions](#4-extensions)
+	- [5. extensions.Insights.diagnosticSettings](#5-extensionsinsightsdiagnosticsettings)
+	- [6. extensions.Authorization.roleAssignments](#6-extensionsauthorizationroleassignments)
+- [F. Module Parameters - Resource Child Collection](#f-module-parameters---resource-child-collection)
+	- [1. parent](#1-parent)
+	- [2. resources](#2-resources)
+- [G. Module Outputs](#g-module-outputs)
+- [H. Types](#h-types)
+	- [1. Type Names](#1-type-names)
+	- [2. Type Usage](#2-type-usage)
+- [I. Descriptions](#i-descriptions)
+	- [1. Resource Module Descriptions](#1-resource-module-descriptions)
+	- [2. Resource ID Descriptions](#2-resource-id-descriptions)
+- [J. Bicep Implementation](#j-bicep-implementation)
+	- [1. Libraries and Exports](#1-libraries-and-exports)
+	- [2. File Structure](#2-file-structure)
+	- [3. Resource Declarations](#3-resource-declarations)
+	- [4. Resource References](#4-resource-references)
 
-## Module Categories
+## Terminology
 
-RA010 - Azure library modules MUST declare only types and functions, apart from metadata and imports.
+- **Target resource type**: the resource type a module targets; equivalent to its primary resource type.
+- **Resource module**: a module of kind `Resource` or `ResourceSpec`.
+- **Spec module**: a module of kind `ResourceSpec`.
 
-RA020 - Azure resource modules MUST target one primary Azure resource type for general-purpose use.
+## A. Module Kinds
 
-RA02A - Azure resource modules MUST create their primary resource.
+R1A010 - Each Bicep module in Foundation Azure MUST have exactly one kind. The allowed kinds are `Library`, `Resource`, `ResourceSpec`, `ResourceChildCollection`, `ResourceExtension`, and `Pattern`.
 
-RA030 - Azure spec modules MUST specialize one primary Azure resource type for a specific scenario.
+R1A01A - Each module MUST declare its kind in `metadata kind`.
 
-RA03A - Azure spec modules MUST create their primary resource specialization.
+R1A020 - `Library` modules MUST serve only to define reusable types, functions, and variables.
 
-RA03B - Azure spec modules MUST implement scenario-specific decisions and constraints.
+R1A030 - `Resource` modules MUST provision exactly one general-purpose target resource, either a top-level resource or a child resource, but not an extension resource.
 
-RA03C - Azure spec modules MAY fix any resource configuration value for their scenario, including `sku`, provided the fixed value satisfies applicable Foundation requirements.
+R1A03A - `Resource` modules MAY also provision descendants of the target resource and extension resources scoped to the target resource.
 
-RA040 - Azure resource and spec modules MAY create child resources and extension resources of their primary resource.
+R1A040 - `ResourceSpec` modules MUST specialize the target resource for a specific scenario and meet all `Resource` module requirements except the requirement for general-purpose use.
 
-RA050 - Azure pattern modules MUST coordinate multiple primary resources or a related resource collection.
+R1A04A - `ResourceSpec` modules MAY fix resource settings other than the target resource name. They MUST NOT expose a setting they fix as a module input.
 
-RA05A - Azure pattern modules MUST manage the relationships or shared configuration that make the composition a single consumer task.
+R1A050 - `ResourceChildCollection` modules MUST provision only a collection of child resources of one type under an existing parent.
 
-RA05B - Modules MUST NOT be classified as patterns solely because they manage child or extension resources of one primary resource.
+R1A060 - `ResourceExtension` modules MUST provision only extension resources of one type at the target scope.
 
-## Module Paths
+R1A070 - `Pattern` modules MUST coordinate multiple primary resources or a related collection of resources for a single consumer task by managing their relationships or shared configuration.
 
-RA060 - Module paths under `src/Azure/resources` and `src/Azure/specs` MUST preserve all type segments of the primary resource type, in their original hierarchy order.
+R1A07A - `Pattern` modules MUST do more than provision child or extension resources for one target resource, even when those resources share configuration.
 
-RA06A - The `{service-label}` path segment MUST match the Azure resource provider namespace without the `Microsoft.` prefix.
+## B. Module Paths
 
-RA06B - The `{resource-type}`, `{child-resource-type}`, `{level1-child-resource-type}`, and `{level2-child-resource-type}` path segments MUST match the corresponding segments of the fully qualified Azure resource type.
+R1B010 - Resource-type-specific module paths under `src/Azure/resources` MUST preserve all type segments of the target resource type, in their original hierarchy order.
+
+R1B01A - The `{service-label}` path segment MUST equal the resource provider namespace with the leading `Microsoft.` prefix removed if present.
+
+R1B01B - Each resource type segment in a module path MUST exactly match the corresponding segment of the fully qualified resource type.
 
 Path templates:
 
-- `src/Azure/library/{name}.bicep`
-- `src/Azure/library/{service-label}/{resource-type}.bicep`
-- `src/Azure/resources/{service-label}/{resource-type}/main.bicep`
-- `src/Azure/resources/{service-label}/{resource-type}/{child-resource-type}/main.bicep`
-- `src/Azure/resources/{service-label}/{resource-type}/{level1-child-resource-type}/{level2-child-resource-type}/main.bicep`
-- `src/Azure/specs/{service-label}/{resource-type}/{name}.bicep`
-- `src/Azure/specs/{service-label}/{resource-type}/{child-resource-type}/{name}.bicep`
-- `src/Azure/specs/{service-label}/{resource-type}/{level1-child-resource-type}/{level2-child-resource-type}/{name}.bicep`
+- `src/Azure/resources/library.bicep`
+- `src/Azure/resources/{service-label}/{type-path}/library.bicep`
+- `src/Azure/resources/{service-label}/{type-path}/main.bicep`
+- `src/Azure/resources/{service-label}/{type-path}/{name}.bicep`
 - `src/Azure/patterns/{domain}/{name}.bicep`
 - `src/Azure/patterns/{domain}/{subdomain}/{name}.bicep`
 
-## API Versions
+`{type-path}` is everything after the first `/` in the fully qualified target resource type, with spelling, case, and `/` separators unchanged. For `Microsoft.Storage/storageAccounts/blobServices/containers`, `{service-label}` is `Storage` and `{type-path}` is `storageAccounts/blobServices/containers`.
 
-An Azure resource type includes its resource provider namespace and all parent and child resource type segments.
-Parent and child resource types are distinct resource types.
+## C. Security Baseline
 
-RA070 - API versions MUST be selected from those recognized by the Bicep CLI version specified in [Bicep Compatibility](../../readme.md#bicep-compatibility).
+R1C010 - Modules MUST use Entra ID exclusively for data-plane access wherever the resource supports it.
 
-RA080 - All API version references for the same Azure resource type MUST use one version across the entire Foundation.
+R1C01A - Modules MUST disable alternative data-plane access methods wherever the resource supports Entra ID.
 
-RA090 - Each Azure resource type MUST use the latest stable API version recognized by that Bicep version, except for permitted preview use.
+R1C020 - Modules MUST set configurable minimum TLS versions to the highest version supported by the selected service.
 
-RA100 - An Azure resource type MAY use a preview API version only for a required capability of that resource type unavailable in stable API versions recognized by that Bicep version.
+R1C030 - Modules MUST use only platform-managed keys for service-managed encryption at rest.
 
-RA10A - An Azure resource type using a preview API version MUST use the latest preview recognized by that Bicep version that supports the required capability, unless a specific limitation prevents its use. Each resource declaration using an earlier preview version MUST explain that limitation in its justification.
+R1C03A - Modules MUST NOT expose settings for service-managed encryption at rest, including key selection, encryption policies, and which data or services are encrypted.
 
-RA110 - Each preview resource declaration MUST have a justification immediately above it identifying the required preview-only capability or referencing the declaration that requires it.
+R1C040 - If omitting an optional service property grants access or permits a security restriction to be bypassed, the module MUST expose that property as a required input unless it fixes the property's value.
 
-RA11A - A `use-recent-api-versions` suppression for preview MUST appear immediately above the affected resource declaration, with its justification in this format:
+R1C04A - Modules MUST use the consumer's explicit value for these properties without supplying a default or fallback.
+
+## D. API Versions
+
+R1D010 - The default API version for each resource type MUST be the latest stable version for which the [specified Bicep CLI](../../readme.md#bicep-compatibility) includes a type definition.
+
+R1D01A - A preview API version MAY be used only if the specified Bicep CLI includes its type definition and it provides a capability required by the Foundation that no supported stable version of that resource type provides.
+
+R1D020 - Each resource declaration that uses a preview API version MUST have a justification immediately above it that names the required preview-only capability or points to the declaration that documents it.
+
+Example justification when suppressing `use-recent-api-versions`:
 
 ```bicep
-#disable-next-line use-recent-api-versions // The preview version is required for endpointProtocol, metadataSearch, and regionalEndpoints.
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 ```
 
-RA120 - API version consistency MUST pass [Sync-ApiVersions.ps1](../../tools/Sync-ApiVersions.ps1) with `-RunMode Verify -GroupBy Resource` over the entire `src` tree.
+R1D030 - All references to the same fully qualified resource type MUST use the same API version throughout the Foundation.
 
-## Security Baseline
+## E. Module Parameters - Resource
 
-RA130 - Modules MUST use Entra ID exclusively for data-plane access wherever the resource supports it.
+This section applies only to resource modules.
 
-RA13A - Modules MUST disable alternative data-plane access methods wherever the resource supports Entra ID.
+### 1. settings
 
-RA140 - Modules MUST set configurable minimum TLS versions to the highest version supported by the selected service, SKU, and API version.
+R1E110 - Resource modules MUST expose a required `settings` object parameter for the target resource.
 
-RA150 - Azure resource modules MUST expose `publicNetworkAccess` or separate ingestion and query network-access settings wherever the resource supports them.
+R1E11A - Resource modules MUST limit the top-level fields of the `settings` type to `identity`, `location`, `name`, `properties`, `sku`, `tags`, and `zones`. They MUST declare each listed field if and only if the target resource type supports it and the consumer can configure all or part of its value through the module.
 
-RA160 - Exposed firewall allow-rule collections MUST be optional inputs.
+R1E11B - Resource modules of kind `ResourceSpec` MUST omit fully fixed fields such as `sku`, `zones`, or `properties` from the `settings` type. If they fix only part of `properties`, they MUST NOT expose the fixed values through `settings.properties`.
 
-RA170 - Modules MUST disable trusted-service exceptions unless explicitly enabled by the consumer.
+R1E120 - Resource modules MUST require `settings.name` and use it unchanged as the target resource name. The only exception is when the module generates a GUID required by the target resource type.
 
-RA180 - Modules MUST use only Azure platform-managed keys for service-managed encryption at rest.
+R1E12A - Resource modules whose target resource type does not require a GUID name MUST use `string` for `settings.name` unless Azure requires a single fixed name, in which case they MAY use that string literal. For `string`, modules MUST set `@minLength()` to the documented minimum or 1 if unspecified, and MUST set `@maxLength()` only when a maximum is documented, using that maximum. See the [documented name length limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules) for the target type.
 
-RA18A - Modules MUST NOT expose customer-managed key configuration for service-managed encryption at rest.
+R1E12B - Resource modules that generate the target resource name MUST omit `settings.name` and use `guid()` with the parent or scope ID and the inputs that identify the target resource within it.
 
-## Module Interface
+R1E130 - Resource modules that expose `settings.properties` MUST map its values to the target resource's `properties`.
 
-This section applies only to Azure resource and spec modules.
-For spec modules, the rules below govern only inputs exposed by the spec.
+R1E13A - Resource modules MAY expose `settings.properties` in a structure that differs from the target resource's `properties` schema.
 
-### General Requirements
+R1E140 - Resource modules that expose `settings.tags` MUST use the `Tags` type exported by the [shared resource library](../../src/Azure/resources/library.bicep) for that field.
 
-RA190 - Azure resource and spec modules MUST use the standard interface below.
+R1E150 - Resource modules that expose `settings.identity` for a purpose other than encryption with customer-managed keys MUST allow only managed identity modes supported by the target resource type.
 
-RA19A - Azure resource and spec modules MAY expose domain-specific parameters only when they do not replace standard resource fields, child or extension collections, or required parent names.
+R1E15A - Resource modules MUST use types from the [shared resource library](../../src/Azure/resources/library.bicep) for the exposed `settings.identity` field: `Identity` unchanged, a single exported `Identity` variant, or a union of two or more exported variants with `@discriminator('type')`.
 
-### Resource Settings
+### 2. parent
 
-RA200 - Azure resource modules MUST expose `settings`.
+R1E210 - Resource modules whose target is a child resource MUST expose all required ancestor names as top-level parameters.
 
-RA20A - Azure resource modules MUST expose consumer-configurable `identity`, `location`, `properties`, `sku`, `tags`, and `zones` under `settings` using those Azure field names when supported by the primary resource.
+R1E220 - Resource modules requiring only the direct parent's name MUST name its parameter `parentName`.
 
-RA210 - Azure resource modules MUST expose `settings.name`, except for GUID names derived by the module.
+R1E230 - Resource modules requiring multiple ancestor names MUST name each parameter `parent<ResourceType>Name`, such as `parentNamespaceName` and `parentTopicName`.
 
-RA21A - Azure resource modules MAY omit `settings.name` only for resources whose names must be GUIDs.
+### 3. resources
 
-RA21B - Azure resource modules omitting `settings.name` MUST derive the GUID with `guid()` from the parent or scope ID and the required inputs identifying the resource within it.
+R1E310 - Resource modules MUST expose `resources` when the consumer can choose which child resources to provision or configure a child resource through the module. Otherwise, they MUST omit `resources`.
 
-RA220 - Exposed `settings.properties` MUST represent the primary resource's Azure `properties` object using its resource-derived type or an explicitly declared subset.
+R1E31A - Resource modules that expose `resources` MUST declare it as an object with one array property per child resource type that the consumer can select or configure.
 
-### Parent Resources
+R1E31B - Resource modules MUST use the corresponding child resource type segment as the name of each child collection property in `resources`.
 
-RA230 - Azure resource modules whose primary resource is a child resource type MUST expose all required ancestor names as top-level parameters.
+### 4. extensions
 
-RA23A - Modules requiring only the direct parent's name MUST name its parameter `parentName`.
+R1E410 - Resource modules whose primary resource type is a top-level resource type MUST expose a required `extensions` parameter.
 
-RA23B - Modules requiring multiple ancestor names MUST name each parameter `parent<ResourceType>Name`, such as `parentNamespaceName` and `parentTopicName`.
+R1E420 - Resource modules whose primary resource is a child resource type MUST expose `extensions` if and only if they provision extension resources.
 
-### Child Resources
+R1E430 - Resource modules that expose `extensions` MUST group scoped non-child resources within it by provider or concern, such as `Authorization`, `Insights`, or `Maintenance`.
 
-RA240 - Azure resource modules MUST expose `resources` if and only if they provision child resources.
+### 5. extensions.Insights.diagnosticSettings
 
-RA24A - The `resources` parameter MUST be an inline object with one array property for each child resource type.
+R1E510 - Resource modules MUST expose a separate `extensions.Insights.diagnosticSettings` collection for each resource they provision that supports diagnostic settings, except workspace-based `Microsoft.Insights/components`.
 
-RA24B - Each child collection property MUST use the corresponding child resource type segment as its name.
+### 6. extensions.Authorization.roleAssignments
 
-RA24C - Each child collection MUST use the corresponding `<ChildResourceType>Resource` type for its items.
+R1E610 - Resource modules MUST expose an `extensions.Authorization.roleAssignments` collection for the target resource.
 
-RA24D - The `resources` parameter MUST use `@secure()` when any child resource value is sensitive.
+R1E61A - Resource modules MUST make `extensions.Authorization` optional and require `roleAssignments` when `Authorization` is supplied.
 
-### Extension Resources
+## F. Module Parameters - Resource Child Collection
 
-RA250 - Azure resource modules whose primary resource type is a top-level Azure resource type MUST expose a required `extensions` parameter.
+### 1. parent
 
-RA260 - Azure resource modules whose primary resource is a child resource type MUST expose `extensions` if and only if they provision extension resources.
+R1F110 - `ResourceChildCollection` modules MUST expose `parentName` as a top-level parameter when the parent's name alone identifies it within the deployment scope.
 
-RA270 - The `extensions` object MUST group scoped non-child resources by provider or concern, such as `Authorization`, `Insights`, or `Maintenance`.
+### 2. resources
 
-## Diagnostic Settings
+R1F210 - `ResourceChildCollection` modules MUST expose a required `resources` object with a single array property named after the child resource type segment.
 
-RA280 - Azure resource modules MUST expose `extensions.Insights.diagnosticSettings` for each provisioned resource supporting diagnostic settings, except workspace-based `Microsoft.Insights/components`.
+## G. Module Outputs
 
-RA28A - Each diagnostic settings collection MUST belong to the resource it configures.
+R1G010 - Modules MUST NOT declare outputs.
 
-RA28B - Modules MUST provision diagnostic settings supplied in each resource's collection for that resource.
+## H. Types
 
-RA28C - Diagnostic settings collections MAY be empty.
+### 1. Type Names
 
-## Role Assignments
+R1H110 - A type name MUST end in `Resource` if and only if the type represents complete resource settings that match the resource schema and require no translation or completion.
 
-RA290 - Modules exposing `extensions.Authorization.roleAssignments` MUST allow consumers to omit role assignments by omitting `extensions.Authorization` or its `roleAssignments` collection.
+R1H11A - Resource settings types MUST be named `Resource`, `ResourceInput`, `<Kind>Resource`, or `<Kind>ResourceInput` for the module's own resource type and `<Type>Resource` or `<Type>ResourceInput` for its descendants.
 
-RA29A - Modules MAY require `extensions.Authorization.roleAssignments` when `extensions.Authorization` is supplied.
+R1H120 - Types representing only the properties defined by the resource schema MAY use `Properties` or `<Kind>Properties`.
 
-## Outputs
+### 2. Type Usage
 
-RA300 - Azure resource and spec modules MUST NOT declare outputs.
+R1H210 - Consumers of types ending in `Resource` MAY supply deployment context such as `parent`, `scope`, or `location` inherited from the parent or scoped resource.
 
-RA310 - Modules MUST NOT output complete Azure resource objects.
+R1H220 - Types ending in `ResourceInput` MUST preserve the structure of the corresponding type ending in `Resource`. They MAY omit fields supplied during provisioning.
 
-RA320 - Output names MUST match the Azure resource field names they represent.
+R1H230 - Modules MAY declare resource settings types only for the resource type identified by their directory and its descendants.
 
-RA32A - Azure resource `properties` outputs MUST be grouped under `properties`.
+## I. Descriptions
 
-## Types
+### 1. Resource Module Descriptions
 
-### Type Names
+R1I110 - Resource modules MUST declare `metadata description` as a multiline string.
 
-RA330 - A type named `Resource` MUST represent Azure-shaped resource settings that require no translation or completion.
+R1I11A - For `Resource` modules, the first line MUST be `Provisions a <fully qualified target resource type> resource.`
 
-RA340 - Complete Azure-shaped child resource settings MUST use the `<ChildResourceType>Resource` name.
+R1I11B - For `ResourceSpec` modules, the first line MUST be `Provisions a <fully qualified target resource type> resource for <scenario or purpose>.`
 
-RA350 - Types representing only Azure-shaped properties MAY use `Properties` or `<Kind>Properties`.
+R1I120 - Resource module descriptions MUST include a `Decisions:` list of design choices for the module.
 
-### Type Definitions
+R1I12A - A blank line MUST separate the first line from the `Decisions:` heading.
 
-RA360 - Consumers of `Resource` types MAY supply deployment context such as `parent` or `scope`.
+R1I12B - Each decision MUST start with `- ` followed by an imperative verb and state one independent design choice in a single concise sentence.
 
-## Bicep Implementation
+R1I12C - Decisions MUST specify the intended configuration or behavior, not the implementation steps or rationale.
 
-### File Structure
+R1I130 - The description, together with applicable Foundation requirements and Microsoft documentation, MUST be sufficient to reproduce the module's public interface, supported configurations, and deployment behavior without further design choices.
 
-RA370 - Azure extension resources MUST appear in the `EXTENSIONS` section.
+R1I13A - Decisions MUST NOT restate choices already determined by applicable Foundation requirements, Microsoft documentation, or other decisions in the same module.
 
-### Resource Declarations
+R1I13B - Decisions MUST NOT enumerate parameters or their allowed values.
 
-RA380 - Resource declarations MUST use symbolic names in the form `<Provider>_<resourceType>_<childResourceType>...<InstanceSuffix>`, including every child type segment, except for the shortened nested names permitted below.
+R1I140 - Resource module descriptions MUST NOT include consumer responsibilities or instructions for using the module.
 
-RA38A - `<Provider>` MUST be the Azure provider namespace without `Microsoft.`, such as `Network` for `Microsoft.Network`.
+Example decisions:
 
-RA38B - Resource type segments in symbolic names MUST preserve the casing in the Azure resource type, such as `virtualNetworks` and `subnets`.
+```text
+Decisions:
+- Use "Pass-through" authentication for the data-plane proxy.
+- Allow telemetry integration with Application Insights.
+```
 
-RA38C - `<InstanceSuffix>` MUST be `_` or `__<Name>`.
+### 2. Resource ID Descriptions
 
-RA38D - `<Name>` MUST deterministically identify the resource instance.
+R1I210 - For a single known resource type, ID descriptions MUST use `The ID of the <provider/type> resource.` or `The IDs of the <provider/type> resources.` with the canonical resource type. Otherwise, descriptions MUST identify the resource or resources by role, or use `The resource ID.` or `The resource IDs.` for generic references.
 
-RA38E - Nested child resource declarations, including `existing` declarations, MAY use `<childResourceType><InstanceSuffix>`, such as `containers_` or `containers__Default`.
+## J. Bicep Implementation
 
-### Resource References
+### 1. Libraries and Exports
 
-RA390 - Consumers MUST access resources deployed by Azure resource and spec modules through `existing` declarations using the deployed names and scopes.
+R1J110 - Only `Library` modules MAY export types, functions, or variables.
 
-## Descriptions
+R1J120 - Resource-type-specific libraries MUST define only scenario-independent types, functions, and variables specific to their resource type.
 
-### Spec Descriptions
+R1J130 - Each type, function, or variable declared in a `Library` module SHOULD be used by at least two other modules, directly or indirectly. Usage by consumers outside the Foundation counts toward this total.
 
-RA400 - Spec descriptions MUST be multiline strings.
+### 2. File Structure
 
-RA40A - The first line of a spec description MUST start with `Provisions <resource or resource set> for <scenario or purpose>.`
+R1J210 - Extension resources MUST appear in the `EXTENSIONS` section.
 
-RA410 - Spec descriptions MUST include a `Decisions:` list for defaults, restrictions, dependencies, or consumer responsibilities not represented by their parameters.
+### 3. Resource Declarations
 
-RA41A - `Decisions:` lists MUST follow a blank line.
+R1J310 - Modules MUST set fields fixed by applicable Foundation requirements or a documented module-specific decision.
 
-RA41B - Each decision MUST be a `- ` bullet describing spec-specific behavior, constraints, dependencies, or consumer responsibilities.
+R1J320 - Resource declarations MUST use symbolic names in the form `<Provider>_<resourceType>_<childResourceType>...<InstanceSuffix>`, including every child type segment, except for the shortened nested names permitted below.
 
-RA41C - Decision bullets MUST NOT list parameter values or repeat applicable Foundation requirements.
+R1J32A - `<Provider>` MUST be the resource provider namespace without `Microsoft.`, such as `Network` for `Microsoft.Network`.
 
-### Resource ID Descriptions
+R1J32B - Resource type segments in symbolic names MUST preserve the casing in the resource type, such as `virtualNetworks` and `subnets`.
 
-RA420 - Descriptions for Azure resource ID properties MUST use `The ID of the <provider/type> resource.` with the canonical Azure resource type.
+R1J32C - `<InstanceSuffix>` MUST be `_` or `__<Name>`.
+
+R1J32D - `<Name>` MUST deterministically identify the resource instance.
+
+R1J32E - Nested child resource declarations, including `existing` declarations, MAY use `<childResourceType><InstanceSuffix>`, such as `containers_` or `containers__Default`.
+
+R1J330 - Modules MUST provision exactly one diagnostic setting per item in each resource's diagnostic settings collection, at that resource's scope, and no others.
+
+R1J340 - Resource modules MUST provision exactly one Azure RBAC role assignment per item in `extensions.Authorization.roleAssignments` at the target resource's scope and no others.
+
+### 4. Resource References
+
+R1J410 - Consumers MUST access resources deployed by resource modules through `existing` declarations using the deployed names and scopes.

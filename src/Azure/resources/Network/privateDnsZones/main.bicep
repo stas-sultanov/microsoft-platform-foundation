@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a private DNS zone.'
+metadata description = '''
+Provisions a Microsoft.Network/privateDnsZones resource.
+
+Decisions:
+- Limit record management to static IPv4 A record sets with an explicit TTL.
+- Provision virtual network links in the zone location with separate tags per link.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +20,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
+
+import * as Common from '../../library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
 
@@ -26,8 +37,9 @@ type ARecord = {
 
 @description('An A record set resource.')
 @sealed()
-type AResource = {
+type ARecordSetResource = {
 	@description('The resource name.')
+	@minLength(1)
 	name: string
 	@description('The record set properties.')
 	@sealed()
@@ -43,11 +55,13 @@ type AResource = {
 @sealed()
 type VirtualNetworkLinkResource = {
 	@description('The resource name.')
+	@minLength(1)
+	@maxLength(80)
 	name: string
 	@description('Properties of the virtual network link to the Private DNS zone.')
 	properties: resourceInput<'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01'>.tags
+	tags: Common.Tags
 }
 
 /* PARAMETERS */
@@ -59,13 +73,17 @@ param extensions {
 	Authorization: {
 		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
 	}?
+	@sealed()
+	Insights: {
+		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+	}
 }
 
 @description('The child resources.')
 @sealed()
 param resources {
 	@description('The A records.')
-	A: AResource[]
+	A: ARecordSetResource[]
 	@description('The virtual network links.')
 	virtualNetworkLinks: VirtualNetworkLinkResource[]
 }
@@ -76,9 +94,11 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/privateDnsZones@2024-06-01'>.name
+	@minLength(1)
+	@maxLength(63)
+	name: string
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/privateDnsZones@2024-06-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
@@ -114,6 +134,15 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 		Network_privateDnsZones_.id,
 		extensions.?Authorization.roleAssignments ?? []
 	): {
+		name: item.name
+		properties: item.properties
+		scope: Network_privateDnsZones_
+	}
+]
+
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
+resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name
 		properties: item.properties
 		scope: Network_privateDnsZones_

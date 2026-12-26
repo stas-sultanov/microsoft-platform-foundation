@@ -5,7 +5,17 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/virtualNetworks/subnets resource with explicit outbound connectivity and extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/virtualNetworks/subnets resource.
+
+Decisions:
+- Disable default outbound access.
+- Require either explicit address prefixes or IPAM pool allocations, never both.
+- Allow subnet delegation with an optional sharing scope.
+- Allow existing network security groups, route tables, and gateways to be linked by resource ID.
+- Support service endpoints and associated endpoint policies.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +23,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../../Authorization/roleAssignments/library.bicep'
 
-import * as Common from '../../../../library/common.bicep'
+import * as Common from '../../../library.bicep'
 
 /* TYPES */
 
@@ -23,7 +33,7 @@ import * as Common from '../../../../library/common.bicep'
 @sealed()
 type IpamPoolPrefixAllocation = {
 	@description('The number of IP addresses to allocate.')
-	numberOfIpAddresses: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.ipamPoolPrefixAllocations[*].numberOfIpAddresses?
+	numberOfIpAddresses: string?
 	@description('The IPAM pool providing the address allocation.')
 	pool: Common.ReferenceById?
 }
@@ -40,13 +50,17 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Network/virtualNetworks resource.')
-param parentName resourceInput<'Microsoft.Network/virtualNetworks@2026-03-01'>.name
+@minLength(2)
+@maxLength(64)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
 param settings {
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
@@ -56,9 +70,9 @@ param settings {
 	)
 	properties: {
 		@description('The subnet address prefixes in CIDR notation. Mutually exclusive with ipamPoolPrefixAllocations.')
-		addressPrefixes: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.addressPrefixes?
+		addressPrefixes: string[]?
 		@description('The service delegations for the subnet.')
-		delegations: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.delegations?
+		delegations: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-05-01'>.properties.delegations?
 		@description('The array of IpAllocation which reference this subnet.')
 		ipAllocations: Common.ReferenceById[]?
 		@description('The IPAM pools allocating the subnet address prefixes. Mutually exclusive with addressPrefixes.')
@@ -74,29 +88,32 @@ param settings {
 			| 'NetworkSecurityGroupEnabled'
 			| 'RouteTableEnabled')
 		@description('The network policies applied to private link services in the subnet.')
-		privateLinkServiceNetworkPolicies: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.privateLinkServiceNetworkPolicies?
+		privateLinkServiceNetworkPolicies: Common.DisabledEnabledState
 		@description('The route table associated with the subnet.')
 		routeTable: Common.ReferenceById?
 		@description('An array of service endpoint policies.')
 		serviceEndpointPolicies: Common.ReferenceById[]?
 		@description('An array of service endpoints.')
-		serviceEndpoints: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.serviceEndpoints?
+		serviceEndpoints: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-05-01'>.properties.serviceEndpoints?
 		@description('Reference to an existing service gateway.')
 		serviceGateway: Common.ReferenceById?
 		@description('The sharing scope of the subnet.')
-		sharingScope: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-03-01'>.properties.sharingScope?
+		sharingScope:
+			| 'DelegatedServices'
+			| 'Tenant'
+			| null
 	}
 }
 
 /* EXISTING RESOURCES */
 
-resource Network_virtualNetworks_ 'Microsoft.Network/virtualNetworks@2026-03-01' existing = {
+resource Network_virtualNetworks_ 'Microsoft.Network/virtualNetworks@2026-05-01' existing = {
 	name: parentName
 }
 
 /* RESOURCES */
 
-resource Network_virtualNetworks_subnets_ 'Microsoft.Network/virtualNetworks/subnets@2026-03-01' = {
+resource Network_virtualNetworks_subnets_ 'Microsoft.Network/virtualNetworks/subnets@2026-05-01' = {
 	name: settings.name
 	parent: Network_virtualNetworks_
 	properties: {

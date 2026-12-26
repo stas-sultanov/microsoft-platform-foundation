@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Cache/redisEnterprise resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Cache/redisEnterprise resource.
+
+Decisions:
+- Support only Azure Managed Redis SKUs.
+- Provision the cluster without its database.
+- Require an explicit high availability setting.
+- Require a maintenance configuration even when no custom weekly windows are specified.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,18 +22,51 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as Common from '../../../library/common.bicep'
+import * as Common from '../../library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
+
+@description('Cluster-level maintenance configuration.')
+@sealed()
+type MaintenanceConfiguration = {
+	@description('The custom maintenance windows. When specified and nonempty, at least two windows totaling at least 18 hours per week are required.')
+	@validate(
+		value =>
+			sys.empty(value ?? []) || (sys.length(value!) >= 2 && sys.reduce(
+				value!,
+				0,
+				(
+					total,
+					window
+				) =>
+					total + sys.dateTimeToEpoch(sys.dateTimeAdd(
+						'1970-01-01T00:00:00Z',
+						window.duration
+					))
+			) >= 64800),
+		'''
+When maintenanceWindows is not empty, maintenanceWindows must contain at least 2 windows and the total duration of maintenanceWindows must be at least 18 hours.
+'''
+	)
+	maintenanceWindows: MaintenanceWindow[]?
+}
 
 @description('A weekly maintenance window.')
 @sealed()
 type MaintenanceWindow = {
 	@description('The duration in ISO 8601 format.')
+	@validate(
+		value =>
+			sys.dateTimeToEpoch(sys.dateTimeAdd(
+				'1970-01-01T00:00:00Z',
+				value
+			)) >= 14400,
+		'duration must be at least 4 hours.'
+	)
 	duration: string
 	@description('The recurring schedule.')
 	@sealed()
@@ -77,19 +119,11 @@ param settings {
 	@sealed()
 	properties: {
 		@description('Specifies dataset replication.')
-		highAvailability:
-			| 'Disabled'
-			| 'Enabled'
+		highAvailability: Common.DisabledEnabledState
 		@description('Cluster-level maintenance configuration.')
-		@sealed()
-		maintenanceConfiguration: {
-			@description('The custom maintenance windows.')
-			maintenanceWindows: MaintenanceWindow[]?
-		}
+		maintenanceConfiguration: MaintenanceConfiguration
 		@description('The network access mode.')
-		publicNetworkAccess:
-			| 'Disabled'
-			| 'Enabled'
+		publicNetworkAccess: Common.DataPlanePublicNetworkAccessWithoutPerimeter
 	}
 	@description('The SKU.')
 	@sealed()
@@ -142,9 +176,7 @@ param settings {
 			| 'MemoryOptimized_M2000'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.tags
-	@description('The zones.')
-	zones: resourceInput<'Microsoft.Cache/redisEnterprise@2026-09-01'>.zones?
+	tags: Common.Tags
 }
 
 /* RESOURCES */
@@ -159,7 +191,6 @@ resource Cache_redisEnterprise_ 'Microsoft.Cache/redisEnterprise@2026-09-01' = {
 	}
 	sku: settings.sku
 	tags: settings.tags
-	zones: settings.?zones
 }
 
 /* EXTENSIONS */

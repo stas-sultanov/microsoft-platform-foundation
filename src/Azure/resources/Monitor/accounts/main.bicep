@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Monitor/accounts resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Monitor/accounts resource.
+
+Decisions:
+- Allow access to metrics through permissions on the monitored resource.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +19,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as Common from '../../library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
 
@@ -36,21 +44,20 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.identity
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(2)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
 		@description('The public network access setting.')
-		publicNetworkAccess: (
-			| 'Disabled'
-			| 'Enabled')
+		publicNetworkAccess: Common.DataPlanePublicNetworkAccessWithoutPerimeter
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

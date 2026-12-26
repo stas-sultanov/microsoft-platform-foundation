@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/dnsResolverPolicies resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/dnsResolverPolicies resource.
+
+Decisions:
+- Manage DNS security rules and virtual network links as separate child collections.
+- Use the policy location for both collections and allow individual child tags.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +20,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as Common from '../../library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
 
@@ -29,7 +38,7 @@ type DnsSecurityRuleResource = {
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.Network/dnsResolverPolicies/dnsSecurityRules@2025-05-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies/dnsSecurityRules@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 @description('Virtual network link resource configuration.')
@@ -42,7 +51,7 @@ type VirtualNetworkLinkResource = {
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.Network/dnsResolverPolicies/virtualNetworkLinks@2025-05-01'>.properties
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies/virtualNetworkLinks@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 /* PARAMETERS */
@@ -75,9 +84,11 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/dnsResolverPolicies@2025-05-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/dnsResolverPolicies@2025-05-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

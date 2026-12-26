@@ -5,7 +5,15 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Compute/galleries resource.'
+metadata description = '''
+Provisions a Microsoft.Compute/galleries resource.
+
+Decisions:
+- Provision the gallery separately from its images and applications.
+- Require publisher and license details only for community sharing.
+- Require an explicit soft-delete policy with optional grace and retention periods.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,15 +21,22 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as Common from '../../../library/common.bicep'
+import * as Common from '../../library.bicep'
 
 /* TYPES */
 
+@description('The gallery sharing profile.')
+@discriminator('permissions')
+type SharingProfile =
+	| SharingProfileCommunity
+	| SharingProfileGroups
+	| SharingProfilePrivate
+
 @description('The community gallery sharing profile.')
 @sealed()
-type CommunitySharingProfile = {
+type SharingProfileCommunity = {
 	@description('The community gallery information.')
 	@sealed()
 	communityGalleryInfo: {
@@ -44,21 +59,17 @@ type CommunitySharingProfile = {
 
 @description('The direct gallery sharing profile.')
 @sealed()
-type GroupsSharingProfile = {
+type SharingProfileGroups = {
 	@description('The gallery sharing permissions.')
 	permissions: 'Groups'
 }
 
 @description('The private gallery sharing profile.')
 @sealed()
-type PrivateSharingProfile = {
+type SharingProfilePrivate = {
 	@description('The gallery sharing permissions.')
 	permissions: 'Private'
 }
-
-@description('The gallery sharing profile.')
-@discriminator('permissions')
-type SharingProfile = CommunitySharingProfile | GroupsSharingProfile | PrivateSharingProfile
 
 /* PARAMETERS */
 
@@ -86,11 +97,9 @@ param settings {
 	@sealed()
 	properties: {
 		@description('The description.')
-		description: string?
-		@description('The identifier.')
-		identifier: resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.properties.identifier?
+		description: string
 		@description('The sharing profile.')
-		sharingProfile: SharingProfile?
+		sharingProfile: SharingProfile
 		@description('The soft deletion policy.')
 		@sealed()
 		softDeletePolicy: {
@@ -107,7 +116,7 @@ param settings {
 		}
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

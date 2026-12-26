@@ -5,7 +5,16 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ManagedIdentity/userAssignedIdentities resource with child resources and extensions.'
+metadata description = '''
+Provisions a Microsoft.ManagedIdentity/userAssignedIdentities resource.
+
+Decisions:
+- Require an explicit identity isolation scope.
+- Provision optional federated identity credentials one at a time in the supplied order.
+- Reject duplicate credential names regardless of case.
+- Require a unique issuer and subject pair for each credential.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,40 +22,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
-import * as Common from '../../../library/common.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-/* TYPES */
+import * as Common from '../../library.bicep'
 
-@description('An audience accepted in an external token.')
-@minLength(1)
-@maxLength(600)
-type Audience = string
-
-@description('Federated identity credential resource configuration.')
-@sealed()
-type FederatedIdentityCredentialResource = {
-	@description('The resource name.')
-	@minLength(3)
-	@maxLength(120)
-	name: string
-	@description('The properties.')
-	@sealed()
-	properties: {
-		@description('The audience accepted in an external token.')
-		@minLength(1)
-		@maxLength(1)
-		audiences: Audience[]
-		@description('The URL of the trusted issuer.')
-		@minLength(1)
-		@maxLength(600)
-		issuer: string
-		@description('The identifier of the external identity.')
-		@minLength(1)
-		@maxLength(600)
-		subject: string
-	}
-}
+import * as ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials from 'federatedIdentityCredentials/library.bicep'
 
 /* PARAMETERS */
 
@@ -78,9 +58,9 @@ param resources {
 						credential.properties.subject
 					])
 			)),
-		'Names must be unique within federatedIdentityCredentials, ignoring case. The combination of issuer and subject must be unique within federatedIdentityCredentials.'
+		'federatedIdentityCredentials.name must be unique within federatedIdentityCredentials, ignoring case.\r\nThe combination of federatedIdentityCredentials.properties.issuer and federatedIdentityCredentials.properties.subject must be unique within federatedIdentityCredentials.'
 	)
-	federatedIdentityCredentials: FederatedIdentityCredentialResource[]
+	federatedIdentityCredentials: ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials.Resource[]
 }?
 
 @description('The resource settings.')
@@ -89,6 +69,8 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(3)
+	@maxLength(128)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -99,7 +81,7 @@ param settings {
 			| 'Regional'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

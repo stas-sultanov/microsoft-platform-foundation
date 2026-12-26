@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ServiceBus/namespaces/topics/subscriptions resource.'
+metadata description = '''
+Provisions a Microsoft.ServiceBus/namespaces/topics/subscriptions resource.
+
+Decisions:
+- Provision only the named subscription rules supplied with the subscription.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,14 +19,16 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../../../Authorization/roleAssignments/library.bicep'
 
 /* TYPES */
 
-@description('Represents a rule resource.')
+@description('The configuration of a Microsoft.ServiceBus/namespaces/topics/subscriptions/rules resource.')
 @sealed()
 type RuleResource = {
 	@description('The resource name.')
+	@minLength(1)
+	@maxLength(50)
 	name: string
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2026-01-01'>.properties
@@ -38,10 +46,14 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.ServiceBus/namespaces resource.')
-param parentNamespaceName resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.name
+@minLength(6)
+@maxLength(50)
+param parentNamespaceName string
 
 @description('The name of the parent Microsoft.ServiceBus/namespaces/topics resource.')
-param parentTopicName resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.name
+@minLength(1)
+@maxLength(260)
+param parentTopicName string
 
 @description('The child resources.')
 @sealed()
@@ -54,7 +66,8 @@ param resources {
 param settings {
 	@description('The name.')
 	@minLength(1)
-	name: resourceInput<'Microsoft.ServiceBus/namespaces/topics/subscriptions@2026-01-01'>.name
+	@maxLength(50)
+	name: string
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.ServiceBus/namespaces/topics/subscriptions@2026-01-01'>.properties
 }

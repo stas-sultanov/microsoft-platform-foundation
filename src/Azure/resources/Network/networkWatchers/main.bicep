@@ -5,7 +5,13 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkWatchers resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/networkWatchers resource.
+
+Decisions:
+- Provision the regional network watcher separately from connection monitors and flow logs.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +19,9 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
+
+import * as Common from '../../library.bicep'
 
 /* PARAMETERS */
 
@@ -32,14 +40,16 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkWatchers@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/networkWatchers@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
 
-resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-03-01' = {
+resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {}

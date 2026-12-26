@@ -13,7 +13,7 @@ It addresses infrastructure needs shared by the overwhelming majority of busines
 
 The Foundation uses Bicep CLI features and Azure resource type definitions from the version below.
 
-Bicep CLI version: [0.49.2](https://github.com/Azure/bicep/releases/tag/v0.49.2).
+Bicep CLI version: [0.50.24](https://github.com/Azure/bicep/releases/tag/v0.50.24).
 
 ## Documentation
 

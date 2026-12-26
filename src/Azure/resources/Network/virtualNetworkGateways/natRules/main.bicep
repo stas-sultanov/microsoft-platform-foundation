@@ -5,7 +5,14 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/virtualNetworkGateways/natRules resource.'
+metadata description = '''
+Provisions a Microsoft.Network/virtualNetworkGateways/natRules resource.
+
+Decisions:
+- Provision a single NAT rule independently of gateway configuration.
+- Accept the gateway NAT rule properties without translating the address mappings.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,25 +20,27 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as NetworkVirtualNetworkGateways from '../../../../library/Network/virtualNetworkGateways.bicep'
+import * as NetworkVirtualNetworkGatewaysNatRules from 'library.bicep'
 
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.Network/virtualNetworkGateways resource.')
-param parentName resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-03-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentName string
 
 @description('The resource settings.')
-param settings NetworkVirtualNetworkGateways.NatRuleResource
+param settings NetworkVirtualNetworkGatewaysNatRules.Resource
 
 /* EXISTING RESOURCES */
 
-resource Network_virtualNetworkGateways_ 'Microsoft.Network/virtualNetworkGateways@2026-03-01' existing = {
+resource Network_virtualNetworkGateways_ 'Microsoft.Network/virtualNetworkGateways@2026-05-01' existing = {
 	name: parentName
 }
 
 /* RESOURCES */
 
-resource Network_virtualNetworkGateways_natRules_ 'Microsoft.Network/virtualNetworkGateways/natRules@2026-03-01' = {
+resource Network_virtualNetworkGateways_natRules_ 'Microsoft.Network/virtualNetworkGateways/natRules@2026-05-01' = {
 	name: settings.name
 	parent: Network_virtualNetworkGateways_
 	properties: settings.properties

@@ -6,10 +6,15 @@ metadata author = {
 	}
 }
 metadata description = 'Provisions standard set of Microsoft.AlertsManagement/smartDetectorAlertRules for Application Insights components.'
+metadata kind = 'Pattern'
 
 /* SCOPE */
 
 targetScope = 'resourceGroup'
+
+/* IMPORTS */
+
+import * as Common from '../../resources/library.bicep'
 
 /* TYPES */
 
@@ -17,9 +22,10 @@ targetScope = 'resourceGroup'
 @sealed()
 type ResourceInput = {
 	@description('The name.')
-	name: resourceInput<'Microsoft.AlertsManagement/smartDetectorAlertRules@2021-04-01'>.name
+	@minLength(1)
+	name: string
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.AlertsManagement/smartDetectorAlertRules@2021-04-01'>.tags
+	tags: Common.Tags
 }
 
 /* PARAMETERS */
@@ -175,8 +181,8 @@ resource AlertsManagement_smartDetectorAlertRules__TraceSeverityDetector 'Micros
 	tags: alertRules.traceSeverity.tags
 }
 
-#disable-next-line use-recent-api-versions // The preview version is required for properties.
-resource Insights_components_ProactiveDetectionConfigs__MigrationToAlertRulesCompleted 'Microsoft.Insights/components/ProactiveDetectionConfigs@2018-05-01-preview' = {
+resource Insights_components_ProactiveDetectionConfigs__MigrationToAlertRulesCompleted 'Microsoft.Insights/components/ProactiveDetectionConfigs@2015-05-01' = {
+	customEmails: []
 	dependsOn: [
 		AlertsManagement_smartDetectorAlertRules__Anomalies
 		AlertsManagement_smartDetectorAlertRules__DependencyPerformanceDegradation
@@ -185,12 +191,8 @@ resource Insights_components_ProactiveDetectionConfigs__MigrationToAlertRulesCom
 		AlertsManagement_smartDetectorAlertRules__RequestPerformanceDegradation
 		AlertsManagement_smartDetectorAlertRules__TraceSeverityDetector
 	]
+	enabled: true
 	name: 'migrationToAlertRulesCompleted'
 	parent: Insights_components_
-	properties: {
-		customEmails: []
-		enabled: true
-		ruleDefinitions: null
-		sendEmailsToSubscriptionOwners: false
-	}
+	sendEmailsToSubscriptionOwners: false
 }

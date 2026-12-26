@@ -5,7 +5,17 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ServiceBus/namespaces resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.ServiceBus/namespaces resource.
+
+Decisions:
+- Manage messaging entities separately from the namespace.
+- Require an explicit IP address family selection for namespace endpoints.
+- Require explicit capacity and partition count only for Premium namespaces.
+- Distribute Premium messaging units evenly across partitions with at most 16 units per partition.
+- Allow optional geo-data replication for Premium namespaces.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +23,11 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as Common from '../../library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
 
@@ -46,33 +58,37 @@ When sku.name is not "Premium", sku.capacity, properties.geoDataReplication, and
 )
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.identity
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.name
+	@minLength(6)
+	@maxLength(50)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
 		@description('Alternate name specified when alias and namespace names are same.')
-		alternateName: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.alternateName?
-		@description('Geo-data replication settings for the namespace. Requires: sku.name == \'Premium\'.')
+		alternateName: string?
+		@description('Geo-data replication settings for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		geoDataReplication: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.geoDataReplication?
 		@description('IP address type for namespace endpoints.')
-		ipAddressType: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.ipAddressType
-		@description('Number of premium messaging partitions for the namespace. Requires: sku.name == \'Premium\'.')
+		ipAddressType:
+			| 'DualStack'
+			| 'IPv4'
+		@description('The number of premium messaging partitions for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		premiumMessagingPartitions:
 			| 1
 			| 2
 			| 4
 			| null
 		@description('The network access mode.')
-		publicNetworkAccess: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.publicNetworkAccess
+		publicNetworkAccess: Common.DataPlanePublicNetworkAccess
 	}
 	@description('The SKU.')
 	@sealed()
 	sku: {
-		@description('Messaging units for the namespace.')
+		@description('The messaging units for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		capacity:
 			| 1
 			| 2
@@ -83,10 +99,13 @@ param settings {
 			| 64
 			| null
 		@description('The name.')
-		name: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.sku.name
+		name:
+			| 'Basic'
+			| 'Premium'
+			| 'Standard'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

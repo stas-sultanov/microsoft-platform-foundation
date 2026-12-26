@@ -3,117 +3,104 @@ Shared terminology, requirement identifiers, and guidance on applicability are p
 
 ## Contents <!-- omit from toc -->
 
-- [Supported Configurations](#supported-configurations)
-- [Security Configuration](#security-configuration)
-- [Module Interface](#module-interface)
-	- [Outputs](#outputs)
-- [Types](#types)
-	- [Type Selection](#type-selection)
-	- [Type Names](#type-names)
-	- [Type Definitions](#type-definitions)
-- [Input Validation](#input-validation)
-	- [Input Constraints](#input-constraints)
-	- [Validation Messages](#validation-messages)
-- [Bicep Implementation](#bicep-implementation)
-	- [File Structure](#file-structure)
-	- [Imports](#imports)
-	- [Function Calls](#function-calls)
-	- [Resource Declarations](#resource-declarations)
-	- [Resource References](#resource-references)
-- [Metadata](#metadata)
-- [Descriptions](#descriptions)
-- [Verification](#verification)
-	- [Build Requirements](#build-requirements)
-	- [Rule Suppressions](#rule-suppressions)
-- [Compatibility](#compatibility)
+- [A. Supported Configurations](#a-supported-configurations)
+- [B. Module Metadata](#b-module-metadata)
+- [C. Security Baseline](#c-security-baseline)
+- [D. Foundation Version Adoption](#d-foundation-version-adoption)
+- [E. Module Parameters](#e-module-parameters)
+- [F. Input Constraints](#f-input-constraints)
+- [G. Validation Messages](#g-validation-messages)
+- [H. Types](#h-types)
+	- [1. Type Selection](#1-type-selection)
+	- [2. Type Names](#2-type-names)
+	- [3. Type Definitions](#3-type-definitions)
+	- [4. Object Union Types](#4-object-union-types)
+- [I. Descriptions](#i-descriptions)
+- [J. Bicep Implementation](#j-bicep-implementation)
+	- [1. File Structure](#1-file-structure)
+	- [2. Imports](#2-imports)
+	- [3. Function Calls](#3-function-calls)
+	- [4. Resource Declarations](#4-resource-declarations)
+	- [5. Resource References](#5-resource-references)
+- [K. Verification](#k-verification)
+	- [1. Build Requirements](#1-build-requirements)
+	- [2. Rule Suppressions](#2-rule-suppressions)
 
-## Supported Configurations
+## A. Supported Configurations
 
-R0010 - Modules MUST NOT expose or deploy properties or configurations documented by Microsoft as deprecated, retired, or unsupported, even when present in the API schema.
+R0A010 - Modules MUST NOT expose or deploy properties or configurations documented by Microsoft as deprecated, retired, or unsupported, even when present in the API schema.
 
-## Security Configuration
+## B. Module Metadata
 
-R0020 - Modules MUST explicitly set configurable security controls fixed by applicable platform security requirements or a documented stricter module-specific decision.
+R0B010 - Metadata MUST include the author block and module description.
 
-R002A - Module interfaces MUST NOT allow consumers to weaken fixed security controls.
+R0B01A - The author block MUST match the following declaration:
 
-R002B - Modules MUST require explicit consumer values, without defaults, for access-control settings not fixed by the module when omitting those values would otherwise permit access.
+```bicep
+metadata author = {
+	fullName: 'Stas Sultanov'
+	profiles: {
+		gitHub: 'https://github.com/stas-sultanov'
+		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
+	}
+}
+```
 
-## Module Interface
+## C. Security Baseline
 
-R0030 - Modules without exactly one primary resource MAY use domain-specific parameters.
+R0C010 - Modules MUST explicitly set security settings whose values are fixed by applicable Foundation requirements or a documented stricter module-specific decision.
 
-R0040 - Modules MUST set fields fixed by applicable Foundation requirements or a documented module-specific decision.
+R0C020 - Modules MUST expose supported, configurable security settings that they do not fix.
 
-### Outputs
+R0C030 - Exposed security settings MUST be explicitly specified when applicable, MUST NOT be specified when inapplicable, and MUST NOT have default values.
 
-R0050 - Modules MUST NOT output secrets, passwords, or authentication keys, except where explicitly permitted by applicable platform requirements.
+R0C040 - Modules MUST NOT expose or configure Private Link or private-endpoint settings for access to Azure or Entra control-plane endpoints; that connectivity MUST be managed outside Foundation modules.
 
-R005A - Permitted secret outputs MUST be marked `@secure()`.
+## D. Foundation Version Adoption
 
-## Types
+R0D010 - Consumers MUST pin the Foundation version they use.
 
-### Type Selection
+R0D020 - Consumers MUST validate affected workloads before adopting a new Foundation version.
 
-R0060 - Parameters and user-defined object properties MUST declare explicit types other than `any`.
+## E. Module Parameters
 
-R006A - Resource-setting objects MUST declare explicit value types for all accepted properties, including map entries.
+R0E010 - Modules without exactly one primary resource MAY use domain-specific parameters.
 
-R0070 - Modules MUST use a type provided by `resourceInput` only when it is a primitive type that enforces a required constraint or a non-primitive type that fully satisfies the module's requirements.
+## F. Input Constraints
 
-### Type Names
+R0F010 - Modules MUST use Bicep types and decorators to express input constraints wherever possible.
 
-R0080 - Types named with the `Input` suffix MUST represent values that require translation or completion in a helper or resource declaration.
+R0F01A - Modules MUST use template validation for input constraints that Bicep types and decorators cannot express, except as specified in R0F01B.
 
-R008A - The `Input` suffix MUST follow `Resource` or `Properties`, optionally preceded by a resource or scenario name.
+R0F01B - Modules MUST NOT implement custom validation of string formats or patterns.
 
-R008B - Types for nested configuration, domain values, references, or union variants MUST NOT end in `Input`.
+R0F020 - Modules MUST reject inputs that violate applicable Foundation requirements or their documented module-specific requirements.
 
-### Type Definitions
+R0F030 - Parameter default values MUST satisfy applicable Foundation requirements and the parameter's declared constraints.
 
-R0090 - Native resource-derived types MUST NOT use `@sealed()`.
+R0F040 - `@validate()` MUST target the parameter or property that owns the invariant.
 
-R0100 - Custom object types declaring only named properties MUST use `@sealed()` at every nesting level, including custom object types used as map values.
+R0F04A - Conditions for one invariant MUST be combined in one predicate.
 
-R010A - Array items with object types MUST use a named type when Bicep does not support inline `@sealed()`.
+R0F050 - Constraints intrinsic to a user-defined type property MUST be expressed only by decorators on that property.
 
-R0110 - Object types that use `*:` to declare maps MUST remain open.
+## G. Validation Messages
 
-## Input Validation
+R0G010 - Validation messages MUST use declarative English, start with an uppercase letter or a case-sensitive identifier, and end with a period.
 
-### Input Constraints
+R0G020 - Validation messages MUST use the applicable template below.
 
-R0120 - Modules MUST use Bicep types and decorators to express input constraints.
+R0G02A - Messages for unlisted constraints MUST use `<subject> must <constraint>.` or `<subject> must not <constraint>.` For conditional constraints, these templates MUST be preceded by `When <condition>, `.
 
-R012A - Modules MUST use template validation for input constraints that Bicep types and decorators cannot express.
+R0G02B - Messages for combined predicates MAY use separate sentences for conditional and unconditional constraints. Each conditional sentence MUST identify its condition.
 
-R0130 - Modules MUST reject inputs that violate applicable Foundation requirements or their documented module-specific requirements.
+R0G030 - Validation messages MUST NOT use the imperative verbs `Supply` or `Provide`, or the phrases `requires`, `is required`, `cannot`, or `does not support`.
 
-R0140 - Parameter default values MUST satisfy applicable Foundation requirements and the parameter's declared constraints.
+R0G040 - Validation messages MUST use declared property names or terms defined by the module interface.
 
-R0150 - `@validate()` MUST target the parameter or property that owns the invariant.
+R0G050 - String literal values in validation messages MUST be enclosed in double quotes.
 
-R015A - Conditions for one invariant MUST be combined in one predicate.
-
-R0160 - Constraints intrinsic to a user-defined type property MUST be expressed only by decorators on that property.
-
-### Validation Messages
-
-R0170 - Validation messages MUST use declarative English, start with an uppercase letter or a case-sensitive identifier, and end with a period.
-
-R0180 - Validation messages MUST use the applicable template below.
-
-R018A - Messages for unlisted constraints MUST use `<subject> must <constraint>.` or `<subject> must not <constraint>.` For conditional constraints, these templates MUST be preceded by `When <condition>, `.
-
-R018B - Messages for combined predicates MAY use separate sentences for conditional and unconditional constraints. Each conditional sentence MUST identify its condition.
-
-R0190 - Validation messages MUST NOT use the imperative verbs `Supply` or `Provide`, or the phrases `requires`, `is required`, `cannot`, or `does not support`.
-
-R0200 - Validation messages MUST use declared property names or terms defined by the module interface.
-
-R0210 - String literal values in validation messages MUST be enclosed in double quotes.
-
-R0220 - Equivalent constraints MUST use the same template, with changes only to subjects, values, conditions, and collection scope.
+R0G060 - Equivalent constraints MUST use the same template, with changes only to subjects, values, conditions, and collection scope.
 
 | Constraint              | Template                                                          |
 | ----------------------- | ----------------------------------------------------------------- |
@@ -128,102 +115,108 @@ R0220 - Equivalent constraints MUST use the same template, with changes only to 
 | Uniqueness              | `<subject> must be unique <scope>.`                               |
 | Format or range         | `<subject> must <format or range constraint>.`                    |
 
-R0230 - Lists of three or more alternatives MUST use `x, y, or z`.
+R0G070 - Lists of three or more alternatives MUST use `x, y, or z`.
 
-R0240 - Messages for combined predicates MUST describe every condition.
+R0G080 - Validation messages for combined predicates MUST describe each validated case on a separate line, with exactly one case per line.
 
-R024A - Validation messages MUST preserve the predicate's meaning, including exactly one versus at most one, specified versus nonempty, and specified versus true or enabled.
+R0G090 - Validation messages MUST accurately describe the constraints enforced by the validation code.
 
-R024B - Validation messages MUST state additional requirements such as nonempty, pinned, or complete.
+## H. Types
 
-## Bicep Implementation
+### 1. Type Selection
 
-### File Structure
+R0H110 - Parameters and user-defined object properties MUST declare explicit types other than `any`.
 
-R0250 - Sections MUST appear in this order: Metadata, Scope, Bicep extensions, Imports, Types, Functions, Parameters, Variables, Existing resources, Resources, Extensions, Outputs.
+R0H11A - Resource-setting objects MUST declare explicit value types for all accepted properties, including map entries.
 
-R025A - Files MAY omit sections that contain no declarations.
+R0H120 - Modules MUST NOT use `resourceInput` unless the selected type is a closed union of literals, an object type with named properties, or an array of either.
 
-R0260 - Metadata MUST have no section header.
+### 2. Type Names
 
-R0270 - Section headers after Metadata MUST use block comments, such as `/* PARAMETERS */`.
+R0H210 - Types named with the `Input` suffix MUST represent values that require translation or completion in a helper or resource declaration.
 
-R027A - Sections MAY be divided into subsections using `/* <SECTION> - <SUBSECTION> */` headers.
+R0H21A - The `Input` suffix MUST follow `Resource` or `Properties`, optionally preceded by a resource or scenario name.
 
-R0280 - Bicep `extension` statements MUST appear in the `BICEP EXTENSIONS` section.
+R0H21B - Types for nested configuration, domain values, references, or union variants MUST NOT end in `Input`.
 
-R0290 - Declarations MUST be sorted alphabetically by declared name within each section or subsection.
+### 3. Type Definitions
 
-### Imports
+R0H310 - Custom object types declaring only named properties MUST use `@sealed()` at every nesting level, including custom object types used as map values.
 
-R0300 - Imports MUST use `import * as <Namespace> from '<path>'`.
+R0H320 - Object types that use `*:` to declare maps MUST remain open.
 
-R030A - Imported symbols MUST be accessed through their import namespace.
+R0H330 - Custom object types used as array items MUST be declared separately as named types.
 
-### Function Calls
+### 4. Object Union Types
 
-R0310 - Built-in function calls MUST use their namespace, such as `sys.map` or `az.resourceId`.
+R0H410 - Unions of object types MUST use `@discriminator`. Each variant MUST declare the discriminator property as a required string literal unique within the union.
 
-### Resource Declarations
+R0H420 - Object types created specifically as union variants MUST be named `<UnionType><DiscriminatorValue>`. The discriminator value MAY be normalized to PascalCase, omitting a common namespace prefix and rendering comma-separated values with `And`.
 
-R0320 - Every resource a module provisions or configures MUST have a resource declaration in that module or a composed module.
+## I. Descriptions
 
-### Resource References
+R0I010 - Boolean descriptions MUST start with `Specifies whether <subject> <condition>.`
 
-R0330 - Each `existing` declaration that references a resource deployed by a module MUST depend on that module through `dependsOn`.
+R0I01A - Boolean descriptions MUST NOT contain `whether or not`, `flag`, or imperative instructions.
 
-## Metadata
+R0I020 - Descriptions of properties whose availability or supported values depend on a SKU MUST state the applicable SKU constraint.
 
-R0340 - Metadata MUST include the author block and module description.
+R0I02A - When a property can be specified only for certain SKUs, its description MUST append `\r\nAvailable only when <condition>.`, where `<condition>` identifies the applicable SKU values.
 
-R034A - The author block MUST match the following declaration:
+R0I02B - When only a specific property value depends on the SKU, its description MUST identify that value and the applicable SKU constraint without implying that other values are unavailable.
 
-```bicep
-metadata author = {
-	fullName: 'Stas Sultanov'
-	profiles: {
-		gitHub: 'https://github.com/stas-sultanov'
-		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
-	}
-}
-```
+R0I030 - Properties containing Entra object, subscription, tenant, or application IDs MUST NOT use the [Azure resource ID description template](azure.md#2-resource-id-descriptions).
 
-## Descriptions
+## J. Bicep Implementation
 
-R0350 - Boolean descriptions MUST start with `Specifies whether <subject> <condition>.`
+### 1. File Structure
 
-R035A - Boolean descriptions MUST NOT contain `whether or not`, `flag`, or imperative instructions.
+R0J110 - Sections MUST appear in this order: Metadata, Scope, Bicep extensions, Imports, Types, Functions, Parameters, Variables, Existing resources, Resources, Extensions, Outputs.
 
-R0360 - Descriptions of properties whose availability or supported values depend on a SKU MUST state the applicable SKU constraint.
+R0J11A - Files MAY omit sections that contain no declarations.
 
-R036A - When a property can be specified only for certain SKUs, its description MUST append `\r\nAvailable only when <condition>.`, where `<condition>` identifies the applicable SKU values.
+R0J120 - Metadata MUST have no section header.
 
-R036B - When only a specific property value depends on the SKU, its description MUST identify that value and the applicable SKU constraint without implying that other values are unavailable.
+R0J130 - Section headers after Metadata MUST use block comments, such as `/* PARAMETERS */`.
 
-R0370 - Properties containing Entra object, subscription, tenant, or application IDs MUST NOT use the [Azure resource ID description template](azure.md#resource-id-descriptions).
+R0J13A - Sections MAY be divided into subsections using `/* <SECTION> - <SUBSECTION> */` headers.
 
-## Verification
+R0J140 - Bicep `extension` statements MUST appear in the `BICEP EXTENSIONS` section.
 
-R0380 - All Bicep files MUST comply with the compiler, linter, and formatter rules configured in [bicepconfig.json](../../src/bicepconfig.json).
+R0J150 - Declarations MUST be sorted alphabetically by declared name within each section or subsection.
 
-### Build Requirements
+### 2. Imports
 
-R038A - Modules MUST pass all checks configured in [bicepconfig.json](../../src/bicepconfig.json).
+R0J210 - Imports MUST use `import * as <Namespace> from '<path>'`.
 
-R0390 - A targeted build MUST include changed files and every Bicep file that directly or transitively imports a changed exported type, function, or variable, or references a changed module interface.
+R0J21A - Imported symbols MUST be accessed through their import namespace.
 
-R039A - Targeted builds MUST use [Build.ps1](../../tools/Build.ps1) with `-Files` as a PowerShell string array of paths relative to `SourceRoot`, whose default value is `src`.
+### 3. Function Calls
 
-R0400 - Full builds MUST omit `-Files`.
+R0J310 - Built-in function calls MUST use their namespace, such as `sys.map` or `az.resourceId`.
 
-### Rule Suppressions
+### 4. Resource Declarations
 
-R0410 - Rule suppressions MUST cover only the Bicep lines that trigger the rule.
+R0J410 - Every resource a module provisions or configures MUST have a resource declaration in that module or a composed module.
 
-R0420 - Each rule suppression MUST include a comment naming the suppressed rule and explaining why the suppression is necessary.
+### 5. Resource References
 
-## Compatibility
+R0J510 - Each `existing` declaration that references a resource deployed by a module MUST depend on that module through `dependsOn`.
 
-R0430 - Consumers MUST pin the Foundation version they use.
+## K. Verification
 
-R0440 - Consumers MUST validate affected workloads before adopting a new Foundation version.
+R0K010 - All Bicep files, including modules, MUST pass every compiler, linter, formatter, and other check configured in [bicepconfig.json](../../src/bicepconfig.json).
+
+### 1. Build Requirements
+
+R0K110 - A targeted build MUST include changed files and every Bicep file that directly or transitively imports a changed exported type, function, or variable, or references a changed module interface.
+
+R0K11A - Targeted builds MUST use [Build.ps1](../../tools/Build.ps1) with `-Files` as a PowerShell string array of paths relative to `SourceRoot`, whose default value is `src`.
+
+R0K120 - Full builds MUST omit `-Files`.
+
+### 2. Rule Suppressions
+
+R0K210 - Rule suppressions MUST cover only the Bicep lines that trigger the rule.
+
+R0K220 - Each rule suppression MUST include a comment naming the suppressed rule and explaining why the suppression is necessary

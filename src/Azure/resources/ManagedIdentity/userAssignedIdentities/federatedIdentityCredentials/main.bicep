@@ -5,25 +5,32 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials resource.'
+metadata description = '''
+Provisions a Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials resource.
+
+Decisions:
+- Match external tokens by issuer and subject rather than a claims expression.
+- Require exactly one token audience.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
 targetScope = 'resourceGroup'
 
+/* IMPORTS */
+
+import * as ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials from 'library.bicep'
+
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.ManagedIdentity/userAssignedIdentities resource.')
-param parentName resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30'>.name
+@minLength(3)
+@maxLength(128)
+param parentName string
 
 @description('The resource settings.')
-@sealed()
-param settings {
-	@description('The name.')
-	name: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30'>.name
-	@description('The properties.')
-	properties: resourceInput<'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2024-11-30'>.properties
-}
+param settings ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials.Resource
 
 /* EXISTING RESOURCES */
 

@@ -17,7 +17,7 @@ extension microsoftGraph
 
 /* IMPORTS */
 
-import * as Common from '../../Azure/library/common.bicep'
+import * as Common from '../../Azure/resources/library.bicep'
 
 /* TYPES */
 

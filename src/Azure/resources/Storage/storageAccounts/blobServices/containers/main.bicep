@@ -5,7 +5,17 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Storage/storageAccounts/blobServices/containers resource.'
+metadata description = '''
+Provisions a Microsoft.Storage/storageAccounts/blobServices/containers resource.
+
+Decisions:
+- Create the container under the storage account's default Blob service.
+- Allow a single default immutability policy as a child resource.
+- Support version-level immutability independently of the container policy.
+- Allow at most one NFSv3 squash mode at a time.
+- Accept container metadata as string key-value pairs.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +23,18 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../../../Authorization/roleAssignments/library.bicep'
+
+/* TYPES */
+
+@description('The configuration of a Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies resource.')
+@sealed()
+type ImmutabilityPolicyResource = {
+	@description('The name.')
+	name: 'default'
+	@description('The immutability policy properties.')
+	properties: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies@2026-09-01'>.properties
+}
 
 /* PARAMETERS */
 
@@ -27,17 +48,15 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Storage/storageAccounts resource.')
-param parentStorageAccountName resourceInput<'Microsoft.Storage/storageAccounts@2026-09-01'>.name
+@minLength(3)
+@maxLength(24)
+param parentStorageAccountName string
 
 @description('The child resources.')
 @sealed()
 param resources {
 	immutabilityPolicies: [
-		@sealed()
-		{
-			name: 'default'
-			properties: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies@2026-06-01'>.properties
-		}
+		ImmutabilityPolicyResource
 	]
 }?
 
@@ -47,7 +66,7 @@ param settings {
 	@description('The name.')
 	@maxLength(63)
 	@minLength(3)
-	name: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.name
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	@validate(
@@ -56,14 +75,17 @@ param settings {
 		'At most one of enableNfsV3AllSquash or enableNfsV3RootSquash may be true.'
 	)
 	properties: {
-		defaultEncryptionScope: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.defaultEncryptionScope?
-		denyEncryptionScopeOverride: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.denyEncryptionScopeOverride?
 		@description('Specifies whether NFSv3 all squash is enabled on the container. Cannot be true when enableNfsV3RootSquash is true.')
-		enableNfsV3AllSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.enableNfsV3AllSquash?
+		enableNfsV3AllSquash: bool?
 		@description('Specifies whether NFSv3 root squash is enabled on the container. Cannot be true when enableNfsV3AllSquash is true.')
-		enableNfsV3RootSquash: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.enableNfsV3RootSquash?
+		enableNfsV3RootSquash: bool?
+		@description('The version-level immutability settings for the container.')
 		immutableStorageWithVersioning: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.immutableStorageWithVersioning?
-		metadata: resourceInput<'Microsoft.Storage/storageAccounts/blobServices/containers@2026-09-01'>.properties.metadata?
+		@description('The container metadata.')
+		metadata: {
+			@description('A metadata value keyed by its name.')
+			*: string
+		}?
 	}
 }
 

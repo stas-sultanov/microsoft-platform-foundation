@@ -56,6 +56,9 @@
 				"no-module-name": {
 					"level": "off"
 				},
+				"no-secure-values-in-insecure-inputs": {
+					"level": "error"
+				},
 				"no-unnecessary-dependson": {
 					"level": "error"
 				},

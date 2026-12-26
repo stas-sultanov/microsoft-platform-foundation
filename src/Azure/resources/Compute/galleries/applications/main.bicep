@@ -5,7 +5,17 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Compute/galleries/applications resource.'
+metadata description = '''
+Provisions a Microsoft.Compute/galleries/applications resource.
+
+Decisions:
+- Define the application separately from its versions.
+- Require an application description and target operating system.
+- Allow custom actions with names unique within the application.
+- Require each action parameter to describe its purpose and state whether it is mandatory.
+- Allow default values only for string parameters.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,7 +23,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as Common from '../../../../library/common.bicep'
+import * as Common from '../../../library.bicep'
 
 /* TYPES */
 
@@ -31,22 +41,51 @@ type CustomAction = {
 }
 
 @description('A gallery application custom action parameter.')
+@discriminator('type')
+type CustomActionParameter =
+	| CustomActionParameterConfigurationDataBlob
+	| CustomActionParameterLogOutputBlob
+	| CustomActionParameterString
+
+@description('A custom action parameter for a configuration data blob.')
 @sealed()
-type CustomActionParameter = {
-	@description('The parameter default value.')
-	defaultValue: string?
-	@description('The parameter description.')
-	description: string?
-	@description('The parameter name.')
+type CustomActionParameterConfigurationDataBlob = {
+	@description('The description.')
+	description: string
+	@description('The name.')
 	name: string
 	@description('Specifies whether the parameter is required.')
-	required: bool?
+	required: bool
+	@description('The type.')
+	type: 'ConfigurationDataBlob'
+}
+
+@description('A custom action parameter for a log output blob.')
+@sealed()
+type CustomActionParameterLogOutputBlob = {
+	@description('The description.')
+	description: string
+	@description('The name.')
+	name: string
+	@description('Specifies whether the parameter is required.')
+	required: bool
+	@description('The type.')
+	type: 'LogOutputBlob'
+}
+
+@description('A custom action parameter for a string.')
+@sealed()
+type CustomActionParameterString = {
+	@description('The default value.')
+	defaultValue: string?
+	@description('The description.')
+	description: string
+	@description('The name.')
+	name: string
+	@description('Specifies whether the parameter is required.')
+	required: bool
 	@description('The parameter type.')
-	type:
-		| 'ConfigurationDataBlob'
-		| 'LogOutputBlob'
-		| 'String'
-		| null
+	type: 'String'
 }
 
 /* PARAMETERS */
@@ -70,12 +109,17 @@ param settings {
 	properties: {
 		@description('The custom actions.')
 		@validate(
-			value => Common.ContainsUniqueStrings(sys.map(value ?? [], item => item.name)),
+			value =>
+				Common.ContainsUniqueStrings(sys.map(
+					value ?? [],
+					item =>
+						item.name
+				)),
 			'customActions names must be unique within the application.'
 		)
 		customActions: CustomAction[]?
 		@description('The application description.')
-		description: string?
+		description: string
 		@description('The end-of-life date.')
 		endOfLifeDate: string?
 		@description('The end-user license agreement.')
@@ -90,7 +134,7 @@ param settings {
 			| 'Windows'
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Compute/galleries/applications@2026-03-03'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */

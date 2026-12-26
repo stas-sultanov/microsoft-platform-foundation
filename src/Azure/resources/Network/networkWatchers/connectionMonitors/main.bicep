@@ -5,7 +5,17 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkWatchers/connectionMonitors resource with extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/networkWatchers/connectionMonitors resource.
+
+Decisions:
+- Define connectivity tests through named endpoints, test configurations, and test groups.
+- Identify Azure endpoints by resource ID and external endpoints by address.
+- Allow an address override for individual virtual machines.
+- Allow coverage and scope selection for network, subnet, and scale set endpoints.
+- Allow custom monitoring outputs and an explicit startup preference.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,9 +23,20 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as InsightsDiagnosticSettings from '../../../../library/Insights/diagnosticSettings.bicep'
+import * as Common from '../../../library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
+
+@description('The test coverage for a connection monitor endpoint.')
+type CoverageLevel =
+	| 'AboveAverage'
+	| 'Average'
+	| 'BelowAverage'
+	| 'Default'
+	| 'Full'
+	| 'Low'
 
 @description('A connection monitor endpoint of one of the supported endpoint types.')
 @discriminator('type')
@@ -31,13 +52,13 @@ type Endpoint =
 @sealed()
 type EndpointAzureSubnet = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: CoverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource.')
 	resourceId: string
 	@description('The addresses included in or excluded from the endpoint.')
-	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].scope?
+	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].scope?
 	@description('The endpoint type.')
 	type: 'AzureSubnet'
 }
@@ -59,13 +80,13 @@ type EndpointAzureVM = {
 @sealed()
 type EndpointAzureVMSS = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: CoverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Compute/virtualMachineScaleSets resource.')
 	resourceId: string
 	@description('The addresses included in or excluded from the endpoint.')
-	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].scope?
+	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].scope?
 	@description('The endpoint type.')
 	type: 'AzureVMSS'
 }
@@ -74,13 +95,13 @@ type EndpointAzureVMSS = {
 @sealed()
 type EndpointAzureVNet = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: CoverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Network/virtualNetworks resource.')
 	resourceId: string
 	@description('The addresses included in or excluded from the endpoint.')
-	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.endpoints[*].scope?
+	scope: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].scope?
 	@description('The endpoint type.')
 	type: 'AzureVNet'
 }
@@ -108,7 +129,9 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Network/networkWatchers resource.')
-param parentName resourceInput<'Microsoft.Network/networkWatchers@2026-03-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
@@ -116,7 +139,8 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.name
+	@minLength(1)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -127,25 +151,25 @@ param settings {
 		@description('The notes associated with the connection monitor.')
 		notes: string?
 		@description('The connection monitor outputs.')
-		outputs: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.outputs?
+		outputs: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.outputs?
 		@description('The connection monitor test configurations.')
-		testConfigurations: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.testConfigurations
+		testConfigurations: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.testConfigurations
 		@description('The connection monitor test groups.')
-		testGroups: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.properties.testGroups
+		testGroups: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.testGroups
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* EXISTING RESOURCES */
 
-resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-03-01' existing = {
+resource Network_networkWatchers_ 'Microsoft.Network/networkWatchers@2026-05-01' existing = {
 	name: parentName
 }
 
 /* RESOURCES */
 
-resource Network_networkWatchers_connectionMonitors_ 'Microsoft.Network/networkWatchers/connectionMonitors@2026-03-01' = {
+resource Network_networkWatchers_connectionMonitors_ 'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	parent: Network_networkWatchers_

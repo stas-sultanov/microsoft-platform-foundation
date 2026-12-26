@@ -5,7 +5,15 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provisions a Microsoft.Network/networkSecurityGroups resource with child security rules and extensions.'
+metadata description = '''
+Provisions a Microsoft.Network/networkSecurityGroups resource.
+
+Decisions:
+- Require an explicit choice of whether to flush connections when rules change.
+- Preserve existing security rules when updating the network security group.
+- Apply optional child security rules one at a time in the supplied order.
+'''
+metadata kind = 'Resource'
 
 /* SCOPE */
 
@@ -13,11 +21,13 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as AuthorizationRoleAssignments from '../../../library/Authorization/roleAssignments.bicep'
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
 
-import * as InsightsDiagnosticSettings from '../../../library/Insights/diagnosticSettings.bicep'
+import * as Common from '../../library.bicep'
 
-import * as NetworkNetworkSecurityGroups from '../../../library/Network/networkSecurityGroups.bicep'
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
+
+import * as NetworkNetworkSecurityGroupsSecurityRules from 'securityRules/library.bicep'
 
 /* PARAMETERS */
 
@@ -38,7 +48,7 @@ param extensions {
 @sealed()
 param resources {
 	@description('The security rules of the network security group.')
-	securityRules: NetworkNetworkSecurityGroups.SecurityRuleResource[]
+	securityRules: NetworkNetworkSecurityGroupsSecurityRules.Resource[]
 }?
 
 @description('The resource settings.')
@@ -47,7 +57,9 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkSecurityGroups@2026-03-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -55,12 +67,12 @@ param settings {
 		flushConnection: bool
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Network/networkSecurityGroups@2026-03-01'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */
 
-resource Network_networkSecurityGroups_ 'Microsoft.Network/networkSecurityGroups@2026-03-01' = {
+resource Network_networkSecurityGroups_ 'Microsoft.Network/networkSecurityGroups@2026-05-01' = {
 	location: settings.location
 	name: settings.name
 	properties: {
@@ -74,7 +86,7 @@ resource Network_networkSecurityGroups_ 'Microsoft.Network/networkSecurityGroups
 
 // Competing writes to the same network security group can fail with AnotherOperationInProgress, so the rules are deployed one at a time.
 @batchSize(1)
-resource Network_networkSecurityGroups_securityRules_ 'Microsoft.Network/networkSecurityGroups/securityRules@2026-03-01' = [
+resource Network_networkSecurityGroups_securityRules_ 'Microsoft.Network/networkSecurityGroups/securityRules@2026-05-01' = [
 	for item in resources.?securityRules ?? []: {
 		name: item.name
 		parent: Network_networkSecurityGroups_
