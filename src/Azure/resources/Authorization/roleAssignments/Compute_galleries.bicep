@@ -18,8 +18,10 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.Compute/galleries resource.')
-param name resourceInput<'Microsoft.Compute/galleries@2026-03-03'>.name
+@description('The name of the Microsoft.Compute/galleries resource.')
+@minLength(1)
+@maxLength(80)
+param name string
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
@@ -30,7 +32,7 @@ resource Compute_galleries_ 'Microsoft.Compute/galleries@2026-03-03' existing = 
 	name: name
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

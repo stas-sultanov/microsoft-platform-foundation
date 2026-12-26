@@ -22,15 +22,69 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 
 /* TYPES */
 
-@description('Represents a firewall rule resource.')
+@description('The configuration of a Microsoft.Sql/servers/auditingSettings resource.')
+@sealed()
+type AuditingSettingsResource = {
+	@description('The name.')
+	name: 'default'
+	@description('The configurable properties.')
+	@sealed()
+	properties: {
+		@description('The audit actions and groups.')
+		auditActionsAndGroups: string[]?
+		@description('Specifies whether audit events are sent to Azure Monitor.')
+		isAzureMonitorTargetEnabled: true
+		@description('The maximum delay in milliseconds before audit actions are processed.')
+		@maxValue(2147483647)
+		@minValue(1000)
+		queueDelayMs: int
+		@description('The state of the audit.')
+		state: Common.DisabledEnabledState
+	}
+}
+
+@description('The configuration of a Microsoft.Sql/servers/connectionPolicies resource.')
+@sealed()
+type ConnectionPolicyResource = {
+	@description('The name.')
+	name: 'default'
+	@description('The configurable properties.')
+	@sealed()
+	properties: {
+		@description('The connection type.')
+		connectionType:
+			| 'Default'
+			| 'Proxy'
+			| 'Redirect'
+	}
+}
+
+@description('The configuration of a Microsoft.Sql/servers/firewallRules resource.')
 @sealed()
 type FirewallRuleResource = {
 	@description('The name.')
 	@maxLength(128)
 	@minLength(1)
 	name: string
-	@description('The start IP address of the firewall rule.')
+	@description('The start and end IP addresses of the firewall rule.')
 	properties: resourceInput<'Microsoft.Sql/servers/firewallRules@2025-01-01'>.properties
+}
+
+@description('The master database and its diagnostic settings.')
+@sealed()
+type MasterDatabaseResourceInput = {
+	@description('The extension settings.')
+	@sealed()
+	extensions: {
+		@description('The Azure Monitor extensions.')
+		@sealed()
+		Insights: {
+			@description('The diagnostic settings for the master database.')
+			diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+		}
+	}
+	@description('The name.')
+	name: 'master'
 }
 
 /* PARAMETERS */
@@ -61,55 +115,13 @@ param extensions {
 )
 param resources {
 	auditingSettings: [
-		@sealed()
-		{
-			@description('The name.')
-			name: 'default'
-			@description('The configurable properties.')
-			@sealed()
-			properties: {
-				@description('The audit actions and groups.')
-				auditActionsAndGroups: string[]?
-				@description('Specifies whether audit events are sent to Azure Monitor.')
-				isAzureMonitorTargetEnabled: true
-				@maxValue(2147483647)
-				@minValue(1000)
-				queueDelayMs: int
-				@description('Specifies the state of the audit.')
-				state: Common.DisabledEnabledState
-			}
-		}
+		AuditingSettingsResource
 	]?
 	connectionPolicies: [
-		@sealed()
-		{
-			@description('The name.')
-			name: 'default'
-			@description('The configurable properties.')
-			@sealed()
-			properties: {
-				@description('The connection type.')
-				connectionType:
-					| 'Default'
-					| 'Proxy'
-					| 'Redirect'
-			}
-		}
+		ConnectionPolicyResource
 	]
 	databases: [
-		@sealed()
-		{
-			@description('The extension settings.')
-			@sealed()
-			extensions: {
-				@sealed()
-				Insights: {
-					diagnosticSettings: InsightsDiagnosticSettings.Resource[]
-				}
-			}
-			@description('The name.')
-			name: 'master'
-		}
+		MasterDatabaseResourceInput
 	]
 	firewallRules: FirewallRuleResource[]?
 }
@@ -154,7 +166,7 @@ param settings {
 			| Common.DisabledEnabledState
 			| 'SecuredByPerimeter'
 		@description('The number of days this server will stay soft-deleted.')
-		retentionDays: resourceInput<'Microsoft.Sql/servers@2025-01-01'>.properties.retentionDays
+		retentionDays: int
 	}
 	@description('The tags.')
 	tags: Common.Tags
@@ -185,7 +197,7 @@ resource Sql_servers_ 'Microsoft.Sql/servers@2025-01-01' = {
 	tags: settings.tags
 }
 
-resource Sql_servers_auditingSettings__Default 'Microsoft.Sql/servers/auditingSettings@2025-01-01' = if (resources.?auditingSettings != null && length(resources.auditingSettings!) > 0) {
+resource Sql_servers_auditingSettings__Default 'Microsoft.Sql/servers/auditingSettings@2025-01-01' = if (resources.?auditingSettings != null && sys.length(resources.auditingSettings!) > 0) {
 	name: resources.auditingSettings![0].name
 	parent: Sql_servers_
 	properties: resources.auditingSettings![0].properties

@@ -14,24 +14,10 @@ import * as Common from '../../library.bicep'
 
 /* TYPES */
 
-@description('Custom Azure APIPA BGP peering IPv4 addresses for one gateway IP configuration.')
-@export()
-@sealed()
-type IPConfigurationBgpPeeringAddress = {
-	@description('The list of custom BGP peering addresses which belong to IP configuration.')
-	@minLength(1)
-	@validate(
-		value =>
-			Common.ContainsUniqueStrings(value),
-		'customBgpIpAddresses must be unique within the gateway IP configuration.'
-	)
-	customBgpIpAddresses: string[]
-}
-
 @description('The configuration of a virtual network gateway IP configuration.')
 @export()
 @sealed()
-type IpConfigurationResource = {
+type IPConfiguration = {
 	@description('The name.')
 	@minLength(1)
 	name: string
@@ -55,15 +41,18 @@ type IpConfigurationResource = {
 	}
 }
 
-@description('The configuration of a Microsoft.Network/virtualNetworkGateways/natRules resource.')
+@description('Custom Azure APIPA BGP peering IPv4 addresses for one gateway IP configuration.')
 @export()
 @sealed()
-type NatRuleResource = {
-	@description('The resource name.')
+type IPConfigurationBgpPeeringAddress = {
+	@description('The list of custom BGP peering addresses which belong to IP configuration.')
 	@minLength(1)
-	name: string
-	@description('Properties of the virtual network gateway NAT rule.')
-	properties: resourceInput<'Microsoft.Network/virtualNetworkGateways/natRules@2026-05-01'>.properties
+	@validate(
+		value =>
+			Common.ContainsUniqueStrings(value),
+		'customBgpIpAddresses must be unique within the gateway IP configuration.'
+	)
+	customBgpIpAddresses: string[]
 }
 
 /* FUNCTIONS */

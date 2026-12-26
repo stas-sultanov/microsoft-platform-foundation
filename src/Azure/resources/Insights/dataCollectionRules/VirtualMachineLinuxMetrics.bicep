@@ -24,6 +24,15 @@ import * as Common from '../../library.bicep'
 
 import * as InsightsDiagnosticSettings from '../diagnosticSettings/library.bicep'
 
+/* TYPES */
+
+@description('An Azure Monitor workspace destination.')
+@sealed()
+type MonitoringAccountDestination = {
+	@description('The ID of the Microsoft.Monitor/accounts resource.')
+	accountResourceId: string
+}
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -53,11 +62,7 @@ param settings {
 		destinations: {
 			@description('Azure Monitor workspace destinations.')
 			monitoringAccounts: [
-				@sealed()
-				{
-					@description('The ID of the Microsoft.Monitor/accounts resource.')
-					accountResourceId: string
-				}
+				MonitoringAccountDestination
 			]
 		}
 	}

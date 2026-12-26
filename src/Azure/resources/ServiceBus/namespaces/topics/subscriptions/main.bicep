@@ -18,7 +18,7 @@ import * as AuthorizationRoleAssignments from '../../../../Authorization/roleAss
 
 /* TYPES */
 
-@description('Represents a rule resource.')
+@description('The configuration of a Microsoft.ServiceBus/namespaces/topics/subscriptions/rules resource.')
 @sealed()
 type RuleResource = {
 	@description('The resource name.')
@@ -41,10 +41,14 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.ServiceBus/namespaces resource.')
-param parentNamespaceName resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.name
+@minLength(6)
+@maxLength(50)
+param parentNamespaceName string
 
 @description('The name of the parent Microsoft.ServiceBus/namespaces/topics resource.')
-param parentTopicName resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.name
+@minLength(1)
+@maxLength(260)
+param parentTopicName string
 
 @description('The child resources.')
 @sealed()

@@ -6,21 +6,22 @@ metadata author = {
 	}
 }
 metadata description = '''
-Provisions a Microsoft.Compute/virtualMachines resource for a security-hardened standalone Linux virtual machine with an existing managed OS disk, Entra SSH access, Azure Monitor Agent, and optional extensions.
+Provisions a Microsoft.Compute/virtualMachines resource for a security-hardened standalone Linux virtual machine with an existing managed OS disk and consumer-selected extensions.
 
 Decisions:
 - Uses regular priority without an availability set or virtual machine scale set.
 - Attaches existing disks and network interfaces, detaching them when the VM is deleted. The first network interface is primary.
 - The consumer verifies that the OS disk has Linux, the Azure VM agent, disabled password authentication, and compatibility with Trusted Launch and the VM size.
 - Configures patching without provisioning a local account or SSH key.
-- Enforces the Metadata Security Protocol (MSP) for IMDS and WireServer. MSP is incompatible with Azure Backup and ephemeral OS disks.
-- The consumer verifies MSP support for the Linux distribution, architecture, and region and registers Microsoft.Compute/ProxyAgentPreview on the subscription.
+- When enabling the Metadata Security Protocol (MSP), the consumer selects the IMDS and WireServer modes, verifies OS and regional support, and registers Microsoft.Compute/ProxyAgentPreview. MSP is incompatible with Azure Backup.
+- The consumer must install the Linux Guest Proxy Agent before enabling MSP. The platform does not install it automatically.
 - Uses customer-scheduled InGuestPatch maintenance and reboots only when required.
-- Installs Entra SSH, Azure Monitor Agent, and Guest Attestation; additional extensions run sequentially afterward.
+- Installs only the extensions listed in resources.extensions, in array order. The consumer must include AADSSHLoginForLinux for Entra SSH access, AzureMonitorLinuxAgent for monitoring, and GuestAttestation for boot integrity monitoring.
 - Guest Attestation requires outbound access to Azure Attestation.
 - Azure Monitor Agent data collection requires a data collection rule.
 - The consumer must use no caching for data disks larger than 4095 GiB.
-- The consumer must keep secrets out of extension names and public settings.
+- The consumer verifies that the selected size supports the OS disk architecture and controller, the number of disks and NICs, and the deployment region and zone.
+- The consumer grants the VM identities access to any extension downloads and Key Vault certificate secrets before the extensions run.
 '''
 metadata kind = 'ResourceSpec'
 
@@ -34,7 +35,11 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
+import * as ComputeVirtualMachinesExtensions from 'extensions/library.bicep'
+
 import * as InsightsDataCollectionRuleAssociations from '../../Insights/dataCollectionRuleAssociations/library.bicep'
+
+import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 import * as MaintenanceConfigurationAssignments from '../../Maintenance/configurationAssignments/library.bicep'
 
@@ -53,36 +58,14 @@ type DataDisk = {
 	managedDisk: Common.ReferenceById
 }
 
-@description('An additional Linux VM extension.')
+@description('The MSP configuration for a host endpoint.')
 @sealed()
-type ExtensionResourceInput = {
-	@description('The extension name. It must equal the extension type and be unique among all extensions; the Entra login, Azure Monitor Agent, and Guest Attestation names are reserved.')
-	@minLength(1)
-	@maxLength(64)
-	name: string
-	@description('The configurable extension properties. Failure suppression and custom dependency graphs are not exposed.')
-	@sealed()
-	properties: {
-		@description('Specifies whether a newer minor handler version is selected during deployment. Defaults to true.')
-		autoUpgradeMinorVersion: bool?
-		@description('Specifies whether the platform automatically upgrades the extension when supported by its handler. Defaults to true.')
-		enableAutomaticUpgrade: bool?
-		@description('A value changed by the consumer to force the extension handler to run again.')
-		forceUpdateTag: string?
-		@description('The protected, handler-specific configuration. The resources parameter is secure.')
-		protectedSettings: resourceInput<'Microsoft.Compute/virtualMachines/extensions@2026-04-01'>.properties.protectedSettings?
-		@description('The extension publisher.')
-		@minLength(1)
-		publisher: string
-		@description('The public, handler-specific configuration. Secrets must be supplied through protectedSettings.')
-		settings: resourceInput<'Microsoft.Compute/virtualMachines/extensions@2026-04-01'>.properties.settings?
-		@description('The extension handler type.')
-		@minLength(1)
-		type: string
-		@description('The Major.Minor extension handler version. Use the latest available version.')
-		@minLength(1)
-		typeHandlerVersion: string
-	}
+type HostEndpointSettings = {
+	@description('The enforcement mode for this endpoint.')
+	mode:
+		| 'Audit'
+		| 'Disabled'
+		| 'Enforce'
 }
 
 @description('An existing bootable managed Linux OS disk with the Azure VM agent, created separately from an image. The VM deployment does not provision a local user or SSH key.')
@@ -93,6 +76,23 @@ type OsDisk = {
 	@description('The managed OS disk to attach.')
 	managedDisk: Common.ReferenceById
 }
+
+/* FUNCTIONS */
+
+@description('Checks for the extension types required by this Linux VM specification.')
+func HasRequiredExtensions(
+	types string[]
+) bool =>
+	sys.contains(
+		types,
+		'AADSSHLoginForLinux'
+	) && sys.contains(
+		types,
+		'AzureMonitorLinuxAgent'
+	) && sys.contains(
+		types,
+		'GuestAttestation'
+	)
 
 /* PARAMETERS */
 
@@ -106,7 +106,8 @@ param extensions {
 	@sealed()
 	Insights: {
 		dataCollectionRuleAssociations: InsightsDataCollectionRuleAssociations.Resource[]
-	}?
+		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+	}
 	@description('The required customer-scheduled guest patch configuration.')
 	@sealed()
 	Maintenance: {
@@ -126,46 +127,23 @@ param extensions {
 }
 
 @description('The child resources.')
-@secure()
 @sealed()
 param resources {
-	@description('The additional VM extensions. Entra login, Azure Monitor Agent, and Guest Attestation are installed internally and must not be supplied. Additional extensions deploy sequentially in array order.')
+	@description('The Linux extensions.\r\nProvisioned sequentially.')
 	@validate(
 		value =>
 			Common.ContainsUniqueStrings(sys.map(
 				value,
 				item =>
-					sys.toLower(item.name)
-			)) && sys.empty(sys.filter(
+					item.name
+			)) && HasRequiredExtensions(sys.map(
 				value,
 				item =>
-					sys.toLower(item.name) != sys.toLower(item.properties.type)
-			)) && sys.empty(sys.filter(
-				value,
-				item =>
-					sys.contains(
-						[
-							'aadsshloginforlinux'
-							'guestattestation'
-							'azuremonitorlinuxagent'
-						],
-						sys.toLower(item.name)
-					) || sys.contains(
-						[
-							'aadsshloginforlinux'
-							'guestattestation'
-							'azuremonitorlinuxagent'
-						],
-						sys.toLower(item.properties.type)
-					)
+					item.properties.type
 			)),
-		'''
-extensions.name values must be unique, ignoring case.
-extensions.name must equal extensions.properties.type, ignoring case.
-extensions.name and extensions.properties.type must not be "AADSSHLoginForLinux", "AzureMonitorLinuxAgent", or "GuestAttestation", ignoring case.
-'''
+		'extensions.name must be unique within the VM.\r\nextensions must include AADSSHLoginForLinux, AzureMonitorLinuxAgent, and GuestAttestation.'
 	)
-	extensions: ExtensionResourceInput[]
+	extensions: ComputeVirtualMachinesExtensions.Resource[]
 }
 
 @description('The resource settings.')
@@ -185,7 +163,7 @@ param settings {
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
-		@description('The native VM application profile for Azure Compute Gallery applications.')
+		@description('The gallery applications that should be made available to the VM.')
 		applicationProfile: resourceInput<'Microsoft.Compute/virtualMachines@2026-04-01'>.properties.applicationProfile?
 		@description('The existing capacity reservation group.')
 		@sealed()
@@ -197,30 +175,47 @@ param settings {
 		@sealed()
 		hardwareProfile: {
 			@description('The virtual machine size.')
-			vmSize: resourceInput<'Microsoft.Compute/virtualMachines@2026-04-01'>.properties.hardwareProfile.vmSize
+			@minLength(1)
+			vmSize: string
 		}
-		@description('The network profile.')
+		@description('The network settings.')
 		@sealed()
 		networkProfile: {
-			@description('One or more existing NICs, retained when the VM is deleted. The first NIC is primary; network configuration is owned by the consumer.')
+			@description('One or more existing NICs, retained when the VM is deleted.\r\nThe first NIC is primary; network configuration is owned by the consumer.')
 			@minLength(1)
 			networkInterfaces: Common.ReferenceById[]
 		}
-		@description('The existing Linux OS disk and any existing managed data disks to attach.')
+		@description('The VM security settings.')
+		@sealed()
+		securityProfile: {
+			@description('The Metadata Security Protocol settings.')
+			@sealed()
+			@validate(
+				value =>
+					value.enabled == (value.?imds != null) && value.enabled == (value.?wireServer != null),
+				'When enabled is true, imds and wireServer must be specified.\r\nWhen enabled is false, imds and wireServer must not be specified.'
+			)
+			proxyAgentSettings: {
+				@description('Whether to enable MSP. The consumer must install the Guest Proxy Agent beforehand.')
+				enabled: bool
+				@description('The Instance Metadata Service settings.')
+				imds: HostEndpointSettings?
+				@description('The WireServer settings.')
+				wireServer: HostEndpointSettings?
+			}
+		}
+		@description('The storage settings.')
 		@sealed()
 		storageProfile: {
 			@description('The existing managed data disks to attach. Logical unit numbers must be unique.')
 			@maxLength(64)
 			@validate(
 				value =>
-					sys.length(sys.union(
-						sys.map(
-							value ?? [],
-							item =>
-								item.lun
-						),
-						[]
-					)) == sys.length(value ?? []),
+					Common.ContainsUniqueIntegers(sys.map(
+						value ?? [],
+						item =>
+							item.lun
+					)),
 				'Data disk logical unit numbers must be unique.'
 			)
 			dataDisks: DataDisk[]?
@@ -230,21 +225,9 @@ param settings {
 	}
 	@description('The tags.')
 	tags: Common.Tags
-	@description('The availability zone of a zonal virtual machine, or null for a regional virtual machine. A zonal virtual machine requires disks in the same zone or zone-redundant disks; a regional virtual machine requires regional or zone-redundant disks.')
-	zones:
-		| [
-			'1'
-		]
-		| [
-			'2'
-		]
-		| [
-			'3'
-		]
-		| null
+	@description('The availability zone.')
+	zones: Common.ZonesNoneOne
 }
-
-/* VARIABLES */
 
 /* RESOURCES */
 
@@ -287,14 +270,8 @@ resource Compute_virtualMachines_ 'Microsoft.Compute/virtualMachines@2026-04-01'
 		priority: 'Regular'
 		securityProfile: {
 			proxyAgentSettings: {
-				addProxyAgentExtension: true
-				enabled: true
-				imds: {
-					mode: 'Enforce'
-				}
-				wireServer: {
-					mode: 'Enforce'
-				}
+				...settings.properties.securityProfile.proxyAgentSettings
+				addProxyAgentExtension: false
 			}
 			securityType: 'TrustedLaunch'
 			uefiSettings: {
@@ -322,7 +299,7 @@ resource Compute_virtualMachines_ 'Microsoft.Compute/virtualMachines@2026-04-01'
 		}
 	}
 	tags: settings.tags
-	zones: settings.?zones
+	zones: settings.zones
 }
 
 @batchSize(1)
@@ -331,83 +308,10 @@ resource Compute_virtualMachines_extensions_ 'Microsoft.Compute/virtualMachines/
 		location: settings.location
 		name: item.name
 		parent: Compute_virtualMachines_
-		properties: {
-			autoUpgradeMinorVersion: item.properties.?autoUpgradeMinorVersion ?? true
-			enableAutomaticUpgrade: item.properties.?enableAutomaticUpgrade ?? true
-			forceUpdateTag: item.properties.?forceUpdateTag
-			protectedSettings: item.properties.?protectedSettings
-			publisher: item.properties.publisher
-			settings: item.properties.?settings
-			suppressFailures: false
-			type: item.properties.type
-			typeHandlerVersion: item.properties.typeHandlerVersion
-		}
+		properties: item.properties
 		tags: settings.tags
-		dependsOn: [
-			Compute_virtualMachines_extensions__EntraLogin
-			Compute_virtualMachines_extensions__GuestAttestation
-			Compute_virtualMachines_extensions__MonitorAgent
-		]
 	}
 ]
-
-resource Compute_virtualMachines_extensions__EntraLogin 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = {
-	location: settings.location
-	name: 'AADSSHLoginForLinux'
-	parent: Compute_virtualMachines_
-	properties: {
-		autoUpgradeMinorVersion: true
-		publisher: 'Microsoft.Azure.ActiveDirectory'
-		suppressFailures: false
-		type: 'AADSSHLoginForLinux'
-		typeHandlerVersion: '1.0'
-	}
-	tags: settings.tags
-}
-
-resource Compute_virtualMachines_extensions__GuestAttestation 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = {
-	location: settings.location
-	name: 'GuestAttestation'
-	parent: Compute_virtualMachines_
-	properties: {
-		autoUpgradeMinorVersion: true
-		enableAutomaticUpgrade: true
-		publisher: 'Microsoft.Azure.Security.LinuxAttestation'
-		settings: {
-			AttestationConfig: {
-				AscSettings: {
-					ascReportingEndpoint: ''
-					ascReportingFrequency: ''
-				}
-				MaaSettings: {
-					maaEndpoint: ''
-					maaTenantName: 'GuestAttestation'
-				}
-				disableAlerts: 'false'
-				useCustomToken: 'false'
-			}
-		}
-		suppressFailures: false
-		type: 'GuestAttestation'
-		typeHandlerVersion: '1.0'
-	}
-	tags: settings.tags
-}
-
-resource Compute_virtualMachines_extensions__MonitorAgent 'Microsoft.Compute/virtualMachines/extensions@2026-04-01' = {
-	location: settings.location
-	name: 'AzureMonitorLinuxAgent'
-	parent: Compute_virtualMachines_
-	properties: {
-		autoUpgradeMinorVersion: true
-		enableAutomaticUpgrade: true
-		publisher: 'Microsoft.Azure.Monitor'
-		suppressFailures: false
-		type: 'AzureMonitorLinuxAgent'
-		typeHandlerVersion: '1.45'
-	}
-	tags: settings.tags
-}
 
 /* EXTENSIONS */
 
@@ -423,7 +327,16 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 ]
 
 resource Insights_dataCollectionRuleAssociations_ 'Microsoft.Insights/dataCollectionRuleAssociations@2024-03-11' = [
-	for item in extensions.?Insights.dataCollectionRuleAssociations ?? []: {
+	for item in extensions.Insights.dataCollectionRuleAssociations: {
+		name: item.name
+		properties: item.properties
+		scope: Compute_virtualMachines_
+	}
+]
+
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
+resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name
 		properties: item.properties
 		scope: Compute_virtualMachines_

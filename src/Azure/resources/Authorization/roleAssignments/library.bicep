@@ -10,16 +10,24 @@ metadata kind = 'Library'
 
 /* TYPES */
 
-@description('The configurable properties of a Microsoft.Authorization/roleAssignments resource.')
+@description('The role assignment properties before resolving the role definition name to an ID.')
 @export()
 @sealed()
-type Properties = {
+type PropertiesInput = {
 	@description('The description.')
 	description: string
-	@description('The principal id.')
+	@description('The object ID of the principal.')
 	principalId: string
 	@description('The principal type.')
-	principalType: resourceInput<'Microsoft.Authorization/roleAssignments@2022-04-01'>.properties.principalType?
+	principalType:
+		| 'AgentServicePrincipal'
+		| 'AgentUser'
+		| 'Device'
+		| 'ForeignGroup'
+		| 'Group'
+		| 'ServicePrincipal'
+		| 'User'
+		| null
 	@description('The role definition name.')
 	roleName: string
 }
@@ -39,12 +47,12 @@ type Resource = {
 @sealed()
 type ResourceInput = {
 	@description('The configurable properties.')
-	properties: Properties
+	properties: PropertiesInput
 }
 
 /* FUNCTIONS */
 
-@description('Creates resource from input configuration.')
+@description('Creates a role assignment for the specified scope.')
 @export()
 func Create(
 	scopeId string,
@@ -63,7 +71,7 @@ func Create(
 	}
 }
 
-@description('Creates resources from an array of input configuration.')
+@description('Creates role assignments for the specified scope.')
 @export()
 func CreateArray(
 	scopeId string,

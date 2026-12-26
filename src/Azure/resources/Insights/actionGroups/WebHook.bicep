@@ -23,13 +23,51 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
-import * as InsightsActionGroups from 'library.bicep'
+/* TYPES */
+
+@description('A webhook receiver.')
+@discriminator('type')
+type WebhookReceiver =
+	| WebhookReceiverAuthEntra
+	| WebhookReceiverAuthKey
+
+@description('A webhook receiver authenticated with Microsoft Entra ID.')
+@sealed()
+type WebhookReceiverAuthEntra = {
+	@description('The application identifier URI for Microsoft Entra authentication.')
+	identifierUri: string
+	@description('The receiver name.')
+	name: string
+	@description('The object ID of the webhook application.')
+	objectId: string
+	@description('The webhook URI.')
+	serviceUri: string
+	@description('The tenant ID for Microsoft Entra authentication.')
+	tenantId: string
+	@description('The webhook authentication type.')
+	type: 'AuthEntra'
+	@description('Specifies whether the common alert schema is used.')
+	useCommonAlertSchema: bool?
+}
+
+@description('A webhook receiver authenticated with credentials in its URI.')
+@sealed()
+type WebhookReceiverAuthKey = {
+	@description('The receiver name.')
+	name: string
+	@description('The webhook URI, including its authentication credentials.')
+	serviceUri: string
+	@description('The webhook authentication type.')
+	type: 'AuthKey'
+	@description('Specifies whether the common alert schema is used.')
+	useCommonAlertSchema: bool?
+}
 
 /* FUNCTIONS */
 
 @description('Creates a webhook receiver authenticated with Microsoft Entra ID.')
 func CreateWebhookReceiverAuthEntra(
-	item InsightsActionGroups.WebhookReceiverAuthEntra
+	item WebhookReceiverAuthEntra
 ) resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.properties.webhookReceivers[*] => {
 	identifierUri: item.identifierUri
 	name: item.name
@@ -42,7 +80,7 @@ func CreateWebhookReceiverAuthEntra(
 
 @description('Creates a webhook receiver authenticated with credentials in its URI.')
 func CreateWebhookReceiverAuthKey(
-	item InsightsActionGroups.WebhookReceiverAuthKey
+	item WebhookReceiverAuthKey
 ) resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.properties.webhookReceivers[*] => {
 	name: item.name
 	serviceUri: item.serviceUri
@@ -79,7 +117,9 @@ param settings {
 		@description('Specifies whether this action group is enabled.')
 		enabled: bool
 		@description('The short name of the action group.')
-		groupShortName: resourceInput<'Microsoft.Insights/actionGroups@2024-10-01-preview'>.properties.groupShortName
+		@minLength(1)
+		@maxLength(12)
+		groupShortName: string
 		@description('The webhook receivers.')
 		@minLength(1)
 		@maxLength(10)
@@ -92,7 +132,7 @@ param settings {
 				)),
 			'Webhook receiver names must be unique within webhookReceivers.'
 		)
-		webhookReceivers: InsightsActionGroups.WebhookReceiver[]
+		webhookReceivers: WebhookReceiver[]
 	}
 	@description('The tags.')
 	tags: Common.Tags

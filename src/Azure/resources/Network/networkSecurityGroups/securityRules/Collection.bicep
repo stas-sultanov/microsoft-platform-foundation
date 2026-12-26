@@ -14,17 +14,19 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as NetworkNetworkSecurityGroups from '../library.bicep'
+import * as NetworkNetworkSecurityGroupsSecurityRules from 'library.bicep'
 
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.Network/networkSecurityGroups resource.')
-param parentName resourceInput<'Microsoft.Network/networkSecurityGroups@2026-05-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentName string
 
 @description('The child resources.')
 @sealed()
 param resources {
-	securityRules: NetworkNetworkSecurityGroups.SecurityRuleResource[]
+	securityRules: NetworkNetworkSecurityGroupsSecurityRules.Resource[]
 }
 
 /* EXISTING RESOURCES */

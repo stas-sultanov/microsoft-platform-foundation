@@ -14,14 +14,14 @@ Shared terminology, requirement identifiers, and guidance on applicability are p
 	- [1. Type Selection](#1-type-selection)
 	- [2. Type Names](#2-type-names)
 	- [3. Type Definitions](#3-type-definitions)
+	- [4. Object Union Types](#4-object-union-types)
 - [I. Descriptions](#i-descriptions)
 - [J. Bicep Implementation](#j-bicep-implementation)
-	- [1. Object Union Types](#1-object-union-types)
-	- [2. File Structure](#2-file-structure)
-	- [3. Imports](#3-imports)
-	- [4. Function Calls](#4-function-calls)
-	- [5. Resource Declarations](#5-resource-declarations)
-	- [6. Resource References](#6-resource-references)
+	- [1. File Structure](#1-file-structure)
+	- [2. Imports](#2-imports)
+	- [3. Function Calls](#3-function-calls)
+	- [4. Resource Declarations](#4-resource-declarations)
+	- [5. Resource References](#5-resource-references)
 - [K. Verification](#k-verification)
 	- [1. Build Requirements](#1-build-requirements)
 	- [2. Rule Suppressions](#2-rule-suppressions)
@@ -52,7 +52,7 @@ R0C010 - Modules MUST explicitly set security settings whose values are fixed by
 
 R0C020 - Modules MUST expose supported, configurable security settings that they do not fix.
 
-R0C030 - Exposed security settings MUST be required and non-nullable and MUST NOT have default values.
+R0C030 - Exposed security settings MUST be explicitly specified when applicable, MUST NOT be specified when inapplicable, and MUST NOT have default values.
 
 R0C040 - Modules MUST NOT expose or configure Private Link or private-endpoint settings for access to Azure or Entra control-plane endpoints; that connectivity MUST be managed outside Foundation modules.
 
@@ -72,7 +72,7 @@ R0F010 - Modules MUST use Bicep types and decorators to express input constraint
 
 R0F01A - Modules MUST use template validation for input constraints that Bicep types and decorators cannot express, except as specified in R0F01B.
 
-R0F01B - Modules MUST NOT implement custom validation of string resource name syntax, IP addresses, or CIDR ranges. Name length and collection size constraints still apply.
+R0F01B - Modules MUST NOT implement custom validation of string formats or patterns.
 
 R0F020 - Modules MUST reject inputs that violate applicable Foundation requirements or their documented module-specific requirements.
 
@@ -129,7 +129,7 @@ R0H110 - Parameters and user-defined object properties MUST declare explicit typ
 
 R0H11A - Resource-setting objects MUST declare explicit value types for all accepted properties, including map entries.
 
-R0H120 - Modules MUST use a type provided by `resourceInput` only when it is a primitive type that enforces a required constraint or a non-primitive type that fully satisfies the module's requirements.
+R0H120 - Modules MUST NOT use `resourceInput` unless the selected type is a closed union of literals, an object type with named properties, or an array of either.
 
 ### 2. Type Names
 
@@ -147,6 +147,12 @@ R0H320 - Object types that use `*:` to declare maps MUST remain open.
 
 R0H330 - Custom object types used as array items MUST be declared separately as named types.
 
+### 4. Object Union Types
+
+R0H410 - Unions of object types MUST use `@discriminator`. Each variant MUST declare the discriminator property as a required string literal unique within the union.
+
+R0H420 - Object types created specifically as union variants MUST be named `<UnionType><DiscriminatorValue>`. The discriminator value MAY be normalized to PascalCase, omitting a common namespace prefix and rendering comma-separated values with `And`.
+
 ## I. Descriptions
 
 R0I010 - Boolean descriptions MUST start with `Specifies whether <subject> <condition>.`
@@ -163,45 +169,39 @@ R0I030 - Properties containing Entra object, subscription, tenant, or applicatio
 
 ## J. Bicep Implementation
 
-### 1. Object Union Types
+### 1. File Structure
 
-R0J110 - Unions of object types MUST use `@discriminator`. Each variant MUST declare the discriminator property as a required string literal unique within the union.
+R0J110 - Sections MUST appear in this order: Metadata, Scope, Bicep extensions, Imports, Types, Functions, Parameters, Variables, Existing resources, Resources, Extensions, Outputs.
 
-R0J120 - Object types created specifically as union variants MUST be named `<UnionType><DiscriminatorValue>`, where `<UnionType>` is the union type name and `<DiscriminatorValue>` is the variant's discriminator value.
+R0J11A - Files MAY omit sections that contain no declarations.
 
-### 2. File Structure
+R0J120 - Metadata MUST have no section header.
 
-R0J210 - Sections MUST appear in this order: Metadata, Scope, Bicep extensions, Imports, Types, Functions, Parameters, Variables, Existing resources, Resources, Extensions, Outputs.
+R0J130 - Section headers after Metadata MUST use block comments, such as `/* PARAMETERS */`.
 
-R0J21A - Files MAY omit sections that contain no declarations.
+R0J13A - Sections MAY be divided into subsections using `/* <SECTION> - <SUBSECTION> */` headers.
 
-R0J220 - Metadata MUST have no section header.
+R0J140 - Bicep `extension` statements MUST appear in the `BICEP EXTENSIONS` section.
 
-R0J230 - Section headers after Metadata MUST use block comments, such as `/* PARAMETERS */`.
+R0J150 - Declarations MUST be sorted alphabetically by declared name within each section or subsection.
 
-R0J23A - Sections MAY be divided into subsections using `/* <SECTION> - <SUBSECTION> */` headers.
+### 2. Imports
 
-R0J240 - Bicep `extension` statements MUST appear in the `BICEP EXTENSIONS` section.
+R0J210 - Imports MUST use `import * as <Namespace> from '<path>'`.
 
-R0J250 - Declarations MUST be sorted alphabetically by declared name within each section or subsection.
+R0J21A - Imported symbols MUST be accessed through their import namespace.
 
-### 3. Imports
+### 3. Function Calls
 
-R0J310 - Imports MUST use `import * as <Namespace> from '<path>'`.
+R0J310 - Built-in function calls MUST use their namespace, such as `sys.map` or `az.resourceId`.
 
-R0J31A - Imported symbols MUST be accessed through their import namespace.
+### 4. Resource Declarations
 
-### 4. Function Calls
+R0J410 - Every resource a module provisions or configures MUST have a resource declaration in that module or a composed module.
 
-R0J410 - Built-in function calls MUST use their namespace, such as `sys.map` or `az.resourceId`.
+### 5. Resource References
 
-### 5. Resource Declarations
-
-R0J510 - Every resource a module provisions or configures MUST have a resource declaration in that module or a composed module.
-
-### 6. Resource References
-
-R0J610 - Each `existing` declaration that references a resource deployed by a module MUST depend on that module through `dependsOn`.
+R0J510 - Each `existing` declaration that references a resource deployed by a module MUST depend on that module through `dependsOn`.
 
 ## K. Verification
 
@@ -219,4 +219,4 @@ R0K120 - Full builds MUST omit `-Files`.
 
 R0K210 - Rule suppressions MUST cover only the Bicep lines that trigger the rule.
 
-R0K220 - Each rule suppression MUST include a comment naming the suppressed rule and explaining why the suppression is necessary.
+R0K220 - Each rule suppression MUST include a comment naming the suppressed rule and explaining why the suppression is necessary

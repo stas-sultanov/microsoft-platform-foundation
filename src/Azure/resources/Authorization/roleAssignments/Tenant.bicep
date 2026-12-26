@@ -26,7 +26,7 @@ param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
 @description('The ID of the tenant.')
 var scopeId = az.tenant().tenantId
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

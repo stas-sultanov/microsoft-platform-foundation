@@ -14,15 +14,17 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as NetworkVirtualNetworkGateways from '../library.bicep'
+import * as NetworkVirtualNetworkGatewaysNatRules from 'library.bicep'
 
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.Network/virtualNetworkGateways resource.')
-param parentName resourceInput<'Microsoft.Network/virtualNetworkGateways@2026-05-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentName string
 
 @description('The resource settings.')
-param settings NetworkVirtualNetworkGateways.NatRuleResource
+param settings NetworkVirtualNetworkGatewaysNatRules.Resource
 
 /* EXISTING RESOURCES */
 

@@ -18,8 +18,10 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.Compute/virtualMachineScaleSets resource.')
-param name resourceInput<'Microsoft.Compute/virtualMachineScaleSets@2026-04-01'>.name
+@description('The name of the Microsoft.Compute/virtualMachineScaleSets resource.')
+@minLength(1)
+@maxLength(64)
+param name string
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
@@ -30,7 +32,7 @@ resource Compute_virtualMachineScaleSets_ 'Microsoft.Compute/virtualMachineScale
 	name: name
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

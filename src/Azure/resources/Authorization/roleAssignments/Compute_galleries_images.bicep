@@ -18,10 +18,14 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.Compute/galleries/images resource.')
+@description('The name of the Microsoft.Compute/galleries/images resource.')
+@minLength(1)
+@maxLength(80)
 param galleryImageName string
 
-@description('Name of the Microsoft.Compute/galleries resource.')
+@description('The name of the Microsoft.Compute/galleries resource.')
+@minLength(1)
+@maxLength(80)
 param galleryName string
 
 @description('Collection of role assignments.')
@@ -36,7 +40,7 @@ resource Compute_galleries_ 'Microsoft.Compute/galleries@2026-03-03' existing = 
 	}
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

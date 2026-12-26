@@ -22,7 +22,51 @@ targetScope = 'resourceGroup'
 
 import * as Common from '../../../library.bicep'
 
-import * as OperationalInsightsWorkspaces from '../library.bicep'
+/* TYPES */
+
+@description('A table column.')
+@sealed()
+type TableColumn = {
+	@description('The logical data type hint.')
+	dataTypeHint:
+		| 'armPath'
+		| 'guid'
+		| 'ip'
+		| 'uri'
+		| 'vector16'
+		| null
+	@description('The description.')
+	description: string
+	@description('The display name.')
+	displayName: string
+	@description('The name.')
+	@minLength(2)
+	@maxLength(45)
+	name: string
+	@description('The data type.')
+	type:
+		| 'boolean'
+		| 'dateTime'
+		| 'dynamic'
+		| 'guid'
+		| 'int'
+		| 'long'
+		| 'real'
+		| 'string'
+}
+
+@description('The table schema.')
+@sealed()
+type TableSchema = {
+	@description('The table columns.')
+	@minLength(1)
+	@maxLength(500)
+	columns: TableColumn[]
+	@description('The table description.')
+	description: string
+	@description('The table display name.')
+	displayName: string
+}
 
 /* PARAMETERS */
 
@@ -81,7 +125,7 @@ Column names must be unique within the table, ignoring case for the "Auxiliary" 
 				)) == 1,
 			'columns must contain exactly one column named "TimeGenerated" of type "dateTime".'
 		)
-		schema: OperationalInsightsWorkspaces.TableSchema
+		schema: TableSchema
 		@description('The total retention in days. When omitted or null, the table uses the analytics retention without additional long-term retention.')
 		@minValue(4)
 		@maxValue(4383)

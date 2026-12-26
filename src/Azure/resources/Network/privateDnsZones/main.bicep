@@ -31,8 +31,9 @@ type ARecord = {
 
 @description('An A record set resource.')
 @sealed()
-type AResource = {
+type ARecordSetResource = {
 	@description('The resource name.')
+	@minLength(1)
 	name: string
 	@description('The record set properties.')
 	@sealed()
@@ -48,6 +49,8 @@ type AResource = {
 @sealed()
 type VirtualNetworkLinkResource = {
 	@description('The resource name.')
+	@minLength(1)
+	@maxLength(80)
 	name: string
 	@description('Properties of the virtual network link to the Private DNS zone.')
 	properties: resourceInput<'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2024-06-01'>.properties
@@ -74,7 +77,7 @@ param extensions {
 @sealed()
 param resources {
 	@description('The A records.')
-	A: AResource[]
+	A: ARecordSetResource[]
 	@description('The virtual network links.')
 	virtualNetworkLinks: VirtualNetworkLinkResource[]
 }

@@ -20,13 +20,13 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as DocumentDBDatabaseAccounts from '../library.bicep'
+import * as DocumentDBDatabaseAccountsSqlRoleDefinitions from '../sqlRoleDefinitions/library.bicep'
 
 /* TYPES */
 
 @description('A Cosmos DB SQL role assignment.')
 @sealed()
-type SqlRoleAssignmentResourceInput = {
+type ResourceInput = {
 	@description('The configurable properties.')
 	@sealed()
 	properties: {
@@ -37,7 +37,7 @@ type SqlRoleAssignmentResourceInput = {
 		@description('The data-plane scope: "/" for the account, "/dbs/{databaseName}" for a database, or "/dbs/{databaseName}/colls/{containerName}" for a container.')
 		@validate(
 			value =>
-				DocumentDBDatabaseAccounts.IsValidDataPlaneScope(value),
+				DocumentDBDatabaseAccountsSqlRoleDefinitions.IsValidDataPlaneScope(value),
 			'scope must be "/", "/dbs/{databaseName}", or "/dbs/{databaseName}/colls/{containerName}".'
 		)
 		scope: string
@@ -55,7 +55,7 @@ param parentName string
 @sealed()
 param resources {
 	@maxLength(800)
-	sqlRoleAssignments: SqlRoleAssignmentResourceInput[]
+	sqlRoleAssignments: ResourceInput[]
 }
 
 /* EXISTING RESOURCES */

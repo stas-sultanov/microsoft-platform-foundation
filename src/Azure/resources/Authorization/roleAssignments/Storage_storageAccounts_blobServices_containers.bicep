@@ -21,10 +21,14 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
 
-@description('Name of the Microsoft.Storage/storageAccounts resource.')
+@description('The name of the Microsoft.Storage/storageAccounts resource.')
+@minLength(3)
+@maxLength(24)
 param storageAccountName string
 
-@description('Name of the Microsoft.Storage/storageAccounts/blobServices/containers resource.')
+@description('The name of the Microsoft.Storage/storageAccounts/blobServices/containers resource.')
+@minLength(3)
+@maxLength(63)
 param storageContainerName string
 
 /* EXISTING RESOURCES */
@@ -39,7 +43,7 @@ resource Storage_storageAccounts_ 'Microsoft.Storage/storageAccounts@2026-09-01'
 	}
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

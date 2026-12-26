@@ -5,7 +5,7 @@ metadata author = {
 		linkedIn: 'https://www.linkedin.com/in/stas-sultanov'
 	}
 }
-metadata description = 'Provides reusable types for Microsoft.Network/networkSecurityGroups resources.'
+metadata description = 'Provides reusable types for Microsoft.Network/networkSecurityGroups/securityRules resources.'
 metadata kind = 'Library'
 
 /* TYPES */
@@ -13,9 +13,11 @@ metadata kind = 'Library'
 @description('The configuration of a Microsoft.Network/networkSecurityGroups/securityRules resource.')
 @export()
 @sealed()
-type SecurityRuleResource = {
+type Resource = {
 	@description('The name.')
-	name: resourceInput<'Microsoft.Network/networkSecurityGroups/securityRules@2026-05-01'>.name
+	@minLength(1)
+	@maxLength(80)
+	name: string
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.Network/networkSecurityGroups/securityRules@2026-05-01'>.properties
 }

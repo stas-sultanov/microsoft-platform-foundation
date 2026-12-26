@@ -15,39 +15,10 @@ targetScope = 'resourceGroup'
 /* IMPORTS */
 
 import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
+
 import * as Common from '../../library.bicep'
 
-/* TYPES */
-
-@description('An audience accepted in an external token.')
-@minLength(1)
-@maxLength(600)
-type Audience = string
-
-@description('Federated identity credential resource configuration.')
-@sealed()
-type FederatedIdentityCredentialResource = {
-	@description('The resource name.')
-	@minLength(3)
-	@maxLength(120)
-	name: string
-	@description('The properties.')
-	@sealed()
-	properties: {
-		@description('The audience accepted in an external token.')
-		@minLength(1)
-		@maxLength(1)
-		audiences: Audience[]
-		@description('The URL of the trusted issuer.')
-		@minLength(1)
-		@maxLength(600)
-		issuer: string
-		@description('The identifier of the external identity.')
-		@minLength(1)
-		@maxLength(600)
-		subject: string
-	}
-}
+import * as ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials from 'federatedIdentityCredentials/library.bicep'
 
 /* PARAMETERS */
 
@@ -81,7 +52,7 @@ param resources {
 			)),
 		'federatedIdentityCredentials.name must be unique within federatedIdentityCredentials, ignoring case.\r\nThe combination of federatedIdentityCredentials.properties.issuer and federatedIdentityCredentials.properties.subject must be unique within federatedIdentityCredentials.'
 	)
-	federatedIdentityCredentials: FederatedIdentityCredentialResource[]
+	federatedIdentityCredentials: ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials.Resource[]
 }?
 
 @description('The resource settings.')

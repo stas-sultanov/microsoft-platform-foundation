@@ -12,29 +12,9 @@ metadata kind = 'Resource'
 
 targetScope = 'resourceGroup'
 
-/* TYPES */
+/* IMPORTS */
 
-@description('An audience accepted in an external token.')
-@minLength(1)
-@maxLength(600)
-type Audience = string
-
-@description('The federated identity credential properties.')
-@sealed()
-type FederatedIdentityCredentialProperties = {
-	@description('The audience accepted in an external token.')
-	@minLength(1)
-	@maxLength(1)
-	audiences: Audience[]
-	@description('The URL of the trusted issuer.')
-	@minLength(1)
-	@maxLength(600)
-	issuer: string
-	@description('The identifier of the external identity.')
-	@minLength(1)
-	@maxLength(600)
-	subject: string
-}
+import * as ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials from 'library.bicep'
 
 /* PARAMETERS */
 
@@ -44,15 +24,7 @@ type FederatedIdentityCredentialProperties = {
 param parentName string
 
 @description('The resource settings.')
-@sealed()
-param settings {
-	@description('The name.')
-	@minLength(3)
-	@maxLength(120)
-	name: string
-	@description('The properties.')
-	properties: FederatedIdentityCredentialProperties
-}
+param settings ManagedIdentityUserAssignedIdentitiesFederatedIdentityCredentials.Resource
 
 /* EXISTING RESOURCES */
 

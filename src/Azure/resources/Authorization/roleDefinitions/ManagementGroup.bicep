@@ -17,7 +17,7 @@ targetScope = 'managementGroup'
 @description('Collection of role definition properties.')
 param definitionsProperties resourceInput<'Microsoft.Authorization/roleDefinitions@2022-04-01'>.properties[]
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleDefinitions_ 'Microsoft.Authorization/roleDefinitions@2022-04-01' = [
 	for item in definitionsProperties: {

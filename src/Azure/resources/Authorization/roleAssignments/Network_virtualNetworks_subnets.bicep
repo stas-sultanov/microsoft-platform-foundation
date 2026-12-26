@@ -21,10 +21,14 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
 
-@description('Name of the Microsoft.Network/virtualNetworks resource.')
+@description('The name of the Microsoft.Network/virtualNetworks resource.')
+@minLength(2)
+@maxLength(64)
 param virtualNetworkName string
 
-@description('Name of the Microsoft.Network/virtualNetworks/subnets resource.')
+@description('The name of the Microsoft.Network/virtualNetworks/subnets resource.')
+@minLength(1)
+@maxLength(80)
 param virtualNetworkSubnetName string
 
 /* EXISTING RESOURCES */
@@ -36,7 +40,7 @@ resource Network_virtualNetworks_ 'Microsoft.Network/virtualNetworks@2026-05-01'
 	}
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

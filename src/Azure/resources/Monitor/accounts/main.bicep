@@ -39,10 +39,11 @@ param extensions {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.identity
+	identity: Common.Identity
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(2)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -51,7 +52,7 @@ param settings {
 		publicNetworkAccess: Common.DataPlanePublicNetworkAccessWithoutPerimeter
 	}
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.Monitor/accounts@2025-10-03'>.tags
+	tags: Common.Tags
 }
 
 /* RESOURCES */

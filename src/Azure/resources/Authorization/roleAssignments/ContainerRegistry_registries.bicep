@@ -18,8 +18,10 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.ContainerRegistry/registries resource.')
-param name resourceInput<'Microsoft.ContainerRegistry/registries@2026-11-01'>.name
+@description('The name of the Microsoft.ContainerRegistry/registries resource.')
+@minLength(5)
+@maxLength(50)
+param name string
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
@@ -30,7 +32,7 @@ resource ContainerRegistry_registries_ 'Microsoft.ContainerRegistry/registries@2
 	name: name
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

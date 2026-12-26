@@ -84,14 +84,14 @@ param extensions {
 @sealed()
 @validate(
 	value =>
-		value.?zones == null || !sys.contains(
+		sys.empty(value.zones) || !sys.contains(
 			[
 				'Premium_ZRS'
 				'StandardSSD_ZRS'
 			],
 			value.sku.name
 		),
-	'When sku.name is "Premium_ZRS" or "StandardSSD_ZRS", zones must be null.'
+	'When sku.name is "Premium_ZRS" or "StandardSSD_ZRS", zones must be empty.'
 )
 param settings {
 	@description('The geo-location.')
@@ -108,7 +108,7 @@ param settings {
 		@description('The disk size in GiB. When omitted, the source image size is used. It must not be smaller than the source image size and cannot be reduced.')
 		@minValue(1)
 		@maxValue(4095)
-		diskSizeGB: resourceInput<'Microsoft.Compute/disks@2026-03-02'>.properties.diskSizeGB?
+		diskSizeGB: int?
 		@description('The network access mode for disk import and export. Enabled allows all networks; Disabled denies all networks.')
 		publicNetworkAccess: Common.DataPlanePublicNetworkAccessWithoutPerimeter
 	}
@@ -124,18 +124,8 @@ param settings {
 	}
 	@description('The tags.')
 	tags: Common.Tags
-	@description('The availability zone of a locally redundant disk, or null for a regional or zone-redundant disk. A zonal virtual machine requires a disk in the same zone or a zone-redundant disk; a regional virtual machine requires a regional or zone-redundant disk.\r\nAvailable only when sku.name is "Premium_LRS" or "StandardSSD_LRS".')
-	zones:
-		| [
-			'1'
-		]
-		| [
-			'2'
-		]
-		| [
-			'3'
-		]
-		| null
+	@description('The availability zone.')
+	zones: Common.ZonesNoneOne
 }
 
 /* RESOURCES */
@@ -165,7 +155,7 @@ resource Compute_disks_ 'Microsoft.Compute/disks@2026-03-02' = {
 	}
 	sku: settings.sku
 	tags: settings.tags
-	zones: settings.?zones
+	zones: settings.zones
 }
 
 /* EXTENSIONS */

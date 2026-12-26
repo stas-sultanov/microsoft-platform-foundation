@@ -24,7 +24,7 @@ import * as Common from '../../../library.bicep'
 @sealed()
 type IpamPoolPrefixAllocation = {
 	@description('The number of IP addresses to allocate.')
-	numberOfIpAddresses: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-05-01'>.properties.ipamPoolPrefixAllocations[*].numberOfIpAddresses?
+	numberOfIpAddresses: string?
 	@description('The IPAM pool providing the address allocation.')
 	pool: Common.ReferenceById?
 }
@@ -41,7 +41,9 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Network/virtualNetworks resource.')
-param parentName resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.name
+@minLength(2)
+@maxLength(64)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
@@ -59,7 +61,7 @@ param settings {
 	)
 	properties: {
 		@description('The subnet address prefixes in CIDR notation. Mutually exclusive with ipamPoolPrefixAllocations.')
-		addressPrefixes: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-05-01'>.properties.addressPrefixes?
+		addressPrefixes: string[]?
 		@description('The service delegations for the subnet.')
 		delegations: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-05-01'>.properties.delegations?
 		@description('The array of IpAllocation which reference this subnet.')
@@ -77,7 +79,7 @@ param settings {
 			| 'NetworkSecurityGroupEnabled'
 			| 'RouteTableEnabled')
 		@description('The network policies applied to private link services in the subnet.')
-		privateLinkServiceNetworkPolicies: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-05-01'>.properties.privateLinkServiceNetworkPolicies?
+		privateLinkServiceNetworkPolicies: Common.DisabledEnabledState
 		@description('The route table associated with the subnet.')
 		routeTable: Common.ReferenceById?
 		@description('An array of service endpoint policies.')
@@ -87,7 +89,10 @@ param settings {
 		@description('Reference to an existing service gateway.')
 		serviceGateway: Common.ReferenceById?
 		@description('The sharing scope of the subnet.')
-		sharingScope: resourceInput<'Microsoft.Network/virtualNetworks/subnets@2026-05-01'>.properties.sharingScope?
+		sharingScope:
+			| 'DelegatedServices'
+			| 'Tenant'
+			| null
 	}
 }
 

@@ -24,6 +24,8 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
+import * as MaintenanceMaintenanceConfigurations from 'library.bicep'
+
 /* PARAMETERS */
 
 @description('The extensions settings.')
@@ -41,6 +43,7 @@ param settings {
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
+	@minLength(1)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -54,7 +57,7 @@ param settings {
 			timeZone: string
 		}
 		@description('The visibility of the configuration.')
-		visibility: resourceInput<'Microsoft.Maintenance/maintenanceConfigurations@2023-04-01'>.properties.visibility
+		visibility: MaintenanceMaintenanceConfigurations.Visibility
 	}
 	@description('The tags.')
 	tags: Common.Tags

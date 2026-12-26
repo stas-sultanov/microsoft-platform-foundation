@@ -12,15 +12,20 @@ metadata kind = 'Pattern'
 
 targetScope = 'resourceGroup'
 
+/* IMPORTS */
+
+import * as Common from '../../resources/library.bicep'
+
 /* TYPES */
 
 @description('The configuration of a smart detector alert rule.')
 @sealed()
 type ResourceInput = {
 	@description('The name.')
-	name: resourceInput<'Microsoft.AlertsManagement/smartDetectorAlertRules@2021-04-01'>.name
+	@minLength(1)
+	name: string
 	@description('The tags.')
-	tags: resourceInput<'Microsoft.AlertsManagement/smartDetectorAlertRules@2021-04-01'>.tags
+	tags: Common.Tags
 }
 
 /* PARAMETERS */

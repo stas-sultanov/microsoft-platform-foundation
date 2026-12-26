@@ -244,7 +244,9 @@ param settings {
 	@sealed()
 	properties: {
 		@description('The properties passed to the alert actions.')
-		actionProperties: resourceInput<'Microsoft.Insights/metricAlerts@2026-01-01'>.properties.actionProperties?
+		actionProperties: {
+			*: string
+		}?
 		@description('The actions performed when the alert fires or resolves.')
 		actions: resourceInput<'Microsoft.Insights/metricAlerts@2026-01-01'>.properties.actions?
 		@description('Specifies whether the alert resolves automatically.')
@@ -252,7 +254,9 @@ param settings {
 		@description('The alert criteria.')
 		criteria: AlertCriteria
 		@description('The custom properties of the alert payload.')
-		customProperties: resourceInput<'Microsoft.Insights/metricAlerts@2026-01-01'>.properties.customProperties?
+		customProperties: {
+			*: string
+		}?
 		@description('The alert description.')
 		description: string?
 		@description('Specifies whether the alert rule is enabled.')

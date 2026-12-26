@@ -14,11 +14,24 @@ metadata kind = 'Library'
 @export()
 @sealed()
 type PropertiesInput = {
-	@description('The principal id.')
+	@description('The object ID of the principal.')
 	principalId: string
 	@description('The role definition name.')
 	roleName: string
 }
+
+@description('The type of role eligibility schedule request.')
+@export()
+type RequestType =
+	| 'AdminAssign'
+	| 'AdminExtend'
+	| 'AdminRemove'
+	| 'AdminRenew'
+	| 'AdminUpdate'
+	| 'SelfActivate'
+	| 'SelfDeactivate'
+	| 'SelfExtend'
+	| 'SelfRenew'
 
 /* FUNCTIONS */
 
@@ -26,7 +39,7 @@ type PropertiesInput = {
 @export()
 func CreateProperties(
 	scopeId string,
-	requestType resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.requestType,
+	requestType RequestType,
 	scheduleInfo resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.scheduleInfo,
 	request PropertiesInput
 ) resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties => {
@@ -40,7 +53,7 @@ func CreateProperties(
 @export()
 func CreatePropertiesArray(
 	scopeId string,
-	requestType resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.requestType,
+	requestType RequestType,
 	scheduleInfo resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties.scheduleInfo,
 	requests PropertiesInput[]
 ) resourceInput<'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01'>.properties[] =>

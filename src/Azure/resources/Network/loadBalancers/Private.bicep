@@ -34,6 +34,7 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 @sealed()
 type BackendAddressPoolResource = {
 	@description('The name.')
+	@minLength(1)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -42,32 +43,6 @@ type BackendAddressPoolResource = {
 		@minValue(0)
 		drainPeriodInSeconds: int?
 	}?
-}
-
-@description('The private frontend IP configuration.')
-@sealed()
-type FrontendIPConfiguration = {
-	@description('The name.')
-	name: string
-	@description('The configurable properties.')
-	properties: FrontendIPConfigurationProperties
-	@description('A list of availability zones denoting the IP allocated for the resource needs to come from.')
-	zones:
-		| [
-			'1'
-		]
-		| [
-			'2'
-		]
-		| [
-			'3'
-		]
-		| [
-			'1'
-			'2'
-			'3'
-		]
-		| null
 }
 
 @description('The configurable properties of a private frontend IP configuration.')
@@ -111,10 +86,24 @@ type FrontendIPConfigurationPropertiesStatic = {
 	subnet: Common.ReferenceById
 }
 
+@description('The private frontend IP configuration.')
+@sealed()
+type FrontendIPConfigurationResource = {
+	@description('The name.')
+	@minLength(1)
+	name: string
+	@description('The configurable properties.')
+	properties: FrontendIPConfigurationProperties
+	@description('The availability zones.')
+	zones: Common.ZonesNoneOneAll
+}
+
 @description('The inbound NAT rule.')
 @sealed()
 type InboundNatRuleResourceInput = {
 	@description('The name.')
+	@minLength(1)
+	@maxLength(80)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -127,7 +116,7 @@ type InboundNatRuleResourceInput = {
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')
-		backendAddressPool: Common.ReferenceByName?
+		backendAddressPool: ReferenceByName?
 		@description('The port used for the internal endpoint.')
 		@maxValue(65535)
 		@minValue(1)
@@ -137,7 +126,7 @@ type InboundNatRuleResourceInput = {
 		@description('Specifies whether bidirectional TCP reset is enabled on TCP flow idle timeout or unexpected connection termination. Applies only when the protocol is TCP.')
 		enableTcpReset: bool?
 		@description('The reference by name to the frontend IP configuration of this load balancer.')
-		frontendIPConfiguration: Common.ReferenceByName
+		frontendIPConfiguration: ReferenceByName
 		@description('The frontend port of a single-port rule.')
 		@maxValue(65534)
 		@minValue(1)
@@ -166,6 +155,7 @@ type InboundNatRuleResourceInput = {
 @sealed()
 type LoadBalancingRuleResourceInput = {
 	@description('The name.')
+	@minLength(1)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -178,7 +168,7 @@ type LoadBalancingRuleResourceInput = {
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')
-		backendAddressPool: Common.ReferenceByName
+		backendAddressPool: ReferenceByName
 		@description('The backend port. Value 0 enables high availability ports.')
 		@maxValue(65535)
 		@minValue(0)
@@ -188,7 +178,7 @@ type LoadBalancingRuleResourceInput = {
 		@description('Specifies whether bidirectional TCP reset is enabled on TCP flow idle timeout or unexpected connection termination. Applies only when the protocol is TCP.')
 		enableTcpReset: bool?
 		@description('The reference by name to the frontend IP configuration of this load balancer.')
-		frontendIPConfiguration: Common.ReferenceByName
+		frontendIPConfiguration: ReferenceByName
 		@description('The frontend port. Value 0 enables high availability ports.')
 		@maxValue(65534)
 		@minValue(0)
@@ -204,7 +194,7 @@ type LoadBalancingRuleResourceInput = {
 			| 'SourceIPProtocol'
 			| null
 		@description('The reference by name to the probe of this load balancer.')
-		probe: Common.ReferenceByName?
+		probe: ReferenceByName?
 		@description('The transport protocol. Value "All" with ports 0 enables high availability ports.')
 		protocol:
 			| 'All'
@@ -215,8 +205,9 @@ type LoadBalancingRuleResourceInput = {
 
 @description('The health probe.')
 @sealed()
-type Probe = {
+type ProbeResource = {
 	@description('The name.')
+	@minLength(1)
 	name: string
 	@description('The configurable properties.')
 	@sealed()
@@ -250,6 +241,15 @@ type Probe = {
 		@minLength(1)
 		requestPath: string?
 	}
+}
+
+/* TYPES - REFERENCE */
+
+@description('A resource reference within the current deployment scope.')
+@sealed()
+type ReferenceByName = {
+	@description('The resource name.')
+	name: string
 }
 
 /* FUNCTIONS */
@@ -310,13 +310,13 @@ param settings {
 				)) == 1,
 			'frontendIPConfigurations must reference the same subnet.'
 		)
-		frontendIPConfigurations: FrontendIPConfiguration[]
+		frontendIPConfigurations: FrontendIPConfigurationResource[]
 		@description('The inbound NAT rules.')
 		inboundNatRules: InboundNatRuleResourceInput[]?
 		@description('The load balancing rules.')
 		loadBalancingRules: LoadBalancingRuleResourceInput[]?
 		@description('The health probes.')
-		probes: Probe[]?
+		probes: ProbeResource[]?
 	}
 	@description('The tags.')
 	tags: Common.Tags
@@ -334,7 +334,7 @@ resource Network_loadBalancers_ 'Microsoft.Network/loadBalancers@2026-05-01' = {
 		frontendIPConfigurations: sys.map(
 			settings.properties.frontendIPConfigurations,
 			item =>
-				item.?zones == null
+				sys.empty(item.zones)
 					? {
 							name: item.name
 							properties: item.properties
@@ -342,7 +342,7 @@ resource Network_loadBalancers_ 'Microsoft.Network/loadBalancers@2026-05-01' = {
 					: {
 							name: item.name
 							properties: item.properties
-							zones: item.?zones
+							zones: item.zones
 						}
 		)
 		inboundNatRules: settings.properties.?inboundNatRules == null

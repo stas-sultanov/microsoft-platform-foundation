@@ -8,8 +8,6 @@ metadata author = {
 metadata description = 'Provides common reusable types and functions across Bicep modules.'
 metadata kind = 'Library'
 
-/* TYPES */
-
 /* TYPES - DATA PLANE PUBLIC NETWORK ACCESS */
 
 @description('The public network access mode for data-plane traffic.')
@@ -104,34 +102,6 @@ type ReferenceById = {
 	id: string
 }
 
-@description('A resource reference within the current deployment scope.')
-@export()
-@sealed()
-type ReferenceByName = {
-	@description('The resource name.')
-	name: string
-}
-
-@description('A resource reference with explicit scope information.')
-@export()
-@sealed()
-type ReferenceByNameAndScope = {
-	@description('The resource name.')
-	name: string
-	@description('The resource scope.')
-	scope: ResourceGroupScope
-}
-
-@description('A resource group scope reference.')
-@export()
-@sealed()
-type ResourceGroupScope = {
-	@description('The resource group name.')
-	resourceGroupName: string
-	@description('The subscription id.')
-	subscriptionId: string?
-}
-
 /* TYPES - TAGS */
 
 @description('Tags to be applied to the resource.')
@@ -141,11 +111,44 @@ type Tags = {
 	*: string
 }
 
+/* TYPES - ZONES */
+
+@description('No explicit availability zone or one logical zone.')
+@export()
+type ZonesNoneOne =
+	| []
+	| [
+		'1'
+	]
+	| [
+		'2'
+	]
+	| [
+		'3'
+	]
+
+@description('No explicit availability zone, one logical zone, or all three zones.')
+@export()
+type ZonesNoneOneAll =
+	| ZonesNoneOne
+	| [
+		'1'
+		'2'
+		'3'
+	]
+
 /* FUNCTIONS */
 
-@description('Determines whether all values in a string collection are unique, using case-sensitive comparison.')
+@description('Determines whether all values in a collection are unique, using case-sensitive comparison.')
 @export()
 func ContainsUniqueStrings(
 	values string[]
+) bool =>
+	sys.length(values) < 2 || sys.length(sys.distinct(values)) == sys.length(values)
+
+@description('Determines whether all values in a collection are unique.')
+@export()
+func ContainsUniqueIntegers(
+	values int[]
 ) bool =>
 	sys.length(values) < 2 || sys.length(sys.distinct(values)) == sys.length(values)

@@ -9,8 +9,9 @@ metadata description = '''
 Provisions a Microsoft.VirtualMachineImages/imageTemplates resource for building Linux images.
 
 Decisions:
-- The source is Linux image.
-- The target is Compute Gallery.
+- The consumer must supply a Linux source image.
+- Customization and validation support file transfers and shell scripts.
+- Publishes image versions only to Azure Compute Gallery.
 '''
 metadata kind = 'ResourceSpec'
 
@@ -24,20 +25,228 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
-import * as ImageTemplates from './library.bicep'
+/* TYPES */
+
+@description('Specifies the action to take on an error.')
+type OnErrorAction =
+	| 'abort'
+	| 'cleanup'
+
+@description('The configuration of a Microsoft.VirtualMachineImages/imageTemplates/triggers resource.')
+@sealed()
+type TriggerResource = {
+	@description('The name.')
+	@maxLength(64)
+	@minLength(1)
+	name: string
+	@description('The trigger properties.')
+	@sealed()
+	properties: {
+		@description('The kind of event that triggers an image build.')
+		kind: 'SourceImage'
+	}
+}
+
+/* TYPES - ImageTemplateDistributor */
+
+@description('Represents a shared image distributor in an image template.')
+@sealed()
+type ImageTemplateDistributorSharedImage = {
+	@description('Tags that will be applied to the artifact once it has been created/updated by the distributor.')
+	artifactTags: Common.Tags
+	@description('Specifies whether the created image version is excluded from the latest version.')
+	excludeFromLatest: bool
+	@description('The ID of the Microsoft.Compute/galleries/images resource.')
+	galleryImageId: string
+	@description('Describes replication mode for distribution in Azure Compute Gallery.')
+	replicationMode:
+		| 'Full'
+		| 'Shallow'
+		| null
+	@description('The name to be used for the associated RunOutput. Must be unique across distributors.')
+	@minLength(1)
+	@maxLength(64)
+	runOutputName: string
+	@description('The target regions for image version replication. The first region must match settings.location, and region names must be unique within each distributor.')
+	@minLength(1)
+	@validate(
+		value =>
+			Common.ContainsUniqueStrings(sys.map(
+				value,
+				region =>
+					sys.toLower(region.name)
+			)),
+		'Target region names must be unique within each distributor.'
+	)
+	targetRegions: ImageTemplateDistributorSharedImageTargetRegion[]
+	@description('Type of distribution.')
+	type: 'SharedImage'
+	@description('Describes how to generate new x.y.z version number for distribution.')
+	versioning: DistributeVersioner
+}
+
+@description('Replication settings for a target region.')
+@sealed()
+type ImageTemplateDistributorSharedImageTargetRegion = {
+	@description('The name of the target region.')
+	@minLength(3)
+	name: string
+	@description('The number of replicas to create in the target region.')
+	@minValue(1)
+	replicaCount: int
+	@description('The type of storage account to use in the target region.')
+	storageAccountType:
+		| 'Premium_LRS'
+		| 'Standard_LRS'
+		| 'Standard_ZRS'
+		| null
+}
+
+/* TYPES - PipelineStep */
+
+@description('A Linux customization or validation step.')
+@discriminator('type')
+type PipelineStep =
+	| PipelineStepFile
+	| PipelineStepShellFile
+	| PipelineStepShellInline
+
+@description('A step that copies a file to the VM.')
+@sealed()
+type PipelineStepFile = {
+	@description('The destination file path.')
+	destination: string
+	@description('The step name.')
+	@minLength(1)
+	name: string
+	@description('The SHA256 checksum of the source file.')
+	sha256Checksum: string?
+	@description('The source file URI.')
+	@minLength(8)
+	sourceUri: string
+	@description('The step type.')
+	type: 'File'
+}
+
+@description('A step that runs a shell script from a URI.')
+@sealed()
+type PipelineStepShellFile = {
+	@description('The step name.')
+	@minLength(1)
+	name: string
+	@description('The shell script URI.')
+	@minLength(8)
+	scriptUri: string
+	@description('The SHA256 checksum of the script.')
+	sha256Checksum: string?
+	@description('The step type.')
+	type: 'Shell.File'
+}
+
+@description('A step that runs inline shell commands.')
+@sealed()
+type PipelineStepShellInline = {
+	@description('The inline shell commands.')
+	@minLength(1)
+	inline: string[]
+	@description('The step name.')
+	@minLength(1)
+	name: string
+	@description('The step type.')
+	type: 'Shell.Inline'
+}
+
+/* TYPES - DistributeVersioner */
+
+@description('Versioning settings for a shared image distributor.')
+@discriminator('scheme')
+@sealed()
+type DistributeVersioner =
+	| DistributeVersionerLatest
+	| DistributeVersionerSource
+
+@description('Versioning settings for the Latest scheme.')
+@sealed()
+type DistributeVersionerLatest = {
+	@description('Major version for the generated version number.')
+	@minValue(-1)
+	major: int?
+	@description('Version numbering scheme to be used.')
+	scheme: 'Latest'
+}
+
+@description('Versioning settings for the Source scheme.')
+@sealed()
+type DistributeVersionerSource = {
+	@description('Version numbering scheme to be used.')
+	scheme: 'Source'
+}
+
+/* TYPES - ImageTemplateSource */
+
+@description('The source image for the build.')
+@discriminator('type')
+@sealed()
+type ImageTemplateSource =
+	| ImageTemplateSourceManagedImage
+	| ImageTemplateSourcePlatformImage
+	| ImageTemplateSourceSharedImageVersion
+
+@description('A managed image in the subscription.')
+@sealed()
+type ImageTemplateSourceManagedImage = {
+	@description('The ID of the Microsoft.Compute/images resource.')
+	imageId: string
+	@description('The image source type.')
+	type: 'ManagedImage'
+}
+
+@description('An Azure Marketplace platform image.')
+@sealed()
+type ImageTemplateSourcePlatformImage = {
+	@description('The platform image offer.')
+	offer: string?
+	@description('The purchase plan for the platform image.')
+	@sealed()
+	planInfo: {
+		@description('The purchase plan name.')
+		planName: string
+		@description('The purchase plan product.')
+		planProduct: string
+		@description('The purchase plan publisher.')
+		planPublisher: string
+	}?
+	@description('The platform image publisher.')
+	publisher: string?
+	@description('The platform image SKU.')
+	sku: string?
+	@description('The image source type.')
+	type: 'PlatformImage'
+	@description('The platform image version. Use "latest" to resolve the version at build time.')
+	version: string?
+}
+
+@description('An image version in Azure Compute Gallery.')
+@sealed()
+type ImageTemplateSourceSharedImageVersion = {
+	@description('The ID of the Microsoft.Compute/galleries/images/versions resource.')
+	imageVersionId: string
+	@description('The image source type.')
+	type: 'SharedImageVersion'
+}
 
 /* FUNCTIONS */
 
 @description('Checks whether the platform image resolves to the latest version at build time.')
 func IsLatestPlatformImage(
-	source ImageTemplates.ImageTemplateSourcePlatformImage
+	source ImageTemplateSourcePlatformImage
 ) bool =>
 	sys.toLower(source.?version ?? '') == 'latest'
 
 @description('Checks whether the gallery source tracks the latest version of an image that is not a distribution target.')
 func IsValidGalleryTriggerSource(
-	source ImageTemplates.ImageTemplateSourceSharedImageVersion,
-	distribute ImageTemplates.ImageTemplateDistributorSharedImage[]
+	source ImageTemplateSourceSharedImageVersion,
+	distribute ImageTemplateDistributorSharedImage[]
 ) bool =>
 	sys.endsWith(
 		sys.toLower(source.imageVersionId),
@@ -47,6 +256,32 @@ func IsValidGalleryTriggerSource(
 		distributor =>
 			sys.toLower('${distributor.galleryImageId}/versions/latest') == sys.toLower(source.imageVersionId)
 	))
+
+@description('Converts a pipeline step to an Image Builder customizer.')
+func ToImageTemplateCustomizer(
+	step PipelineStep
+) resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.customize[*] =>
+	sys.shallowMerge([
+		step
+		{
+			type: step.type == 'Shell.Inline' || step.type == 'Shell.File'
+				? 'Shell'
+				: step.type
+		}
+	])
+
+@description('Converts a pipeline step to an Image Builder in-VM validator.')
+func ToImageTemplateInVMValidator(
+	step PipelineStep
+) resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.validate.inVMValidations[*] =>
+	sys.shallowMerge([
+		step
+		{
+			type: step.type == 'Shell.Inline' || step.type == 'Shell.File'
+				? 'Shell'
+				: step.type
+		}
+	])
 
 /* PARAMETERS */
 
@@ -75,15 +310,7 @@ param extensions {
 )
 param resources {
 	triggers: [
-		@sealed()
-		{
-			@description('The name.')
-			@maxLength(64)
-			@minLength(1)
-			name: string
-			@description('The properties.')
-			properties: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates/triggers@2025-10-01'>.properties
-		}
+		TriggerResource
 	]?
 }?
 
@@ -117,14 +344,14 @@ param settings {
 	properties: {
 		@description('Optional array of additional data disks to be added to the image.')
 		additionalDataDisks: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.additionalDataDisks?
-		@description('Specifies whether the image template build runs automatically on template creation or update.')
+		@description('The automatic build settings for template creation and updates.')
 		autoRun: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.autoRun
 		@description('Maximum duration to wait while building the image template in minutes.')
 		@minValue(6)
 		@maxValue(960)
 		buildTimeoutInMinutes: int?
 		@description('The customization steps.')
-		customize: ImageTemplates.PipelineStep[]
+		customize: PipelineStep[]
 		@description('The distribution targets where the image output needs to go to. RunOutput names must be unique across distributors.')
 		@minLength(1)
 		@validate(
@@ -136,21 +363,21 @@ param settings {
 				)),
 			'runOutputName values must be unique across distributors.'
 		)
-		distribute: ImageTemplates.ImageTemplateDistributorSharedImage[]
+		distribute: ImageTemplateDistributorSharedImage[]
 		@description('Error handling options upon a build failure.')
 		@sealed()
 		errorHandling: {
 			@description('The action on a customizer error.')
-			onCustomizerError: ImageTemplates.OnErrorAction
+			onCustomizerError: OnErrorAction
 			@description('The action on a validation error.')
-			onValidationError: ImageTemplates.OnErrorAction
+			onValidationError: OnErrorAction
 		}
 		@description('Tags that will be applied to resources created by the service.')
 		managedResourceTags: Common.Tags
 		@description('Specifies optimization to be performed on the image.')
 		optimize: resourceInput<'Microsoft.VirtualMachineImages/imageTemplates@2025-10-01'>.properties.optimize?
 		@description('Specifies the properties used to describe the source image.')
-		source: ImageTemplates.ImageTemplateSource
+		source: ImageTemplateSource
 		@description('The ID of the Microsoft.Resources/resourceGroups resource.')
 		stagingResourceGroup: string
 		@description('Configuration options and validations to be performed on the resulting image.')
@@ -159,7 +386,7 @@ param settings {
 			@description('Specifies whether distribution continues after validation failure.')
 			continueDistributeOnFailure: bool
 			@description('The validation steps performed in the virtual machine.')
-			inVMValidations: ImageTemplates.PipelineStep[]
+			inVMValidations: PipelineStep[]
 			@description('Specifies whether only the source image is validated.')
 			sourceValidationOnly: bool
 		}
@@ -181,11 +408,11 @@ param settings {
 				'When containerInstanceSubnetId is specified, subnetId must be specified and proxyVmSize must not be specified.'
 			)
 			vnetConfig: {
-				@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource for the container instance.')
+				@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource.')
 				containerInstanceSubnetId: string?
 				@description('The size of the proxy VM.')
 				proxyVmSize: string?
-				@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource for the build VM.')
+				@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource.')
 				subnetId: string?
 			}?
 		}?
@@ -207,7 +434,7 @@ resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/im
 		customize: sys.map(
 			settings.properties.customize,
 			item =>
-				ImageTemplates.ToImageTemplateCustomizer(item)
+				ToImageTemplateCustomizer(item)
 		)
 		distribute: settings.properties.distribute
 		errorHandling: settings.properties.?errorHandling
@@ -221,7 +448,7 @@ resource VirtualMachineImages_imageTemplates_ 'Microsoft.VirtualMachineImages/im
 				inVMValidations: sys.map(
 					settings.properties.validate.inVMValidations,
 					item =>
-						ImageTemplates.ToImageTemplateInVMValidator(item)
+						ToImageTemplateInVMValidator(item)
 				)
 			}
 		])
@@ -237,6 +464,7 @@ resource VirtualMachineImages_imageTemplates_triggers_ 'Microsoft.VirtualMachine
 		properties: item.properties
 	}
 ]
+
 /* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [

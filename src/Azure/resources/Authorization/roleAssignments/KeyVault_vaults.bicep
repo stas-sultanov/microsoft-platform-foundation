@@ -18,8 +18,10 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.KeyVault/vaults resource.')
-param name resourceInput<'Microsoft.KeyVault/vaults@2026-05-15'>.name
+@description('The name of the Microsoft.KeyVault/vaults resource.')
+@minLength(3)
+@maxLength(24)
+param name string
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
@@ -30,7 +32,7 @@ resource KeyVault_vaults_ 'Microsoft.KeyVault/vaults@2026-05-15' existing = {
 	name: name
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

@@ -20,6 +20,15 @@ import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSetting
 
 /* TYPES */
 
+@description('The test coverage for a connection monitor endpoint.')
+type CoverageLevel =
+	| 'AboveAverage'
+	| 'Average'
+	| 'BelowAverage'
+	| 'Default'
+	| 'Full'
+	| 'Low'
+
 @description('A connection monitor endpoint of one of the supported endpoint types.')
 @discriminator('type')
 @sealed()
@@ -34,7 +43,7 @@ type Endpoint =
 @sealed()
 type EndpointAzureSubnet = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: CoverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Network/virtualNetworks/subnets resource.')
@@ -62,7 +71,7 @@ type EndpointAzureVM = {
 @sealed()
 type EndpointAzureVMSS = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: CoverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Compute/virtualMachineScaleSets resource.')
@@ -77,7 +86,7 @@ type EndpointAzureVMSS = {
 @sealed()
 type EndpointAzureVNet = {
 	@description('The test coverage for the endpoint.')
-	coverageLevel: resourceInput<'Microsoft.Network/networkWatchers/connectionMonitors@2026-05-01'>.properties.endpoints[*].coverageLevel?
+	coverageLevel: CoverageLevel?
 	@description('The name of the endpoint.')
 	name: string
 	@description('The ID of the Microsoft.Network/virtualNetworks resource.')
@@ -111,7 +120,9 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Network/networkWatchers resource.')
-param parentName resourceInput<'Microsoft.Network/networkWatchers@2026-05-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentName string
 
 @description('The resource settings.')
 @sealed()

@@ -26,9 +26,9 @@ import * as Common from '../../library.bicep'
 
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
-import * as NetworkNetworkSecurityPerimeters from 'library.bicep'
+import * as NetworkNetworkSecurityPerimetersProfilesAccessRules from 'profiles/accessRules/library.bicep'
 
-/* TYPES */
+import * as NetworkNetworkSecurityPerimetersResourceAssociations from 'resourceAssociations/library.bicep'
 
 /* PARAMETERS */
 
@@ -49,8 +49,19 @@ param extensions {
 @sealed()
 param resources {
 	profiles: [
+		@description('The single profile and its access rules and diagnostic settings.')
 		@sealed()
 		{
+			@description('The extension settings.')
+			@sealed()
+			extensions: {
+				@description('The Azure Monitor extensions.')
+				@sealed()
+				Insights: {
+					@description('The diagnostic settings for the profile.')
+					diagnosticSettings: InsightsDiagnosticSettings.Resource[]
+				}
+			}
 			@description('The name.')
 			@minLength(1)
 			@maxLength(80)
@@ -58,11 +69,12 @@ param resources {
 			@description('The child resources.')
 			@sealed()
 			resources: {
-				accessRules: NetworkNetworkSecurityPerimeters.AccessRuleResource[]
+				@description('The access rules for the default profile.')
+				accessRules: NetworkNetworkSecurityPerimetersProfilesAccessRules.Resource[]
 			}
 		}
 	]
-	resourceAssociations: NetworkNetworkSecurityPerimeters.ResourceAssociationResourceInput[]
+	resourceAssociations: NetworkNetworkSecurityPerimetersResourceAssociations.ResourceInput[]
 }
 
 @description('The resource settings.')
@@ -128,10 +140,19 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 ]
 
 #disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
-resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+resource Insights_diagnosticSettings__Network_networkSecurityPerimeters_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
 	for item in extensions.Insights.diagnosticSettings: {
 		name: item.name
 		properties: item.properties
 		scope: Network_networkSecurityPerimeters_
+	}
+]
+
+#disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
+resource Insights_diagnosticSettings__Network_networkSecurityPerimeters_profiles__Default 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [
+	for item in resources.profiles[0].extensions.Insights.diagnosticSettings: {
+		name: item.name
+		properties: item.properties
+		scope: Network_networkSecurityPerimeters_profiles__Default
 	}
 ]

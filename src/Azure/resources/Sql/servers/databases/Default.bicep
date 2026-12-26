@@ -9,8 +9,7 @@ metadata description = '''
 Provisions a Microsoft.Sql/servers/databases resource for a new standalone database with provisioned compute.
 
 Decisions:
-- The parent server must use platform-managed transparent data encryption keys.
-- Transparent data encryption is enabled for the database.
+- Enables transparent data encryption for the database using the parent server's encryption protector.
 - Database-level auditing uses Azure Monitor and requires a diagnostic setting that enables SQLSecurityAuditEvents.
 - Serverless compute and elastic pools are not supported.
 '''
@@ -30,9 +29,9 @@ import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSetting
 
 /* TYPES */
 
-@description('The database auditing settings resource.')
+@description('The database auditing settings when the module supplies the audit destination.')
 @sealed()
-type AuditingSettingsResource = {
+type AuditingSettingsResourceInput = {
 	@description('The name.')
 	name: 'default'
 	@description('The configurable properties.')
@@ -48,12 +47,6 @@ type AuditingSettingsResource = {
 		state: Common.DisabledEnabledState
 	}
 }
-
-@description('The managed identity configuration supported by the database.')
-@discriminator('type')
-type DatabaseIdentity =
-	| Common.IdentityNone
-	| Common.IdentityUserAssigned
 
 /* PARAMETERS */
 
@@ -92,7 +85,7 @@ param parentName string
 )
 param resources {
 	auditingSettings: [
-		AuditingSettingsResource
+		AuditingSettingsResourceInput
 	]?
 }
 
@@ -100,7 +93,10 @@ param resources {
 @sealed()
 param settings {
 	@description('The identity.')
-	identity: DatabaseIdentity
+	@discriminator('type')
+	identity:
+		| Common.IdentityNone
+		| Common.IdentityUserAssigned
 	@description('The geo-location.')
 	location: string
 	@description('The name.')
@@ -167,7 +163,7 @@ resource Sql_servers_databases_ 'Microsoft.Sql/servers/databases@2025-01-01' = {
 	tags: settings.tags
 }
 
-resource Sql_servers_databases_auditingSettings__Default 'Microsoft.Sql/servers/databases/auditingSettings@2025-01-01' = if (resources.?auditingSettings != null && length(resources.auditingSettings!) > 0) {
+resource Sql_servers_databases_auditingSettings__Default 'Microsoft.Sql/servers/databases/auditingSettings@2025-01-01' = if (resources.?auditingSettings != null && sys.length(resources.auditingSettings!) > 0) {
 	name: resources.auditingSettings![0].name
 	parent: Sql_servers_databases_
 	properties: {

@@ -15,7 +15,6 @@ Decisions:
 - The module exists only to pass the shared key securely from the parent module.
 - The shared key is supplied through a secure parameter and is not stored in module metadata or resource properties outside the Azure connection resource.
 '''
-metadata kind = 'ResourceSpec'
 
 /* SCOPE */
 

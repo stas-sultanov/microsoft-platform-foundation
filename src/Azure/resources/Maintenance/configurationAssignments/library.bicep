@@ -15,6 +15,7 @@ metadata kind = 'Library'
 @sealed()
 type Resource = {
 	@description('The name.')
+	@minLength(1)
 	name: string
 	@description('The properties.')
 	properties: resourceInput<'Microsoft.Maintenance/configurationAssignments@2023-04-01'>.properties

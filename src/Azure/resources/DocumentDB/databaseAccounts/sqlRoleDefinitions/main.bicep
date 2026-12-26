@@ -14,7 +14,7 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as DocumentDBDatabaseAccounts from '../library.bicep'
+import * as DocumentDBDatabaseAccountsSqlRoleDefinitions from 'library.bicep'
 
 /* TYPES */
 
@@ -61,7 +61,7 @@ param settings {
 				sys.empty(sys.filter(
 					value,
 					scope =>
-						!DocumentDBDatabaseAccounts.IsValidDataPlaneScope(scope)
+						!DocumentDBDatabaseAccountsSqlRoleDefinitions.IsValidDataPlaneScope(scope)
 				)),
 			'Each scope must be "/", "/dbs/{databaseName}", or "/dbs/{databaseName}/colls/{containerName}".'
 		)

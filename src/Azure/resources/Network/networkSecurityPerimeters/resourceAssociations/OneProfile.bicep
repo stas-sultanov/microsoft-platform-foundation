@@ -14,39 +14,25 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as Common from '../../../library.bicep'
-
-/* TYPES */
-
-@description('The configuration of a Microsoft.Network/networkSecurityPerimeters/resourceAssociations resource.')
-@export()
-@sealed()
-type ResourceAssociationResourceInput = {
-	@description('The resource name.')
-	name: string
-	@description('Properties of the NSP resource association.')
-	@sealed()
-	properties: {
-		@description('Access mode on the association.')
-		accessMode: resourceInput<'Microsoft.Network/networkSecurityPerimeters/resourceAssociations@2026-05-01'>.properties.accessMode
-		@description('The reference to the PaaS resource to be associated.')
-		privateLinkResource: Common.ReferenceById
-	}
-}
+import * as NetworkNetworkSecurityPerimetersResourceAssociations from 'library.bicep'
 
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.Network/networkSecurityPerimeters resource.')
-param parentName resourceInput<'Microsoft.Network/networkSecurityPerimeters@2026-05-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentName string
 
 @description('The name of the Microsoft.Network/networkSecurityPerimeters/profiles resource under the parent perimeter specified by parentName.')
-param parentProfileName resourceInput<'Microsoft.Network/networkSecurityPerimeters/profiles@2026-05-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentProfileName string
 
 @description('The child resources.')
 @sealed()
 param resources {
 	@description('The collection of resource associations.')
-	resourceAssociations: ResourceAssociationResourceInput[]
+	resourceAssociations: NetworkNetworkSecurityPerimetersResourceAssociations.ResourceInput[]
 }
 
 /* EXISTING RESOURCES */

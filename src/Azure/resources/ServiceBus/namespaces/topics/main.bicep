@@ -28,7 +28,9 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.ServiceBus/namespaces resource.')
-param parentName resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.name
+@minLength(6)
+@maxLength(50)
+param parentName string
 
 @description('The resource settings.')
 @sealed()
@@ -41,21 +43,29 @@ param settings {
 	@sealed()
 	properties: {
 		@description('The ISO 8601 idle interval after which the topic is automatically deleted. The minimum duration is 5 minutes.')
-		autoDeleteOnIdle: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.autoDeleteOnIdle?
+		@validate(
+			value =>
+				value == null || sys.dateTimeToEpoch(sys.dateTimeAdd(
+					'1970-01-01T00:00:00Z',
+					value!
+				)) >= 300,
+			'When autoDeleteOnIdle is specified, autoDeleteOnIdle must be at least 5 minutes.'
+		)
+		autoDeleteOnIdle: string?
 		@description('The default ISO 8601 message time-to-live value.')
-		defaultMessageTimeToLive: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.defaultMessageTimeToLive?
+		defaultMessageTimeToLive: string?
 		@description('The ISO 8601 duration of the duplicate detection history.')
-		duplicateDetectionHistoryTimeWindow: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.duplicateDetectionHistoryTimeWindow?
+		duplicateDetectionHistoryTimeWindow: string?
 		@description('Specifies whether server-side batched operations are enabled.')
-		enableBatchedOperations: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.enableBatchedOperations?
+		enableBatchedOperations: bool?
 		@description('Specifies whether the topic is partitioned across message brokers.')
-		enablePartitioning: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.enablePartitioning?
+		enablePartitioning: bool?
 		@description('The maximum message payload size in kilobytes.\r\nAvailable only when the parent namespace SKU is "Premium".')
-		maxMessageSizeInKilobytes: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.maxMessageSizeInKilobytes?
+		maxMessageSizeInKilobytes: int?
 		@description('The maximum size of the topic in megabytes.')
-		maxSizeInMegabytes: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.maxSizeInMegabytes?
+		maxSizeInMegabytes: int?
 		@description('Specifies whether the topic requires duplicate detection.')
-		requiresDuplicateDetection: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.requiresDuplicateDetection?
+		requiresDuplicateDetection: bool?
 		@description('The desired operational status of the topic: Active, Disabled, SendDisabled, or ReceiveDisabled.')
 		status:
 			| 'Active'
@@ -64,9 +74,9 @@ param settings {
 			| 'ReceiveDisabled'
 			| null
 		@description('Specifies whether the topic supports ordering.')
-		supportOrdering: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.supportOrdering?
+		supportOrdering: bool?
 		@description('User metadata associated with the topic.')
-		userMetadata: resourceInput<'Microsoft.ServiceBus/namespaces/topics@2026-01-01'>.properties.userMetadata?
+		userMetadata: string?
 	}
 }
 

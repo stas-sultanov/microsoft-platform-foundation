@@ -18,8 +18,9 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.Insights/dataCollectionRules resource.')
-param name resourceInput<'Microsoft.Insights/dataCollectionRules@2024-03-11'>.name
+@description('The name of the Microsoft.Insights/dataCollectionRules resource.')
+@minLength(1)
+param name string
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
@@ -30,7 +31,7 @@ resource Insights_dataCollectionRules_ 'Microsoft.Insights/dataCollectionRules@2
 	name: name
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

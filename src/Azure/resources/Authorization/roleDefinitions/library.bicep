@@ -10,7 +10,7 @@ metadata kind = 'Library'
 
 /* TYPES */
 
-@description('RoleDefinitionProperties input configuration.')
+@description('RoleDefinition Properties input configuration.')
 @export()
 @sealed()
 type PropertiesInput = {
@@ -24,7 +24,7 @@ type PropertiesInput = {
 
 /* FUNCTIONS */
 
-@description('Creates RoleDefinitionProperties from input configuration.')
+@description('Creates RoleDefinition Properties from input configuration.')
 @export()
 func CreateProperties(
 	assignableScopes string[],
@@ -37,7 +37,7 @@ func CreateProperties(
 	type: 'CustomRole'
 }
 
-@description('Creates RoleDefinitionProperties from an array of input configuration.')
+@description('Creates RoleDefinition Properties from an array of input configuration.')
 @export()
 func CreatePropertiesArray(
 	assignableScopes string[],

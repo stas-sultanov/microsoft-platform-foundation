@@ -21,7 +21,7 @@ targetScope = 'resourceGroup'
 
 import * as Common from '../../../../library.bicep'
 
-import * as DocumentDBDatabaseAccounts from '../../library.bicep'
+import * as DocumentDBDatabaseAccountsSqlDatabases from '../library.bicep'
 
 /* TYPES */
 
@@ -275,7 +275,9 @@ type VectorIndex =
 @sealed()
 type VectorIndexDiskANN = {
 	@description('The candidate list size used when building the index.')
-	indexingSearchListSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15'>.properties.resource.indexingPolicy.vectorIndexes[*].indexingSearchListSize?
+	@minValue(25)
+	@maxValue(500)
+	indexingSearchListSize: int?
 	@description('The path to the vector field.')
 	path: string
 	@description('The number of bytes used for vector quantization.')
@@ -305,7 +307,8 @@ type VectorIndexQuantizedFlat = {
 	path: string
 	@description('The number of bytes used for vector quantization.')
 	@maxValue(512)
-	quantizationByteSize: resourceInput<'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15'>.properties.resource.indexingPolicy.vectorIndexes[*].quantizationByteSize?
+	@minValue(4)
+	quantizationByteSize: int?
 	@description('The index type.')
 	type: 'quantizedFlat'
 	@description('The vector index shard keys.')
@@ -403,10 +406,10 @@ param settings {
 		@description('The throughput settings.')
 		@validate(
 			value =>
-				DocumentDBDatabaseAccounts.IsValidThroughputOptions(value),
+				DocumentDBDatabaseAccountsSqlDatabases.IsValidThroughputOptions(value),
 			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
-		options: DocumentDBDatabaseAccounts.ThroughputOptions?
+		options: DocumentDBDatabaseAccountsSqlDatabases.ThroughputOptions?
 		@sealed()
 		@validate(
 			value =>

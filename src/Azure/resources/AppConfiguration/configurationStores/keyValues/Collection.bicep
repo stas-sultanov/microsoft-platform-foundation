@@ -12,20 +12,29 @@ metadata kind = 'ResourceChildCollection'
 
 targetScope = 'resourceGroup'
 
-/* IMPORTS */
+/* TYPES */
 
-import * as AppConfigurationConfigurationStores from '../library.bicep'
+@description('The configuration of a Microsoft.AppConfiguration/configurationStores/keyValues resource.')
+@sealed()
+type Resource = {
+	@description('The name.')
+	name: string
+	@description('The properties.')
+	properties: resourceInput<'Microsoft.AppConfiguration/configurationStores/keyValues@2024-06-01'>.properties
+}
 
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.AppConfiguration/configurationStores resource.')
-param parentName resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.name
+@minLength(5)
+@maxLength(50)
+param parentName string
 
 @description('The child resources.')
 @sealed()
 @secure()
 param resources {
-	keyValues: AppConfigurationConfigurationStores.KeyValueResource[]
+	keyValues: Resource[]
 }
 
 /* EXISTING RESOURCES */

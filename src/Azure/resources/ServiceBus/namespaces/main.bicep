@@ -60,11 +60,13 @@ param settings {
 	@sealed()
 	properties: {
 		@description('Alternate name specified when alias and namespace names are same.')
-		alternateName: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.alternateName?
+		alternateName: string?
 		@description('Geo-data replication settings for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		geoDataReplication: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.geoDataReplication?
 		@description('IP address type for namespace endpoints.')
-		ipAddressType: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.ipAddressType
+		ipAddressType:
+			| 'DualStack'
+			| 'IPv4'
 		@description('The number of premium messaging partitions for the namespace.\r\nAvailable only when settings.sku.name is "Premium".')
 		premiumMessagingPartitions:
 			| 1
@@ -72,7 +74,7 @@ param settings {
 			| 4
 			| null
 		@description('The network access mode.')
-		publicNetworkAccess: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.properties.publicNetworkAccess
+		publicNetworkAccess: Common.DataPlanePublicNetworkAccess
 	}
 	@description('The SKU.')
 	@sealed()
@@ -88,7 +90,10 @@ param settings {
 			| 64
 			| null
 		@description('The name.')
-		name: resourceInput<'Microsoft.ServiceBus/namespaces@2026-01-01'>.sku.name
+		name:
+			| 'Basic'
+			| 'Premium'
+			| 'Standard'
 	}
 	@description('The tags.')
 	tags: Common.Tags

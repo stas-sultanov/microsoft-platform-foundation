@@ -26,6 +26,8 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 @sealed()
 type InboundEndpointResource = {
 	@description('The resource name.')
+	@minLength(1)
+	@maxLength(80)
 	name: string
 	@description('Properties of the inbound endpoint.')
 	properties: resourceInput<'Microsoft.Network/dnsResolvers/inboundEndpoints@2025-05-01'>.properties
@@ -37,6 +39,8 @@ type InboundEndpointResource = {
 @sealed()
 type OutboundEndpointResource = {
 	@description('The resource name.')
+	@minLength(1)
+	@maxLength(80)
 	name: string
 	@description('Properties of the outbound endpoint.')
 	properties: resourceInput<'Microsoft.Network/dnsResolvers/outboundEndpoints@2025-05-01'>.properties

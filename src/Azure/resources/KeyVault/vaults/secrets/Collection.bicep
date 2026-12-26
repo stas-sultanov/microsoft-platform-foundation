@@ -14,18 +14,35 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
-import * as KeyVaultVaults from '../library.bicep'
+import * as Common from '../../../library.bicep'
+
+/* TYPES */
+
+@description('The configuration of a Microsoft.KeyVault/vaults/secrets resource.')
+@sealed()
+type Resource = {
+	@description('The name.')
+	@minLength(1)
+	@maxLength(127)
+	name: string
+	@description('The properties.')
+	properties: resourceInput<'Microsoft.KeyVault/vaults/secrets@2026-05-15'>.properties
+	@description('The tags.')
+	tags: Common.Tags?
+}
 
 /* PARAMETERS */
 
 @description('The name of the parent Microsoft.KeyVault/vaults resource.')
-param parentName resourceInput<'Microsoft.KeyVault/vaults@2026-05-15'>.name
+@minLength(3)
+@maxLength(24)
+param parentName string
 
 @description('The child secret resources.')
 @secure()
 @sealed()
 param resources {
-	secrets: KeyVaultVaults.SecretResource[]
+	secrets: Resource[]
 }
 
 /* EXISTING RESOURCES */

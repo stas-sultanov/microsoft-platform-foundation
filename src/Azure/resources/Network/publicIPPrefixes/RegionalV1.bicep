@@ -30,7 +30,7 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 
 @description('The configurable properties for a regional public IP prefix.')
 @discriminator('publicIPAddressVersion')
-type PublicIPPrefixPropertiesInput =
+type PublicIPPrefixProperties =
 	| PublicIPPrefixPropertiesIPv4
 	| PublicIPPrefixPropertiesIPv6
 
@@ -94,26 +94,11 @@ param settings {
 	@maxLength(80)
 	name: string
 	@description('The configurable properties.')
-	properties: PublicIPPrefixPropertiesInput
+	properties: PublicIPPrefixProperties
 	@description('The tags.')
 	tags: Common.Tags
-	@description('A list of availability zones denoting the IP allocated for the resource needs to come from.')
-	zones:
-		| [
-			'1'
-		]
-		| [
-			'2'
-		]
-		| [
-			'3'
-		]
-		| [
-			'1'
-			'2'
-			'3'
-		]
-		| null
+	@description('The availability zones.')
+	zones: Common.ZonesNoneOneAll
 }
 
 /* RESOURCES */
@@ -127,7 +112,7 @@ resource Network_publicIPPrefixes_ 'Microsoft.Network/publicIPPrefixes@2026-05-0
 		tier: 'Regional'
 	}
 	tags: settings.tags
-	zones: settings.?zones
+	zones: settings.zones
 }
 
 /* EXTENSIONS */

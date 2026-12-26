@@ -22,6 +22,12 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 
 /* TYPES */
 
+@description('The workspace pricing configuration.')
+@discriminator('name')
+type Sku =
+	| SkuCapacityReservation
+	| SkuPerGB2018
+
 @description('The Commitment Tier pricing configuration.')
 @sealed()
 type SkuCapacityReservation = {
@@ -104,10 +110,7 @@ param settings {
 		@maxValue(730)
 		retentionInDays: int
 		@description('The SKU.')
-		@discriminator('name')
-		sku:
-			| SkuCapacityReservation
-			| SkuPerGB2018
+		sku: Sku
 		@description('The daily volume cap for ingestion.')
 		@sealed()
 		workspaceCapping: {

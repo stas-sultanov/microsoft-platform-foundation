@@ -18,8 +18,10 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.AppConfiguration/configurationStores resource.')
-param name resourceInput<'Microsoft.AppConfiguration/configurationStores@2025-08-01-preview'>.name
+@description('The name of the Microsoft.AppConfiguration/configurationStores resource.')
+@minLength(5)
+@maxLength(50)
+param name string
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
@@ -31,7 +33,7 @@ resource AppConfiguration_configurationStores_ 'Microsoft.AppConfiguration/confi
 	name: name
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

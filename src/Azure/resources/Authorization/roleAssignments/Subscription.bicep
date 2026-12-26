@@ -26,7 +26,7 @@ param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
 @description('The ID of the subscription.')
 var scopeId = az.subscription().id
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

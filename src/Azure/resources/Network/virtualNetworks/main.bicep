@@ -61,17 +61,19 @@ param settings {
 		@description('The DHCP options associated with the virtual network.')
 		dhcpOptions: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.dhcpOptions?
 		@description('Specifies whether DDoS protection is enabled for all protected resources in the virtual network. Requires: ddosProtectionPlan.')
-		enableDdosProtection: bool?
+		enableDdosProtection: bool
 		@description('Specifies whether VM protection is enabled for all subnets in the virtual network.')
-		enableVmProtection: bool?
+		enableVmProtection: bool
 		@description('The encryption settings for the virtual network.')
-		encryption: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.encryption?
+		encryption: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.encryption
 		@description('The flow timeout for the virtual network in minutes.')
 		flowTimeoutInMinutes: int?
 		@description('The IP allocations associated with the virtual network.')
 		ipAllocations: Common.ReferenceById[]?
 		@description('Specifies whether private endpoint network policies are enabled for the virtual network.')
-		privateEndpointVNetPolicies: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.privateEndpointVNetPolicies?
+		privateEndpointVNetPolicies:
+			| 'Basic'
+			| 'Disabled'
 		@description('A configurable list of summarized gateway prefixes advertised for the virtual network.')
 		summarizedGatewayPrefixes: resourceInput<'Microsoft.Network/virtualNetworks@2026-05-01'>.properties.summarizedGatewayPrefixes?
 	}

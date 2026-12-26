@@ -20,7 +20,7 @@ import * as Common from '../../library.bicep'
 
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
-import * as NetworkNetworkSecurityGroups from 'library.bicep'
+import * as NetworkNetworkSecurityGroupsSecurityRules from 'securityRules/library.bicep'
 
 /* PARAMETERS */
 
@@ -41,7 +41,7 @@ param extensions {
 @sealed()
 param resources {
 	@description('The security rules of the network security group.')
-	securityRules: NetworkNetworkSecurityGroups.SecurityRuleResource[]
+	securityRules: NetworkNetworkSecurityGroupsSecurityRules.Resource[]
 }?
 
 @description('The resource settings.')

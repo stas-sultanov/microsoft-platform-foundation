@@ -27,10 +27,10 @@ Shared terminology, requirement identifiers, and guidance on applicability are p
 	- [1. Spec Descriptions](#1-spec-descriptions)
 	- [2. Resource ID Descriptions](#2-resource-id-descriptions)
 - [J. Bicep Implementation](#j-bicep-implementation)
-	- [1. File Structure](#1-file-structure)
-	- [2. Resource Symbolic Names](#2-resource-symbolic-names)
-	- [3. Diagnostic Settings Provisioning](#3-diagnostic-settings-provisioning)
-	- [4. Consumer Resource References](#4-consumer-resource-references)
+	- [1. Libraries and Exports](#1-libraries-and-exports)
+	- [2. File Structure](#2-file-structure)
+	- [3. Resource Declarations](#3-resource-declarations)
+	- [4. Resource References](#4-resource-references)
 
 ## Terminology
 
@@ -127,7 +127,7 @@ R1E11B - Resource modules of kind `ResourceSpec` MUST omit fully fixed fields su
 
 R1E120 - Resource modules MUST require `settings.name` and use it unchanged as the target resource name. The only exception is when the module generates a GUID required by the target resource type.
 
-R1E12A - Resource modules whose target resource type does not require a GUID name MUST use a `string` for `settings.name`. They MUST use `@minLength()` with the documented minimum when available, or `@minLength(1)` when no minimum is documented to reject empty names. They MUST use `@maxLength()` with the documented maximum when available, omitting it if no maximum is documented. See the [documented name length limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules) for the target type.
+R1E12A - Resource modules whose target resource type does not require a GUID name MUST use `string` for `settings.name` unless Azure requires a single fixed name, in which case they MAY use that string literal. For `string`, modules MUST set `@minLength()` to the documented minimum or 1 if unspecified, and MUST set `@maxLength()` only when a maximum is documented, using that maximum. See the [documented name length limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules) for the target type.
 
 R1E12B - Resource modules that generate the target resource name MUST omit `settings.name` and use `guid()` with the parent or scope ID and the inputs that identify the target resource within it.
 
@@ -191,15 +191,19 @@ R1G010 - Modules MUST NOT declare outputs.
 
 ### 1. Type Names
 
-R1H110 - A type named `Resource` MUST represent settings that match the resource schema and require no translation or completion.
+R1H110 - A type name MUST end in `Resource` if and only if the type represents complete resource settings that match the resource schema and require no translation or completion.
 
-R1H120 - Complete settings that match the child resource schema MUST use the `<ChildResourceType>Resource` name.
+R1H11A - Resource settings types MUST be named `Resource` or `ResourceInput` for the module's own resource type and `<Type>Resource` or `<Type>ResourceInput` for its descendants.
 
-R1H130 - Types representing only the properties defined by the resource schema MAY use `Properties` or `<Kind>Properties`.
+R1H120 - Types representing only the properties defined by the resource schema MAY use `Properties` or `<Kind>Properties`.
 
 ### 2. Type Usage
 
-R1H210 - Consumers of `Resource` types MAY supply deployment context such as `parent` or `scope`.
+R1H210 - Consumers of `Resource` and `<Type>Resource` types MAY supply deployment context such as `parent`, `scope`, or `location` inherited from the parent or scoped resource.
+
+R1H220 - `ResourceInput` and `<Type>ResourceInput` types MUST preserve the structure of the corresponding `Resource` or `<Type>Resource` type. They MAY omit fields supplied during provisioning.
+
+R1H230 - Modules MAY declare resource settings types only for the resource type identified by their directory and its descendants.
 
 ## I. Descriptions
 
@@ -219,34 +223,40 @@ R1I12C - Decision bullets MUST NOT list parameter values or repeat applicable Fo
 
 ### 2. Resource ID Descriptions
 
-R1I210 - Descriptions for resource ID properties MUST use `The ID of the <provider/type> resource.` with the canonical resource type.
+R1I210 - For a single known resource type, ID descriptions MUST use `The ID of the <provider/type> resource.` or `The IDs of the <provider/type> resources.` with the canonical resource type. Otherwise, descriptions MUST identify the resource or resources by role, or use `The resource ID.` or `The resource IDs.` for generic references.
 
 ## J. Bicep Implementation
 
-R1J010 - Modules MUST set fields fixed by applicable Foundation requirements or a documented module-specific decision.
+### 1. Libraries and Exports
 
-### 1. File Structure
+R1J110 - Only `Library` modules MAY export types, functions, or variables.
 
-R1J110 - Extension resources MUST appear in the `EXTENSIONS` section.
+R1J120 - Resource-type-specific libraries MUST define only scenario-independent types, functions, and variables specific to their resource type.
 
-### 2. Resource Symbolic Names
+R1J130 - Each type, function, or variable declared in a `Library` module SHOULD be used by at least two other modules, directly or indirectly. Usage by consumers outside the Foundation counts toward this total.
 
-R1J210 - Resource declarations MUST use symbolic names in the form `<Provider>_<resourceType>_<childResourceType>...<InstanceSuffix>`, including every child type segment, except for the shortened nested names permitted below.
+### 2. File Structure
 
-R1J21A - `<Provider>` MUST be the resource provider namespace without `Microsoft.`, such as `Network` for `Microsoft.Network`.
+R1J210 - Extension resources MUST appear in the `EXTENSIONS` section.
 
-R1J21B - Resource type segments in symbolic names MUST preserve the casing in the resource type, such as `virtualNetworks` and `subnets`.
+### 3. Resource Declarations
 
-R1J21C - `<InstanceSuffix>` MUST be `_` or `__<Name>`.
+R1J310 - Modules MUST set fields fixed by applicable Foundation requirements or a documented module-specific decision.
 
-R1J21D - `<Name>` MUST deterministically identify the resource instance.
+R1J320 - Resource declarations MUST use symbolic names in the form `<Provider>_<resourceType>_<childResourceType>...<InstanceSuffix>`, including every child type segment, except for the shortened nested names permitted below.
 
-R1J21E - Nested child resource declarations, including `existing` declarations, MAY use `<childResourceType><InstanceSuffix>`, such as `containers_` or `containers__Default`.
+R1J32A - `<Provider>` MUST be the resource provider namespace without `Microsoft.`, such as `Network` for `Microsoft.Network`.
 
-### 3. Diagnostic Settings Provisioning
+R1J32B - Resource type segments in symbolic names MUST preserve the casing in the resource type, such as `virtualNetworks` and `subnets`.
 
-R1J310 - Modules MUST provision exactly one diagnostic setting per item in each resource's diagnostic settings collection, at that resource's scope, and no others.
+R1J32C - `<InstanceSuffix>` MUST be `_` or `__<Name>`.
 
-### 4. Consumer Resource References
+R1J32D - `<Name>` MUST deterministically identify the resource instance.
+
+R1J32E - Nested child resource declarations, including `existing` declarations, MAY use `<childResourceType><InstanceSuffix>`, such as `containers_` or `containers__Default`.
+
+R1J330 - Modules MUST provision exactly one diagnostic setting per item in each resource's diagnostic settings collection, at that resource's scope, and no others.
+
+### 4. Resource References
 
 R1J410 - Consumers MUST access resources deployed by resource modules through `existing` declarations using the deployed names and scopes.

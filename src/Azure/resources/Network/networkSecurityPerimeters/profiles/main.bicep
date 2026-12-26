@@ -16,7 +16,7 @@ targetScope = 'resourceGroup'
 
 import * as InsightsDiagnosticSettings from '../../../Insights/diagnosticSettings/library.bicep'
 
-import * as NetworkNetworkSecurityPerimeters from '../library.bicep'
+import * as NetworkNetworkSecurityPerimetersProfilesAccessRules from 'accessRules/library.bicep'
 
 /* PARAMETERS */
 
@@ -30,12 +30,14 @@ param extensions {
 }
 
 @description('The name of the parent Microsoft.Network/networkSecurityPerimeters resource.')
-param parentName resourceInput<'Microsoft.Network/networkSecurityPerimeters@2026-05-01'>.name
+@minLength(1)
+@maxLength(80)
+param parentName string
 
 @description('The child resources.')
 @sealed()
 param resources {
-	accessRules: NetworkNetworkSecurityPerimeters.AccessRuleResource[]
+	accessRules: NetworkNetworkSecurityPerimetersProfilesAccessRules.Resource[]
 }?
 
 @description('The resource settings.')

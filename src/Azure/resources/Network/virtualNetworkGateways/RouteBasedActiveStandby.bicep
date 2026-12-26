@@ -31,6 +31,8 @@ import * as MaintenanceConfigurationAssignments from '../../Maintenance/configur
 
 import * as NetworkVirtualNetworkGateways from 'library.bicep'
 
+import * as NetworkVirtualNetworkGatewaysNatRules from 'natRules/library.bicep'
+
 /* PARAMETERS */
 
 @description('The extension resource settings.')
@@ -59,7 +61,7 @@ param resources {
 			settings.properties.sku.name != 'VpnGw1AZ' || sys.empty(value),
 		'When settings.properties.sku.name is "VpnGw1AZ", natRules must be empty.'
 	)
-	natRules: NetworkVirtualNetworkGateways.NatRuleResource[]?
+	natRules: NetworkVirtualNetworkGatewaysNatRules.Resource[]?
 }?
 
 @description('The resource settings.')
@@ -95,7 +97,7 @@ param settings {
 		@description('IP configuration.')
 		ipConfigurations: [
 			@description('The IP configuration for the gateway instance 0.')
-			NetworkVirtualNetworkGateways.IpConfigurationResource
+			NetworkVirtualNetworkGateways.IPConfiguration
 		]
 		@description('The SKU.')
 		@sealed()

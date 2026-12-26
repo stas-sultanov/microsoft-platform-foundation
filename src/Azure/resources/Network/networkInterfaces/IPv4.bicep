@@ -136,7 +136,7 @@ param settings {
 	@description('The name.')
 	@minLength(1)
 	@maxLength(80)
-	name: resourceInput<'Microsoft.Network/networkInterfaces@2026-05-01'>.name
+	name: string
 	@description('The configurable properties.')
 	@sealed()
 	properties: {

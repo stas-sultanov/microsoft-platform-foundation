@@ -22,7 +22,7 @@ param requestsProperties resourceInput<'Microsoft.Authorization/roleEligibilityS
 @description('The ID of the management group.')
 var scopeId = az.managementGroup().id
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleEligibilityScheduleRequests_ 'Microsoft.Authorization/roleEligibilityScheduleRequests@2020-10-01' = [
 	for item in requestsProperties: {

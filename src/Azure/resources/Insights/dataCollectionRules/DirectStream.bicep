@@ -31,6 +31,17 @@ import * as InsightsDiagnosticSettings from '../diagnosticSettings/library.bicep
 
 /* TYPES */
 
+@description('The transformation and output stream for the Custom-Direct input stream.')
+@sealed()
+type DirectStreamDataFlow = {
+	@description('The output stream that identifies the destination table, for example "Custom-ApplicationLogs_CL".')
+	outputStream: string
+	@description('The KQL query used to transform stream data.')
+	@minLength(1)
+	@maxLength(15360)
+	transformKql: string
+}
+
 @description('A column in the input stream.')
 @sealed()
 type StreamColumn = {
@@ -77,15 +88,7 @@ param settings {
 		dataCollectionEndpointId: string?
 		@description('Data flow configuration.')
 		dataFlows: [
-			@sealed()
-			{
-				@description('The output stream that identifies the destination table, for example "Custom-ApplicationLogs_CL".')
-				outputStream: string
-				@description('The KQL query used to transform stream data.')
-				@minLength(1)
-				@maxLength(15360)
-				transformKql: string
-			}
+			DirectStreamDataFlow
 		]
 		@description('The data collection rule description.')
 		description: string

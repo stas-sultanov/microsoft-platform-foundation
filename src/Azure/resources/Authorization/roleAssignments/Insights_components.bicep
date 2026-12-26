@@ -18,8 +18,10 @@ import * as AuthorizationRoleAssignments from 'library.bicep'
 
 /* PARAMETERS */
 
-@description('Name of the Microsoft.Insights/components resource.')
-param name resourceInput<'Microsoft.Insights/components@2020-02-02'>.name
+@description('The name of the Microsoft.Insights/components resource.')
+@minLength(1)
+@maxLength(260)
+param name string
 
 @description('Collection of role assignments.')
 param roleAssignments AuthorizationRoleAssignments.ResourceInput[]
@@ -30,7 +32,7 @@ resource Insights_components_ 'Microsoft.Insights/components@2020-02-02' existin
 	name: name
 }
 
-/* RESOURCES */
+/* EXTENSIONS */
 
 resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 	for item in AuthorizationRoleAssignments.CreateArray(

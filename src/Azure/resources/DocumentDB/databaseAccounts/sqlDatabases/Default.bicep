@@ -21,7 +21,7 @@ targetScope = 'resourceGroup'
 
 import * as Common from '../../../library.bicep'
 
-import * as DocumentDBDatabaseAccounts from '../library.bicep'
+import * as DocumentDBDatabaseAccountsSqlDatabases from 'library.bicep'
 
 /* PARAMETERS */
 
@@ -47,10 +47,10 @@ param settings {
 		@description('The throughput settings.')
 		@validate(
 			value =>
-				DocumentDBDatabaseAccounts.IsValidThroughputOptions(value),
+				DocumentDBDatabaseAccountsSqlDatabases.IsValidThroughputOptions(value),
 			'When options is specified, exactly one of throughput or autoscaleSettings must be specified.'
 		)
-		options: DocumentDBDatabaseAccounts.ThroughputOptions?
+		options: DocumentDBDatabaseAccountsSqlDatabases.ThroughputOptions?
 	}
 	@description('The tags.')
 	tags: Common.Tags

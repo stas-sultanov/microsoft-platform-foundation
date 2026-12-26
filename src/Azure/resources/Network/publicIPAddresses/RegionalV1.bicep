@@ -28,7 +28,7 @@ import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/l
 
 /* TYPES */
 
-@description('The DDoS protection settings for a regional public IP address.')
+@description('The DDoS protection settings for a public IP address.')
 @sealed()
 type DdosSettings = {
 	@description('The DDoS protection custom policy associated with the public IP address.')
@@ -36,18 +36,22 @@ type DdosSettings = {
 	@description('The DDoS protection plan associated with the public IP address.')
 	ddosProtectionPlan: Common.ReferenceById?
 	@description('The DDoS protection mode.')
-	protectionMode: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.ddosSettings.protectionMode?
+	protectionMode:
+		| 'Disabled'
+		| 'Enabled'
+		| 'VirtualNetworkInherited'
+		| null
 }
 
 @description('The configurable properties for a regional public IP address.')
 @discriminator('publicIPAddressVersion')
 type PublicIPAddressPropertiesInput =
-	| PublicIPAddressPropertiesIPv4
-	| PublicIPAddressPropertiesIPv6
+	| PublicIPAddressPropertiesInputIPv4
+	| PublicIPAddressPropertiesInputIPv6
 
 @description('The configurable properties for an IPv4 regional public IP address.')
 @sealed()
-type PublicIPAddressPropertiesIPv4 = {
+type PublicIPAddressPropertiesInputIPv4 = {
 	@description('The DDoS protection custom policy associated with the public IP address.')
 	ddosSettings: DdosSettings?
 	@description('The optional DNS settings. When supplied, both the domain name label and its reuse scope are required.')
@@ -59,7 +63,7 @@ type PublicIPAddressPropertiesIPv4 = {
 		@description('The reuse scope for the generated domain name label. Can only be set at creation.')
 		domainNameLabelScope: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.dnsSettings.domainNameLabelScope
 		@description('The reverse FQDN used to create an IPv4 PTR record.')
-		reverseFqdn: resourceInput<'Microsoft.Network/publicIPAddresses@2026-05-01'>.properties.dnsSettings.reverseFqdn?
+		reverseFqdn: string?
 	}?
 	@description('The inbound idle timeout in minutes.')
 	@minValue(4)
@@ -75,7 +79,7 @@ type PublicIPAddressPropertiesIPv4 = {
 
 @description('The configurable properties for an IPv6 regional public IP address.')
 @sealed()
-type PublicIPAddressPropertiesIPv6 = {
+type PublicIPAddressPropertiesInputIPv6 = {
 	@description('The DDoS protection custom policy associated with the public IP address.')
 	ddosSettings: DdosSettings?
 	@description('The optional DNS settings. When supplied, both the domain name label and its reuse scope are required.')
@@ -127,7 +131,7 @@ param extensions {
 			value.?properties.?ipTags ?? [],
 			tag =>
 				tag.?ipTagType == 'RoutingPreference' && tag.?tag == 'Internet'
-		)) || sys.length(value.?zones ?? []) != 1,
+		)) || sys.length(value.zones) != 1,
 	'When Internet routing preference is specified, zones must not contain exactly one entry.'
 )
 param settings {
@@ -141,23 +145,8 @@ param settings {
 	properties: PublicIPAddressPropertiesInput?
 	@description('The tags.')
 	tags: Common.Tags
-	@description('A list of availability zones denoting the IP allocated for the resource needs to come from. Internet routing preference does not support an explicitly single-zone configuration.')
-	zones:
-		| [
-			'1'
-		]
-		| [
-			'2'
-		]
-		| [
-			'3'
-		]
-		| [
-			'1'
-			'2'
-			'3'
-		]
-		| null
+	@description('The availability zones.')
+	zones: Common.ZonesNoneOneAll
 }
 
 /* RESOURCES */
@@ -174,7 +163,7 @@ resource Network_publicIPAddresses_ 'Microsoft.Network/publicIPAddresses@2026-05
 		tier: 'Regional'
 	}
 	tags: settings.tags
-	zones: settings.?zones
+	zones: settings.zones
 }
 
 /* EXTENSIONS */
