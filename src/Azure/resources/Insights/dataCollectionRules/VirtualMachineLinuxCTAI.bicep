@@ -24,6 +24,8 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
+import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignments/library.bicep'
+
 import * as Common from '../../library.bicep'
 
 import * as InsightsDataCollectionRules from 'library.bicep'
@@ -35,6 +37,10 @@ import * as InsightsDiagnosticSettings from '../diagnosticSettings/library.bicep
 @description('The extensions settings.')
 @sealed()
 param extensions {
+	@sealed()
+	Authorization: {
+		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
+	}?
 	@sealed()
 	Insights: {
 		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
@@ -151,6 +157,17 @@ resource Insights_dataCollectionRules_ 'Microsoft.Insights/dataCollectionRules@2
 }
 
 /* EXTENSIONS */
+
+resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+	for item in AuthorizationRoleAssignments.CreateArray(
+		Insights_dataCollectionRules_.id,
+		extensions.?Authorization.roleAssignments ?? []
+	): {
+		name: item.name
+		properties: item.properties
+		scope: Insights_dataCollectionRules_
+	}
+]
 
 #disable-next-line use-recent-api-versions // The preview version is required for logAnalyticsDestinationType.
 resource Insights_diagnosticSettings_ 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = [

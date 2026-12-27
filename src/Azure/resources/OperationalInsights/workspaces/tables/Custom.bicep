@@ -25,6 +25,8 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
+import * as AuthorizationRoleAssignments from '../../../Authorization/roleAssignments/library.bicep'
+
 import * as Common from '../../../library.bicep'
 
 /* TYPES */
@@ -74,6 +76,15 @@ type TableSchema = {
 }
 
 /* PARAMETERS */
+
+@description('The extension settings.')
+@sealed()
+param extensions {
+	@sealed()
+	Authorization: {
+		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
+	}?
+}
 
 @description('The name of the parent Microsoft.OperationalInsights/workspaces resource.')
 @minLength(4)
@@ -164,3 +175,16 @@ resource OperationalInsights_workspaces_tables_ 'Microsoft.OperationalInsights/w
 		totalRetentionInDays: settings.properties.?totalRetentionInDays ?? -1
 	}
 }
+
+/* EXTENSIONS */
+
+resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+	for item in AuthorizationRoleAssignments.CreateArray(
+		OperationalInsights_workspaces_tables_.id,
+		extensions.?Authorization.roleAssignments ?? []
+	): {
+		name: item.name
+		properties: item.properties
+		scope: OperationalInsights_workspaces_tables_
+	}
+]
