@@ -69,7 +69,10 @@ type Settings = {
 				),
 				[]
 			)) == sys.length(value!)),
-		'Federated identity credential names and issuer/subject pairs must be unique.'
+		'''
+Credential names must be unique within federatedIdentityCredentials.
+The combination of issuer and subject must be unique within federatedIdentityCredentials.
+'''
 	)
 	federatedIdentityCredentials: FederatedIdentityCredentialInfo[]?
 	@description('Basic profile information of the application.')

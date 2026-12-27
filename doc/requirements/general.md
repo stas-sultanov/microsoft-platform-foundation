@@ -92,7 +92,7 @@ R0G020 - Validation messages MUST use the applicable template below.
 
 R0G02A - Messages for unlisted constraints MUST use `<subject> must <constraint>.` or `<subject> must not <constraint>.` For conditional constraints, these templates MUST be preceded by `When <condition>, `.
 
-R0G02B - Messages for combined predicates MAY use separate sentences for conditional and unconditional constraints. Each conditional sentence MUST identify its condition.
+R0G02B - Each conditional sentence MUST state its condition once, before the constraints.
 
 R0G030 - Validation messages MUST NOT use the imperative verbs `Supply` or `Provide`, or the phrases `requires`, `is required`, `cannot`, or `does not support`.
 
@@ -117,7 +117,9 @@ R0G060 - Equivalent constraints MUST use the same template, with changes only to
 
 R0G070 - Lists of three or more alternatives MUST use `x, y, or z`.
 
-R0G080 - Validation messages for combined predicates MUST describe each validated case on a separate line, with exactly one case per line.
+R0G080 - Validation messages for combined predicates MUST use one sentence per case, with each sentence on a separate line.
+
+R0G08A - All constraints that apply under the same condition form one case. Each independent unconditional constraint forms a separate case.
 
 R0G090 - Validation messages MUST accurately describe the constraints enforced by the validation code.
 

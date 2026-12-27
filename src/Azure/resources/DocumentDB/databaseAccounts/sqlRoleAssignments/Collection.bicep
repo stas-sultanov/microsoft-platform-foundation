@@ -60,8 +60,7 @@ param resources {
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // The preview version is required for capacityMode, which is not available in the 2026-07-15 stable API.
-resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview' existing = {
+resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-07-15' existing = {
 	name: parentName
 }
 

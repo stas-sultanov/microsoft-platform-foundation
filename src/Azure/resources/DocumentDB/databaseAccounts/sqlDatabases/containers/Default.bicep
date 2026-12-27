@@ -439,7 +439,7 @@ When indexingMode is "none", defaultTtl must not be specified.
 Each fullTextIndexes path must be present in fullTextPaths.
 Each vectorIndexes path must be present in vectorEmbeddings.
 When a vector index type is "flat", the corresponding vectorEmbeddings dimensions must be at most 505.
-When quantizationByteSize is specified, it must be at most the corresponding vectorEmbeddings dimensions.
+When a vector index type is not "flat" and quantizationByteSize is specified, quantizationByteSize must be at most the corresponding vectorEmbeddings dimensions.
 '''
 		)
 		resource: {
@@ -519,8 +519,7 @@ When quantizationByteSize is specified, it must be at most the corresponding vec
 
 /* EXISTING RESOURCES */
 
-#disable-next-line use-recent-api-versions // The preview version is required for capacityMode, which is not available in the 2026-07-15 stable API.
-resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview' existing = {
+resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-07-15' existing = {
 	name: parentDatabaseAccountName
 	resource sqlDatabases_ 'sqlDatabases@2026-07-15' existing = {
 		name: parentSqlDatabaseName

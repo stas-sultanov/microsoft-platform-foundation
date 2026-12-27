@@ -12,10 +12,13 @@ Decisions:
 - Use the "Default" create mode.
 - Use the "GlobalDocumentDB" account kind with the Standard offer.
 - Use provisioned throughput with an optional account-wide limit.
-- Require an explicit backup mode and allow mode-specific settings to be omitted.
+- Require an explicit backup mode.
+- Require periodic backup settings and allow continuous backup settings to be omitted.
 - Require an explicit consistency level with staleness limits only for bounded staleness.
+- Require an explicit choice of whether to enforce hierarchical partition keys ending in "/id" for new containers.
 - Require a list of distinct regions starting with the account location.
 - Assign failover priorities in list order, starting at zero.
+- Require an explicit per-partition automatic failover setting.
 - Require an explicit zone redundancy setting for each region.
 '''
 metadata kind = 'ResourceSpec'
@@ -102,7 +105,7 @@ type BackupPolicyPeriodic = {
 			| 'Local'
 			| 'Zone'
 			| null
-	}?
+	}
 	@description('The backup mode.')
 	type: 'Periodic'
 }
@@ -211,20 +214,27 @@ param settings {
 	@sealed()
 	@validate(
 		value =>
-			value.consistencyPolicy.defaultConsistencyLevel == 'BoundedStaleness' && sys.length(value.locations) > 1
-				? IsValidMultiRegionBoundedStaleness(value.consistencyPolicy)
-				: true,
-		'When defaultConsistencyLevel is "BoundedStaleness" and locations contains multiple locations, maxIntervalInSeconds must be at least 300 and maxStalenessPrefix must be at least 100000.'
+			value.perPartitionAutomaticFailoverEnabled
+				? sys.length(value.locations) >= 2 && value.consistencyPolicy.defaultConsistencyLevel != 'BoundedStaleness'
+				: value.consistencyPolicy.defaultConsistencyLevel == 'BoundedStaleness' && sys.length(value.locations) > 1
+						? IsValidMultiRegionBoundedStaleness(value.consistencyPolicy)
+						: true,
+		'''
+When perPartitionAutomaticFailoverEnabled is true, locations must contain at least two regions and defaultConsistencyLevel must not be "BoundedStaleness".
+When defaultConsistencyLevel is "BoundedStaleness" and locations contains multiple locations, maxIntervalInSeconds must be at least 300 and maxStalenessPrefix must be at least 100000.
+'''
 	)
 	properties: {
 		@description('The policy for taking backups on an account.')
 		backupPolicy: BackupPolicy
 		@description('Properties related to capacity enforcement on an account.')
-		capacity: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview'>.properties.capacity?
+		capacity: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-07-15'>.properties.capacity?
 		@description('The consistency policy.')
 		consistencyPolicy: ConsistencyPolicy
+		@description('Specifies whether all new containers must use a hierarchical partition key ending in "/id". This prevents multiple items from sharing a logical partition for transactional batches.')
+		enforceHierarchicalPartitionKeyIdLastLevel: bool
 		@description('List of IpRules.')
-		ipRules: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview'>.properties.ipRules?
+		ipRules: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-07-15'>.properties.ipRules?
 		@description('Specifies whether virtual network rules are enforced.')
 		isVirtualNetworkFilterEnabled: bool
 		@description('The geo replication locations.')
@@ -240,9 +250,11 @@ param settings {
 		)
 		locations: Location[]
 		@description('Indicates what services are allowed to bypass firewall checks.')
-		networkAclBypass: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview'>.properties.networkAclBypass
+		networkAclBypass: resourceInput<'Microsoft.DocumentDB/databaseAccounts@2026-07-15'>.properties.networkAclBypass
 		@description('The resource IDs allowed to bypass the account firewall. An empty list grants no resource-specific exceptions.')
 		networkAclBypassResourceIds: string[]
+		@description('Specifies whether automatic failover is enabled for individual partitions. Enabling it incurs Business Critical pricing and prevents in-account restore.')
+		perPartitionAutomaticFailoverEnabled: bool
 		@description('The network access mode.')
 		publicNetworkAccess: Common.DataPlanePublicNetworkAccess
 		@description('The subnet access rules. An empty list allows no subnets through service endpoints.')
@@ -255,8 +267,7 @@ param settings {
 
 /* RESOURCES */
 
-#disable-next-line use-recent-api-versions // The preview version is required for capacityMode, which is not available in the 2026-07-15 stable API.
-resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-09-01-preview' = {
+resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@2026-07-15' = {
 	#disable-next-line BCP036 // Cosmos DB's Bicep type omits the space in the combined managed identity type.
 	identity: settings.identity
 	kind: 'GlobalDocumentDB'
@@ -265,11 +276,11 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 	properties: {
 		backupPolicy: settings.properties.backupPolicy
 		capacity: settings.properties.?capacity
-		capacityMode: 'Provisioned'
 		consistencyPolicy: settings.properties.consistencyPolicy
 		createMode: 'Default'
 		databaseAccountOfferType: 'Standard'
 		disableLocalAuth: true
+		enforceHierarchicalPartitionKeyIdLastLevel: settings.properties.enforceHierarchicalPartitionKeyIdLastLevel
 		ipRules: settings.properties.?ipRules
 		isVirtualNetworkFilterEnabled: settings.properties.isVirtualNetworkFilterEnabled
 		locations: sys.map(
@@ -286,6 +297,7 @@ resource DocumentDB_databaseAccounts_ 'Microsoft.DocumentDB/databaseAccounts@202
 		minimalTlsVersion: 'Tls12'
 		networkAclBypass: settings.properties.networkAclBypass
 		networkAclBypassResourceIds: settings.properties.networkAclBypassResourceIds
+		perPartitionAutomaticFailoverEnabled: settings.properties.perPartitionAutomaticFailoverEnabled
 		publicNetworkAccess: settings.properties.publicNetworkAccess
 		virtualNetworkRules: settings.properties.virtualNetworkRules
 	}

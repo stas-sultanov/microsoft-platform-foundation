@@ -113,7 +113,7 @@ param settings {
 			)),
 		'''
 When plan is "Basic" or "Auxiliary", retentionInDays must not be specified.
-When retentionInDays and totalRetentionInDays are both specified, totalRetentionInDays must be at least retentionInDays.
+When plan is "Analytics" and both retentionInDays and totalRetentionInDays are specified, totalRetentionInDays must be at least retentionInDays.
 Column names must be unique within the table, ignoring case for the "Auxiliary" plan.
 '''
 	)
