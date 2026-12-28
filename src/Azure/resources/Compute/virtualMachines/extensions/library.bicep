@@ -165,7 +165,7 @@ type PropertiesCustomScript = {
 		@validate(
 			value =>
 				value.?clientId == null || value.?objectId == null,
-			'managedIdentity must specify at most one of clientId or objectId.'
+			'At most one of clientId or objectId may be specified.'
 		)
 		@sealed()
 		managedIdentity: {

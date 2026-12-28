@@ -25,6 +25,8 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
+import * as AuthorizationRoleAssignments from '../../../Authorization/roleAssignments/library.bicep'
+
 import * as Common from '../../../library.bicep'
 
 /* TYPES */
@@ -75,6 +77,15 @@ type TableSchema = {
 
 /* PARAMETERS */
 
+@description('The extension settings.')
+@sealed()
+param extensions {
+	@sealed()
+	Authorization: {
+		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
+	}?
+}
+
 @description('The name of the parent Microsoft.OperationalInsights/workspaces resource.')
 @minLength(4)
 @maxLength(63)
@@ -102,7 +113,7 @@ param settings {
 			)),
 		'''
 When plan is "Basic" or "Auxiliary", retentionInDays must not be specified.
-When retentionInDays and totalRetentionInDays are both specified, totalRetentionInDays must be at least retentionInDays.
+When plan is "Analytics" and both retentionInDays and totalRetentionInDays are specified, totalRetentionInDays must be at least retentionInDays.
 Column names must be unique within the table, ignoring case for the "Auxiliary" plan.
 '''
 	)
@@ -164,3 +175,16 @@ resource OperationalInsights_workspaces_tables_ 'Microsoft.OperationalInsights/w
 		totalRetentionInDays: settings.properties.?totalRetentionInDays ?? -1
 	}
 }
+
+/* EXTENSIONS */
+
+resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+	for item in AuthorizationRoleAssignments.CreateArray(
+		OperationalInsights_workspaces_tables_.id,
+		extensions.?Authorization.roleAssignments ?? []
+	): {
+		name: item.name
+		properties: item.properties
+		scope: OperationalInsights_workspaces_tables_
+	}
+]

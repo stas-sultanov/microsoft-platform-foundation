@@ -14,8 +14,6 @@ Shared terminology, requirement identifiers, and guidance on applicability are p
 	- [2. parent](#2-parent)
 	- [3. resources](#3-resources)
 	- [4. extensions](#4-extensions)
-	- [5. extensions.Insights.diagnosticSettings](#5-extensionsinsightsdiagnosticsettings)
-	- [6. extensions.Authorization.roleAssignments](#6-extensionsauthorizationroleassignments)
 - [F. Module Parameters - Resource Child Collection](#f-module-parameters---resource-child-collection)
 	- [1. parent](#1-parent)
 	- [2. resources](#2-resources)
@@ -48,7 +46,7 @@ R1A020 - `Library` modules MUST serve only to define reusable types, functions, 
 
 R1A030 - `Resource` modules MUST provision exactly one general-purpose target resource, either a top-level resource or a child resource, but not an extension resource.
 
-R1A03A - `Resource` modules MAY also provision descendants of the target resource and extension resources scoped to the target resource.
+R1A03A - Resource modules MUST limit additional resources they provision to descendants of the target resource and extension resources scoped to the target resource or its descendants. The only exception is diagnostic settings on a private endpoint's Azure-managed network interface (R1E41B).
 
 R1A040 - `ResourceSpec` modules MUST specialize the target resource for a specific scenario and meet all `Resource` module requirements except the requirement for general-purpose use.
 
@@ -159,21 +157,17 @@ R1E31B - Resource modules MUST use the corresponding child resource type segment
 
 ### 4. extensions
 
-R1E410 - Resource modules whose primary resource type is a top-level resource type MUST expose a required `extensions` parameter.
+R1E410 - Resource modules MUST expose each extension collection specified below if and only if Azure supports the corresponding extension at the resource's scope, except as specified in R1E41B. This applies separately to the target resource and each descendant the module provisions.
 
-R1E420 - Resource modules whose primary resource is a child resource type MUST expose `extensions` if and only if they provision extension resources.
+R1E41A - Resource modules MUST declare `extensions.Authorization.roleAssignments` as an array of [`ResourceInput`](../../src/Azure/resources/Authorization/roleAssignments/library.bicep). They MUST make `extensions.Authorization` optional and require `roleAssignments` when `Authorization` is supplied.
 
-R1E430 - Resource modules that expose `extensions` MUST group scoped non-child resources within it by provider or concern, such as `Authorization`, `Insights`, or `Maintenance`.
+R1E41B - Resource modules MUST declare `extensions.Insights.diagnosticSettings` as an array of [`Resource`](../../src/Azure/resources/Insights/diagnosticSettings/library.bicep). They MUST omit this collection for workspace-based `Microsoft.Insights/components`. For `Microsoft.Network/privateEndpoints`, they MUST expose this collection for the Azure-managed network interface instead of the endpoint itself.
 
-### 5. extensions.Insights.diagnosticSettings
+R1E41C - Resource modules MUST declare `extensions.Insights.dataCollectionRuleAssociations` as an array of [`Resource`](../../src/Azure/resources/Insights/dataCollectionRuleAssociations/library.bicep).
 
-R1E510 - Resource modules MUST expose a separate `extensions.Insights.diagnosticSettings` collection for each resource they provision that supports diagnostic settings, except workspace-based `Microsoft.Insights/components`.
+R1E41D - Resource modules MUST declare `extensions.Maintenance.configurationAssignments` as an array of [`StaticResource`](../../src/Azure/resources/Maintenance/configurationAssignments/library.bicep).
 
-### 6. extensions.Authorization.roleAssignments
-
-R1E610 - Resource modules MUST expose an `extensions.Authorization.roleAssignments` collection for the target resource.
-
-R1E61A - Resource modules MUST make `extensions.Authorization` optional and require `roleAssignments` when `Authorization` is supplied.
+R1E420 - Resource modules MUST require `extensions` for resources with extension collections and omit it for all others. It is a parameter for the target resource and a property of the corresponding `resources` item for each descendant.
 
 ## F. Module Parameters - Resource Child Collection
 
@@ -275,9 +269,7 @@ R1J32D - `<Name>` MUST deterministically identify the resource instance.
 
 R1J32E - Nested child resource declarations, including `existing` declarations, MAY use `<childResourceType><InstanceSuffix>`, such as `containers_` or `containers__Default`.
 
-R1J330 - Modules MUST provision exactly one diagnostic setting per item in each resource's diagnostic settings collection, at that resource's scope, and no others.
-
-R1J340 - Resource modules MUST provision exactly one Azure RBAC role assignment per item in `extensions.Authorization.roleAssignments` at the target resource's scope and no others.
+R1J330 - Resource modules MUST provision exactly one extension resource per item in each `extensions` collection at the corresponding resource's scope and no others. For private endpoint diagnostic settings, the scope MUST be the Azure-managed network interface (R1E41B).
 
 ### 4. Resource References
 

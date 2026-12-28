@@ -55,8 +55,7 @@ param extensions {
 					: value.properties.?defaultKeyValueRevisionRetentionPeriodInSeconds != null && value.properties.defaultKeyValueRevisionRetentionPeriodInSeconds! <= 604800),
 	'''
 When sku.name is "Standard" or "Premium", properties.defaultKeyValueRevisionRetentionPeriodInSeconds, properties.enablePurgeProtection, and properties.softDeleteRetentionInDays must be specified.
-When sku.name is "Developer" or "Free", properties.enablePurgeProtection and properties.softDeleteRetentionInDays must not be specified.
-When sku.name is "Developer" or "Free", properties.publicNetworkAccess must not be "SecuredByPerimeter".
+When sku.name is "Developer" or "Free", properties.publicNetworkAccess must not be "SecuredByPerimeter" and properties.enablePurgeProtection and properties.softDeleteRetentionInDays must not be specified.
 When sku.name is "Developer", properties.defaultKeyValueRevisionRetentionPeriodInSeconds must be specified and must not exceed 604800.
 When sku.name is "Free", properties.defaultKeyValueRevisionRetentionPeriodInSeconds must not be specified.
 '''

@@ -35,9 +35,19 @@ type ARecord = {
 	ipv4Address: string
 }
 
-@description('An A record set resource.')
+@description('An A record set and its extensions.')
 @sealed()
-type ARecordSetResource = {
+type ARecordSetResourceInput = {
+	@description('The extension settings for the record set.')
+	@sealed()
+	extensions: {
+		@description('The authorization settings.')
+		@sealed()
+		Authorization: {
+			@description('The role assignments scoped to the record set.')
+			roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
+		}?
+	}
 	@description('The resource name.')
 	@minLength(1)
 	name: string
@@ -83,7 +93,7 @@ param extensions {
 @sealed()
 param resources {
 	@description('The A records.')
-	A: ARecordSetResource[]
+	A: ARecordSetResourceInput[]
 	@description('The virtual network links.')
 	virtualNetworkLinks: VirtualNetworkLinkResource[]
 }
@@ -100,6 +110,22 @@ param settings {
 	@description('The tags.')
 	tags: Common.Tags
 }
+
+/* VARIABLES */
+
+@description('The role assignments grouped by A record set, with the record set index retained for scoping.')
+var recordSetRoleAssignments = [
+	for (recordSet, index) in resources.A: sys.map(
+		AuthorizationRoleAssignments.CreateArray(
+			Network_privateDnsZones_A_[index].id,
+			recordSet.extensions.?Authorization.roleAssignments ?? []
+		),
+		assignment => {
+			assignment: assignment
+			index: index
+		}
+	)
+]
 
 /* RESOURCES */
 
@@ -137,6 +163,14 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 		name: item.name
 		properties: item.properties
 		scope: Network_privateDnsZones_
+	}
+]
+
+resource Authorization_roleAssignments__Network_privateDnsZones_A_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+	for item in sys.flatten(recordSetRoleAssignments): {
+		name: item.assignment.name
+		properties: item.assignment.properties
+		scope: Network_privateDnsZones_A_[item.index]
 	}
 ]
 

@@ -116,7 +116,10 @@ type InboundNatRuleResourceInput = {
 			value.?frontendPort == null
 				? value.?frontendPortRangeStart != null && value.?frontendPortRangeEnd != null && value.?backendAddressPool != null && value.frontendPortRangeStart! <= value.frontendPortRangeEnd!
 				: value.?frontendPortRangeStart == null && value.?frontendPortRangeEnd == null && value.?backendAddressPool == null,
-		'When frontendPort is specified, frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must not be specified.\r\nWhen frontendPort is not specified, frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must be specified.\r\nWhen frontendPortRangeStart and frontendPortRangeEnd are specified, frontendPortRangeStart must be less than or equal to frontendPortRangeEnd.'
+		'''
+When frontendPort is not specified, frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must be specified and frontendPortRangeStart must be less than or equal to frontendPortRangeEnd.
+When frontendPort is specified, frontendPortRangeStart, frontendPortRangeEnd, and backendAddressPool must not be specified.
+'''
 	)
 	properties: {
 		@description('The reference by name to the backend address pool of this load balancer.')

@@ -87,7 +87,7 @@ type ImageTemplateDistributorSharedImage = {
 				region =>
 					sys.toLower(region.name)
 			)),
-		'Target region names must be unique within each distributor.'
+		'Target region names must be unique within each distributor, ignoring case.'
 	)
 	targetRegions: ImageTemplateDistributorSharedImageTargetRegion[]
 	@description('Type of distribution.')
@@ -317,7 +317,11 @@ param extensions {
 							settings.properties.distribute
 						)
 					: false),
-	'When triggers is specified, source must be a PlatformImage with version "latest" or a SharedImageVersion with imageVersionId ending in "/versions/latest".\nWhen triggers is specified and source is a SharedImageVersion, galleryImageId values must differ from the source image definition ID.'
+	'''
+When triggers is specified, source.type must be "PlatformImage" or "SharedImageVersion".
+When triggers is specified and source.type is "PlatformImage", source.version must be "latest", ignoring case.
+When triggers is specified and source.type is "SharedImageVersion", source.imageVersionId must end in "/versions/latest" and each galleryImageId must differ from the source image definition ID, ignoring case.
+'''
 )
 param resources {
 	triggers: [
@@ -334,7 +338,7 @@ param resources {
 			distributor =>
 				sys.toLower(distributor.targetRegions[?0].?name ?? '') != sys.toLower(value.location)
 		)),
-	'The first targetRegions name must match settings.location for each distributor.'
+	'The first targetRegions name must match settings.location for each distributor, ignoring case.'
 )
 param settings {
 	@description('The identity.')

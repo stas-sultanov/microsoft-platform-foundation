@@ -30,6 +30,8 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
+import * as InsightsDataCollectionRuleAssociations from '../../Insights/dataCollectionRuleAssociations/library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
@@ -83,6 +85,7 @@ param extensions {
 	}?
 	@sealed()
 	Insights: {
+		dataCollectionRuleAssociations: InsightsDataCollectionRuleAssociations.Resource[]
 		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
 	}
 }
@@ -205,6 +208,14 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 		Storage_storageAccounts_.id,
 		extensions.?Authorization.roleAssignments ?? []
 	): {
+		name: item.name
+		properties: item.properties
+		scope: Storage_storageAccounts_
+	}
+]
+
+resource Insights_dataCollectionRuleAssociations_ 'Microsoft.Insights/dataCollectionRuleAssociations@2024-03-11' = [
+	for item in extensions.Insights.dataCollectionRuleAssociations: {
 		name: item.name
 		properties: item.properties
 		scope: Storage_storageAccounts_

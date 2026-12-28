@@ -140,7 +140,7 @@ param resources {
 				item =>
 					item.properties.type
 			)),
-		'extensions.name must be unique within the VM.\r\nextensions must include AADSSHLoginForLinux, AzureMonitorLinuxAgent, and GuestAttestation.'
+		'extensions.name must be unique within the VM.\r\nextensions must include the types "AADSSHLoginForLinux", "AzureMonitorLinuxAgent", and "GuestAttestation".'
 	)
 	extensions: ComputeVirtualMachinesExtensions.Resource[]
 }

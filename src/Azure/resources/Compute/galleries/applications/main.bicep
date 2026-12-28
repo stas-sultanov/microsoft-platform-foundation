@@ -23,6 +23,8 @@ targetScope = 'resourceGroup'
 
 /* IMPORTS */
 
+import * as AuthorizationRoleAssignments from '../../../Authorization/roleAssignments/library.bicep'
+
 import * as Common from '../../../library.bicep'
 
 /* TYPES */
@@ -90,6 +92,15 @@ type CustomActionParameterString = {
 
 /* PARAMETERS */
 
+@description('The extension settings.')
+@sealed()
+param extensions {
+	@sealed()
+	Authorization: {
+		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
+	}?
+}
+
 @description('The name of the parent Microsoft.Compute/galleries resource.')
 @maxLength(80)
 @minLength(1)
@@ -152,3 +163,16 @@ resource Compute_galleries_applications_ 'Microsoft.Compute/galleries/applicatio
 	properties: settings.properties
 	tags: settings.tags
 }
+
+/* EXTENSIONS */
+
+resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+	for item in AuthorizationRoleAssignments.CreateArray(
+		Compute_galleries_applications_.id,
+		extensions.?Authorization.roleAssignments ?? []
+	): {
+		name: item.name
+		properties: item.properties
+		scope: Compute_galleries_applications_
+	}
+]

@@ -30,6 +30,8 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
+import * as InsightsDataCollectionRuleAssociations from '../../Insights/dataCollectionRuleAssociations/library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* TYPES */
@@ -108,6 +110,10 @@ param extensions {
 	Authorization: {
 		roleAssignments: AuthorizationRoleAssignments.ResourceInput[]
 	}?
+	@sealed()
+	Insights: {
+		dataCollectionRuleAssociations: InsightsDataCollectionRuleAssociations.Resource[]
+	}
 }
 
 @description('The child resources.')
@@ -243,6 +249,14 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 		Sql_servers_.id,
 		extensions.?Authorization.roleAssignments ?? []
 	): {
+		name: item.name
+		properties: item.properties
+		scope: Sql_servers_
+	}
+]
+
+resource Insights_dataCollectionRuleAssociations_ 'Microsoft.Insights/dataCollectionRuleAssociations@2024-03-11' = [
+	for item in extensions.Insights.dataCollectionRuleAssociations: {
 		name: item.name
 		properties: item.properties
 		scope: Sql_servers_

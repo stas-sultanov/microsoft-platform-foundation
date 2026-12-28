@@ -27,6 +27,8 @@ import * as AuthorizationRoleAssignments from '../../Authorization/roleAssignmen
 
 import * as Common from '../../library.bicep'
 
+import * as InsightsDataCollectionRuleAssociations from '../../Insights/dataCollectionRuleAssociations/library.bicep'
+
 import * as InsightsDiagnosticSettings from '../../Insights/diagnosticSettings/library.bicep'
 
 /* PARAMETERS */
@@ -40,6 +42,7 @@ param extensions {
 	}?
 	@sealed()
 	Insights: {
+		dataCollectionRuleAssociations: InsightsDataCollectionRuleAssociations.Resource[]
 		diagnosticSettings: InsightsDiagnosticSettings.Resource[]
 	}
 }
@@ -135,6 +138,14 @@ resource Authorization_roleAssignments_ 'Microsoft.Authorization/roleAssignments
 		KeyVault_vaults_.id,
 		extensions.?Authorization.roleAssignments ?? []
 	): {
+		name: item.name
+		properties: item.properties
+		scope: KeyVault_vaults_
+	}
+]
+
+resource Insights_dataCollectionRuleAssociations_ 'Microsoft.Insights/dataCollectionRuleAssociations@2024-03-11' = [
+	for item in extensions.Insights.dataCollectionRuleAssociations: {
 		name: item.name
 		properties: item.properties
 		scope: KeyVault_vaults_
